@@ -17,6 +17,7 @@ SKILL_KINDS = ("skill", "loop")  # both live at skills/<name>/SKILL.md
 CONTRACT_FIELDS = ("done_when", "evidence", "budget", "halt_when", "hand_back", "state")
 CONTRACT_HEADING = "## Completion contract"
 _TIME_BUDGET = re.compile(r"[1-9][0-9]*[mhd]")
+_LEDGER = re.compile(r"ClaudeCowork/ledgers/[^/\s]+/")
 
 
 def discover(root: pathlib.Path) -> tuple[set, set]:
@@ -201,9 +202,9 @@ def contract_problems(entry: dict, skill_text: str) -> list:
     iters, clock = budget.get("max_iterations"), budget.get("time_budget")
     iters_ok = isinstance(iters, int) and not isinstance(iters, bool) and iters >= 1
     clock_ok = isinstance(clock, str) and bool(_TIME_BUDGET.fullmatch(clock))
-    if iters is not None and not iters_ok:
+    if "max_iterations" in budget and not iters_ok:
         problems.append("%s: contract.budget.max_iterations must be an int >= 1" % who)
-    if clock is not None and not clock_ok:
+    if "time_budget" in budget and not clock_ok:
         problems.append(
             "%s: contract.budget.time_budget must look like 90m, 6h or 2d" % who
         )
@@ -213,9 +214,9 @@ def contract_problems(entry: dict, skill_text: str) -> list:
             "loop is not a loop)" % who
         )
     state = contract.get("state")
-    if isinstance(state, str) and "ledgers/" not in state:
+    if isinstance(state, str) and not _LEDGER.search(state):
         problems.append(
-            "%s: contract.state must name a ClaudeCowork ledgers/<slug>/ path" % who
+            "%s: contract.state must name a ClaudeCowork/ledgers/<slug>/ path" % who
         )
 
     # The SKILL.md must carry the contract where the agent running it reads it: all
@@ -223,7 +224,7 @@ def contract_problems(entry: dict, skill_text: str) -> list:
     # prose and is not compared with the row.
     lines, fenced, inside = skill_text.splitlines(), set(), False
     for i, ln in enumerate(lines):  # a fenced example is not the section
-        if ln.lstrip().startswith("```"):
+        if ln.lstrip().startswith(("```", "~~~")):
             inside = not inside
             fenced.add(i)
         elif inside:

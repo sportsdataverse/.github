@@ -40,7 +40,8 @@ stop for each case before the first pass runs.
 Every pass has the same six steps, whatever the loop does:
 
 1. **Resume.** Read the `state` ledger. Skip units it marks finished; never redo a
-   DO-NOT-REDO item.
+   DO-NOT-REDO item. Append `pass N started · <time>` before any work, so a pass that
+   crashes still counts against the budget.
 2. **Work.** Do one unit (one rebuild, one push, one merge).
 3. **Measure.** Evaluate `done_when` on fresh evidence from this pass, not on a remembered
    result from an earlier one.
@@ -67,7 +68,7 @@ Catalog row (append it; don't reformat the file):
     "budget": {"max_iterations": 4, "time_budget": "24h"},
     "halt_when": ["<condition>", "<condition>"],
     "hand_back": "<what an early stop returns>",
-    "state": "ClaudeCowork ledgers/<slug>/progress.md"
+    "state": "ClaudeCowork/ledgers/<slug>/progress.md"
   }
 }
 ```
@@ -96,9 +97,10 @@ Then `uv run --with pyyaml python tools/check_catalog.py .` and `python tools/re
 - A loop row has a `contract` with all six fields. `evidence` and `halt_when` are non-empty
   lists of strings, `done_when` and `hand_back` are non-empty strings.
 - `budget` has `max_iterations` (an int of at least 1) or `time_budget` (`<N>m`, `<N>h` or
-  `<N>d`), or both. A malformed key is an error even when the other one is valid.
-- `state` names a `ledgers/` path.
-- The `SKILL.md` has a `## Completion contract` section (outside any code fence) that
+  `<N>d`), or both. A malformed key, `null` included, is an error even when the other one
+  is valid.
+- `state` names a `ClaudeCowork/ledgers/<slug>/` path.
+- The `SKILL.md` has a `## Completion contract` section (outside any ``` or ~~~ fence) that
   labels all six fields, and its budget bullet says `<N> passes` and the `time_budget`
   string from the row, so the budget cannot drift between the two. The other fields'
   prose is not compared.

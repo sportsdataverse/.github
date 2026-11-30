@@ -106,6 +106,11 @@ cd /mnt/sdv_repos/cfbfastR-cfb-raw
 setsid nohup bash scripts/reprocess_chain.sh --data >/dev/null 2>&1 </dev/null &
 ```
 
+`--data` republishes each -data season as it builds, so it cannot be gated after the fact.
+When the owner wants the republish gated (only approved change classes may move), run the
+raw side without `--data`, build the -data side in a worktree without uploading, and let
+the `/sdv-diff-and-hold` loop diff, hold or publish tag by tag.
+
 Another sport has no `reprocess_chain.sh` yet: copy cfb-raw's and point it at that repo's
 per-season driver, keeping the per-season lock, the `9>&-` and the per-season commits.
 
@@ -128,9 +133,6 @@ the chain drives itself, and `--data` starts the -data side when the raw side is
 
 ## Phase 6 — close out
 
-- Republishing rebuilt assets that are already published: gate the upload with the
-  `/sdv-diff-and-hold` loop (diff every season against the published asset, hold on any
-  change outside the approved classes, publish tag by tag, verify).
 - The raw log ends `chain done` / `EXIT=0`; the -raw checkout is not ahead of origin.
 - Each -data season log ends `EXIT=0`; a release asset's `updated_at` moved.
 - The DB does not re-ingest back seasons nightly (only current + prior): note it in the

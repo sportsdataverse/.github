@@ -301,7 +301,7 @@ CONTRACT = {
     "budget": {"max_iterations": 4, "time_budget": "24h"},
     "halt_when": ["any OUTSIDE finding"],
     "hand_back": "pass number, table, next step",
-    "state": "ClaudeCowork ledgers/<slug>/progress.md",
+    "state": "ClaudeCowork/ledgers/<slug>/progress.md",
 }
 LOOP_SECTION = (
     "## Completion contract\n\n"
@@ -406,6 +406,8 @@ class LoopContractTest(unittest.TestCase):
             ({"max_iterations": "4"}, "max_iterations must be"),
             ({"max_iterations": 4, "time_budget": "a day"}, "time_budget must look"),
             ({"max_iterations": 4, "time_budget": "0h"}, "time_budget must look"),
+            ({"max_iterations": None, "time_budget": "24h"}, "max_iterations must be"),
+            ({"max_iterations": 4, "time_budget": None}, "time_budget must look"),
         ):
             with self.subTest(budget=budget):
                 problems = self.run_check(contract=self.with_(budget=budget))
@@ -417,8 +419,15 @@ class LoopContractTest(unittest.TestCase):
                 self.assertTrue(self.run_check(contract=contract))
 
     def test_state_must_be_a_ledger(self):
-        problems = self.run_check(contract=self.with_(state="in my head"))
-        self.assertTrue(any("ledgers/" in p for p in problems), problems)
+        for state in ("in my head", "ClaudeCowork ledgers/x/progress.md", "ledgers/x"):
+            with self.subTest(state=state):
+                problems = self.run_check(contract=self.with_(state=state))
+                self.assertTrue(any("ClaudeCowork/ledgers/" in p for p in problems))
+
+    def test_empty_budget_bullet_fails(self):
+        section = LOOP_SECTION.replace("- **budget**: 4 passes or 24h", "- **budget**:")
+        problems = self.run_check(section=section)
+        self.assertTrue(any("budget bullet does not say" in p for p in problems))
 
     def test_skill_md_without_the_section_fails(self):
         problems = self.run_check(section="## Steps\n")
@@ -468,6 +477,9 @@ class LoopContractTest(unittest.TestCase):
             "## Next\n", "```\n## not a heading\n```\n## Next\n"
         )
         self.assertEqual(self.run_check(section=heading_in_fence), [])
+        tilde = "~~~\n" + LOOP_SECTION.replace("## Next\n", "") + "~~~\n"
+        problems = self.run_check(section="## Steps\n\n" + tilde)
+        self.assertTrue(any("no '## Completion contract'" in p for p in problems))
 
     def test_contract_on_a_plain_skill_fails(self):
         problems = self.run_check(kind="skill")

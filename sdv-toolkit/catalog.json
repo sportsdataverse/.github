@@ -611,7 +611,7 @@
         "data"
       ],
       "contract": {
-        "done_when": "The gate prints OUTSIDE findings: 0 for every season of every tag in scope, and every uploaded asset's sha256 and loader row count equal the local build.",
+        "done_when": "The gate prints OUTSIDE findings: 0 for every season of every tag in scope, and the verify table holds every in-scope tag-season asset, each with remote sha256 and loader row count equal to the local build.",
         "evidence": [
           "final-pass gate table (tag, season, class, rows moved, OUTSIDE count) under the ledger",
           "publish log ending EXIT=0",
@@ -629,7 +629,7 @@
           "an approved class would have to widen or a new one be added (owner only)"
         ],
         "hand_back": "Pass number, gate table, each OUTSIDE finding with counts and real example rows, options A publish / B fix or narrow and rebuild / C hold, the stamp built, and the command that resumes.",
-        "state": "ClaudeCowork ledgers/<slug>/progress.md: one line per pass, the approved classes with their decisions, DO-NOT-REDO for published tags"
+        "state": "ClaudeCowork/ledgers/<slug>/progress.md: a 'pass N started' line before each rebuild and its result after the gate, the approved classes with the owner's words and time, DO-NOT-REDO for every published tag-season"
       }
     }
   ]

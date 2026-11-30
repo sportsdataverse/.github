@@ -44,7 +44,7 @@ A loop is a skill that repeats until its completion contract holds; see
 
 | Loop | When to reach for it | Done when | Budget |
 |---|---|---|---|
-| `/sdv-diff-and-hold` | Gate a republish of rebuilt release assets: rebuild, diff every season against what is published, classify each moved column into an owner-approved change class, hold on anything outside, then publish tag by tag and verify. | The gate prints OUTSIDE findings: 0 for every season of every tag in scope, and every uploaded asset's sha256 and loader row count equal the local build. | 4 passes / 24h |
+| `/sdv-diff-and-hold` | Gate a republish of rebuilt release assets: rebuild, diff every season against what is published, classify each moved column into an owner-approved change class, hold on anything outside, then publish tag by tag and verify. | The gate prints OUTSIDE findings: 0 for every season of every tag in scope, and the verify table holds every in-scope tag-season asset, each with remote sha256 and loader row count equal to the local build. | 4 passes / 24h |
 
 ## Agents
 
