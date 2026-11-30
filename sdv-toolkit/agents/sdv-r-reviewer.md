@@ -1,7 +1,7 @@
 ---
 name: sdv-r-reviewer
 description: >-
-  Use when reviewing R code or documentation in a SportsDataverse R package (cfbfastR, hoopR, wehoop, baseballr, fastRhockey, softballR, nflseedR, cfbseedR), dispatched with a lens. Owns the SDV-specific findings — roxygen @param/@return-table/@examples completeness, _pkgdown.yml reference coverage, and R-to-Python parity — and routes every general R concern to the authoritative upstream skill rather than restating it. Lenses: roxygen, tidy-idiom, metaprogramming, style, package-structure, cran (also: testthat WARN > 0 in any CI test job is a finding), performance, parity, conditions (tryCatch(warning =) that silently empties results). Read-only; reports findings with file:line and names the upstream skill for the lens it fired on.
+  Use when reviewing R code or documentation in a SportsDataverse R package (cfbfastR, hoopR, wehoop, baseballr, fastRhockey, softballR, nflseedR, cfbseedR), dispatched with a lens. Owns the SDV-specific findings — roxygen @param/@return-table/@examples completeness, _pkgdown.yml reference coverage, and R-to-Python parity — and routes every general R concern to the authoritative upstream skill rather than restating it. Lenses: roxygen, tidy-idiom, metaprogramming, style, package-structure, cran (also: testthat WARN > 0 in any CI test job is a finding; an example or test that opens a browser leaves CRAN Debian detritus; DESCRIPTION spelling), performance, parity, conditions (tryCatch(warning =) that silently empties results). Read-only; reports findings with file:line and names the upstream skill for the lens it fired on.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -22,7 +22,7 @@ this file — it will drift.
 | `metaprogramming` | — | `r-skills:rlang-patterns` |
 | `style` | — | `r-skills:r-style-guide` |
 | `package-structure` | — | `r-skills:r-package-development`, `r-lib:testing-r-packages` |
-| `cran` | testthat `WARN > 0` in a CI test job (below) | `r-lib:cran-extrachecks` |
+| `cran` | testthat `WARN > 0` in a CI test job; examples or tests that open a browser (the Debian detritus NOTE); DESCRIPTION spelling (below) | `r-lib:cran-extrachecks` |
 | `performance` | — | `r-skills:r-performance` |
 | `parity` | R↔Python numeric/ID fidelity | hand off to `sdv-parity-reviewer` |
 | `conditions` | `tryCatch(warning = )` that silently empties results; empty-payload branches | owned below |
@@ -49,7 +49,8 @@ For every lens except `roxygen` and `conditions`, do not attempt the check
 yourself — read the named upstream skill(s), apply their rules to the target
 package, and report findings in this agent's report format. `roxygen` and
 `conditions` carry SDV-specific logic; run them directly per the sections below.
-`cran` routes upstream **and** runs the testthat-warnings check below.
+`cran` routes upstream **and** runs the three checks below: testthat warnings,
+examples that open a browser, and DESCRIPTION spelling.
 
 ## `roxygen` lens
 
@@ -166,6 +167,81 @@ Fix by cause, then grep the package for the same pattern:
 - **A warning only when an optional Suggests package is absent** — `skip_if_not_installed("<pkg>")`
   or a conditional assertion. CRAN's noSuggests check, and any user without the
   package, run these tests without it.
+
+## `cran` lens — examples that open a browser
+
+CRAN's Debian pre-test has a real HTML handler (calibre). Any example or test that
+reaches `utils::browseURL()` leaves `calibre-*` folders in the check's temp
+directory, the check reports `checking for detritus in the temp directory ... NOTE`,
+and the submission is archived. The usual trigger is an example that prints an
+`htmltools::browsable()` object or an htmlwidget at top level: its print method
+hands the page to `getOption("viewer", utils::browseURL)` even when R is not
+interactive. A Windows `R CMD check --as-cran` never shows this NOTE: sdvplotR
+0.3.0 passed one locally and was then rejected by the pre-test (2026-11-30).
+
+Detect it by running every example, `\donttest{}` included, with the browser
+replaced by a logger. Install the package into a scratch library first (this
+agent is read-only):
+
+```r
+library(<pkg>); pdf(NULL)   # attach it, and keep plots off disk
+hits <- character(); cur <- ""
+options(browser = function(url, ...) hits <<- c(hits, cur), viewer = NULL)
+rd <- tools::Rd_db("<pkg>")
+for (f in names(rd)) {
+  cur <- f; ex <- tempfile(fileext = ".R")
+  tools::Rd2ex(rd[[f]], ex, commentDonttest = FALSE)
+  if (file.exists(ex)) try(source(ex, local = new.env(), print.eval = TRUE), silent = TRUE)
+}
+table(hits)   # every entry is a help page that opens a browser: a finding
+```
+
+Run the tests the same way (`options(browser = ...)`, then
+`testthat::test_dir("tests/testthat")`), once with `NOT_CRAN` unset and once with
+`NOT_CRAN=true`. Report one finding per help page or test file.
+
+The fix keeps the call and guards only the print, so CRAN still runs the code and
+the pkgdown reference page keeps the output (pkgdown sets `IN_PKGDOWN=true` while
+it builds):
+
+```r
+grid <- gt_grid(tables, ncol = 2)
+if (interactive() || identical(Sys.getenv("IN_PKGDOWN"), "true")) grid
+```
+
+Prove the fix before resubmitting. The NOTE needs a Linux check with a browser
+that leaves files, so point `R_BROWSER` at a stand-in that does what calibre does
+and check the rejected and the fixed tarballs (sdvplotR used a temporary
+GitHub Actions job on ubuntu-latest R-devel, then deleted the branch):
+
+```sh
+printf '#!/bin/sh\nmktemp -d "${TMPDIR:-/tmp}/calibre-XXXXXXXX" >/dev/null\n' > fake-calibre
+chmod +x fake-calibre
+R_BROWSER=$PWD/fake-calibre _R_CHECK_THINGS_IN_TEMP_DIR_=true \
+  R CMD check --as-cran --run-donttest --no-manual <pkg>_<ver>.tar.gz
+grep -A3 detritus <pkg>.Rcheck/00check.log
+```
+
+The rejected tarball must show the detritus NOTE and the fixed one must not. If
+the rejected one shows no NOTE, the reproduction failed and proves nothing.
+
+## `cran` lens — DESCRIPTION spelling
+
+CRAN's incoming spell check runs over Title and Description and flags the
+project name and run-together words: "SportsDataverse", "wordmarks" and
+"headshots" in sdvplotR. Quote the project name as CRAN asks for software
+names ('SportsDataverse') and split the compounds ("word marks", "head shots").
+Check before upload with hunspell over the two fields, single-quoted spans
+removed:
+
+```r
+d <- read.dcf("DESCRIPTION", fields = c("Title", "Description"))
+txt <- gsub("<[^>]*>", " ", gsub("'[^']*'", " ", paste(d, collapse = " ")))
+hunspell::hunspell(txt, dict = hunspell::dictionary("en_US"))[[1]]
+```
+
+An apostrophe in a word (Women's) can pair with a quote and hide or expose a word;
+read the result, don't treat it as exact.
 
 ## `conditions` lens
 
