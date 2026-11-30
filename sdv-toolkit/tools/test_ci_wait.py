@@ -867,6 +867,23 @@ class GhRetries(unittest.TestCase):
         self.assertEqual(rc, 6)
         self.assertTrue(out.rstrip().endswith("VERDICT: error"))
 
+    def test_gh_output_decodes_as_utf8_not_the_windows_locale(self):
+        # sportsdataverse/.github#79 on Windows: a PR body's U+201D (0x9d byte)
+        # under the cp1252 locale default raised in the reader -> VERDICT: error.
+        raw = '{"body": "“quoted”"}'.encode("utf-8")
+
+        def fake_run(argv, **kw):  # decodes the way subprocess does on Windows
+            enc = kw.get("encoding") or "cp1252"
+            out = raw.decode(enc, kw.get("errors") or "strict")
+            return cw.subprocess.CompletedProcess(argv, 0, out, "")
+
+        real, cw.subprocess.run = cw.subprocess.run, fake_run
+        try:
+            rc, out, _ = cw._gh(["api", "x"])
+        finally:
+            cw.subprocess.run = real
+        self.assertEqual((rc, json.loads(out)["body"]), (0, "“quoted”"))
+
 
 
 COPILOT_NO_QUOTA = (

@@ -108,7 +108,14 @@ class GhError(RuntimeError):
 
 def _gh(argv):
     try:
-        p = subprocess.run(["gh", *argv], capture_output=True, text=True, timeout=120)
+        p = subprocess.run(
+            ["gh", *argv],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",  # not the locale default (cp1252 on Windows)
+            errors="replace",
+            timeout=120,
+        )
     except (OSError, subprocess.TimeoutExpired) as e:
         return 1, "", str(e)
     return p.returncode, p.stdout, p.stderr
