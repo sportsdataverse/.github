@@ -413,7 +413,7 @@ def run(
     a = parse_args(argv)
     try:  # a cp1252 console must not turn a bot's emoji into VERDICT: error
         out.reconfigure(errors="backslashreplace")
-    except AttributeError:  # StringIO and other streams without reconfigure
+    except (AttributeError, ValueError):  # StringIO has no reconfigure; a closed stream
         pass
     gh = gh or Gh(now=now, sleep=sleep)
     gh.deadline = now() + a.timeout  # API backoff must not outlive --timeout

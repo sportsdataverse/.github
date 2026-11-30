@@ -168,6 +168,24 @@ def _symlink(test, link, target, **kw):
         test.skipTest("cannot create symlinks here: %s" % e)
 
 
+class ChildEncodingTest(unittest.TestCase):
+    """check/render children write UTF-8, whatever the console encoding is."""
+
+    def test_child_emoji_under_a_cp1252_environment_still_passes(self):
+        # Windows without PYTHONUTF8: the child's pipe is cp1252, so a test or
+        # render message holding an emoji crashed the child and read as FAIL.
+        steps = [("emoji", ["-c", "print('\u26a0 \u201cok\u201d')"])]
+        env = {"PYTHONIOENCODING": "cp1252"}
+        with (
+            mock.patch.object(release, "CHECK_STEPS", steps),
+            mock.patch.dict(os.environ, env),
+            contextlib.redirect_stdout(io.StringIO()) as out,
+            contextlib.redirect_stderr(io.StringIO()) as err,
+        ):
+            rc = release.check()
+        self.assertEqual(rc, 0, out.getvalue() + err.getvalue())
+
+
 class MirrorTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

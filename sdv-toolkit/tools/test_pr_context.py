@@ -782,7 +782,7 @@ class ReviewProof(unittest.TestCase):
 class Utf8Decoding(unittest.TestCase):
     """gh and git output is UTF-8; the Windows locale default (cp1252) is not."""
 
-    RAW = '{"body": "“quoted”"}'.encode("utf-8")  # U+201D holds byte 0x9d
+    RAW = '{"body": "\u201cquoted\u201d"}'.encode("utf-8")  # U+201D holds byte 0x9d
 
     def fake_run(self, argv, **kw):  # decodes the way subprocess does on Windows
         out = self.RAW.decode(
@@ -803,7 +803,7 @@ class Utf8Decoding(unittest.TestCase):
             ("_git", pc._git, (".", "log")),
         ):
             with self.subTest(name):
-                self.assertIn("“quoted”", self.call(fn, *args))
+                self.assertIn("\u201cquoted\u201d", self.call(fn, *args))
 
 
 if __name__ == "__main__":
