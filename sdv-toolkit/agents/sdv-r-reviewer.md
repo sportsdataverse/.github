@@ -124,13 +124,17 @@ R-CMD-check **and** test-coverage — must show `[ FAIL 0 | WARN 0 | ...]` in it
 testthat summary. `WARN > 0` is a finding.
 
 ```bash
-gh run list -R sportsdataverse/<pkg> --branch main -L 10   # newest R-CMD-check and test-coverage run ids
-gh run view <id> -R sportsdataverse/<pkg> --log | grep -E 'WARN [1-9]|── Warning \('
+gh run list -R <owner>/<pkg> --branch main -L 10   # newest R-CMD-check and test-coverage run ids
+gh run view <id> -R <owner>/<pkg> --log | grep -E 'WARN [1-9]|── Warning \('
 ```
 
-covr's test-coverage log may not print the summary. Then run the offline suite
-yourself: `R_ENVIRON_USER= Rscript -e 'devtools::load_all(); testthat::test_dir("tests/testthat")'`
-(the empty `R_ENVIRON_USER` keeps `~/.Renviron` keys out, as on CRAN).
+Both the R-CMD-check log and a test-coverage log with a "Show testthat output"
+step print it (`[ FAIL 0 | WARN 7 | ...]` then `── Warning ('test-x.R:40:3'): ...`).
+A covr log that prints no summary: run the offline suite yourself, in a scratch
+copy of the package (this agent is read-only; tests write `_snaps/`):
+`R_ENVIRON_USER= Rscript -e 'devtools::load_all(); testthat::test_dir("tests/testthat")'`
+(the empty `R_ENVIRON_USER` keeps `~/.Renviron` keys out, as on CRAN; checked in
+bash on Windows).
 
 Fix by cause, then grep the package for the same pattern:
 - **Deprecation from package code** (`.data$` inside tidyselect, `aes_string()`,
@@ -141,9 +145,6 @@ Fix by cause, then grep the package for the same pattern:
   or a conditional assertion. CRAN runs offline tests without Suggests installed.
 
 ## `conditions` lens
-
-A test that triggers an intended warning must assert it — see the `cran` lens
-testthat-warnings check.
 
 The failure this lens exists for: a `warning =` handler given to `tryCatch()`
 **unwinds the call**, so any harmless warning raised while parsing (e.g.
@@ -177,6 +178,9 @@ rows for every team until they were converted (2026-11-09).
 4. Empty-payload branches: when the source can send `[]` (`{"conferences": []}`),
    the parser must return the documented empty frame, not error in `select()`.
    Ask for the mocked-empty test.
+5. A warning the package raises on purpose (step 2's fallback signals included)
+   must be asserted in the test that triggers it, or it shows as testthat `WARN`
+   in CI — see the `cran` lens.
 
 ## `parity` lens
 

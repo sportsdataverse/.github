@@ -67,7 +67,7 @@ R CMD build --no-build-vignettes . && R CMD check --no-manual <pkg>_*.tar.gz
 ```
 
 The testthat summary must read `[ FAIL 0 | WARN 0 | ...]` here and in both CI test jobs
-(`gh run view <id> --log | grep -E 'WARN [1-9]|── Warning \('`); a clean R CMD check
+(`gh run view <id> -R <owner>/<pkg> --log | grep -E 'WARN [1-9]|── Warning \('`); a clean R CMD check
 does not show testthat warnings. Fixes: `sdv-r-reviewer` `cran` lens.
 
 Report the combined number as "at least N%" (it's a lower bound) and confirm it from the

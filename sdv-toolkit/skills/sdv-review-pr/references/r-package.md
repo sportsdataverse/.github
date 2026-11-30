@@ -104,7 +104,7 @@ Rscript -e 'devtools::document()' && git status --porcelain man NAMESPACE   # ge
 Rscript -e 'pkgdown::check_pkgdown()'                             # R-1/R-2
 R CMD INSTALL --library="$SCRATCH/Rlib" . && Rscript -e '.libPaths(c("'"$SCRATCH"'/Rlib", .libPaths())); pkgdown::build_article("<article>")'
 Rscript -e 'devtools::check(document = FALSE)'
-gh run view <id> --log | grep -E 'WARN [1-9]|── Warning \('             # R-17, each test job
+gh run view <id> -R <owner>/<pkg> --log | grep -E 'WARN [1-9]|── Warning \('   # R-17, each test job
 gh run list -R sportsdataverse/<pkg> --workflow pkgdown --branch main -L 5   # post-merge watch
 ```
 
