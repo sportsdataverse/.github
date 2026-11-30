@@ -120,7 +120,7 @@ and exemptions: `skills/sdv-conventions/references/facts.md`):
 - **F1 function / export** named in a docstring, roxygen block, `@return` prose or
   See-Also: in `NAMESPACE` / `R/*.R`, or in the Python module's defs and `__all__`.
   Seed with `python <toolkit>/tools/check_claims.py --repo . --ref origin/main` (T1
-  names and T2 paths; `<toolkit>` is the sdv-toolkit plugin root, the directory
+  names, T2 paths, T3 requested columns; `<toolkit>` is the sdv-toolkit plugin root, the directory
   holding `tools/`; for sdv-py add `--names-file` with `dir()` of every module, since
   factory-built wrappers are invisible to a static scan).
 - **F2 column + dtype**: every `col_name` and `type` in a returns table exists in the

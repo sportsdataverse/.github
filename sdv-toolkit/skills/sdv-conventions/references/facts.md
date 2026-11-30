@@ -82,10 +82,12 @@ the session banner stays the signal for those.
 |---|---|---|
 | T1 | F1 | call-shaped names in docs-like text (backticked `name(`, `pkg::name`, roxygen `[name()]`, calls in `r`/`python`/untagged fences and `@examples`) against `NAMESPACE`, R definitions, Python defs and `__all__`, base R, builtins and the DESCRIPTION dependencies |
 | T2 | F5 | repo-relative paths whose first part is a top-level entry, against `git cat-file --batch-check <ref>:<path>` (also `origin/main` unless `--path-ref` is given) |
+| T3 | F2 | Python code: a requested-column list filtered by `frame.columns` (`[c for c in WANTED if c in frame.columns]`), where the docstring names the function that produces `frame`; each `WANTED` entry must be in that producer's `*SCHEMA*` constants or made by the function or a helper it calls (`.alias`, `with_columns(x=)`, `rename`). Filters it cannot resolve (local frames, undocumented inputs, a frame rebound from another input) are counted on stderr, not reported; a filter passed straight to `.drop(` is skipped |
 
 ```sh
 python <toolkit>/tools/check_claims.py --repo . --ref origin/main          # whole files
 python <toolkit>/tools/check_claims.py --repo . --diff origin/main         # added lines only
+python <toolkit>/tools/check_claims.py --repo . --ref origin/main --checks T3 sportsdataverse  # code only
 ```
 
 It exits 0 unless `--strict` is passed. It is not wired into any pre-commit or CI:
@@ -101,6 +103,6 @@ as misses.
 |---|---|
 | a roxygen bullet and CLAUDE.md told users to call a key-registration helper | no file defined it; three sibling helpers did exist (T1) |
 | an issue template asked reporters to run a team-names helper | `NAMESPACE` lacked it, so every reporter got "could not find function" (T1) |
-| a column list in a projection helper named `fumbles_lost` | the input schema emits only the three per-play-type variants, so fumbles never reached scoring: a silent no-op (F2; not yet mechanical) |
+| a column list in a projection helper named `fumbles_lost` | the input schema emits only the three per-play-type variants, so fumbles never reached scoring: a silent no-op (T3) |
 | "the scoreboard docstring advertises date ranges" | the docstring already said ranges get HTTP 400; a live probe agreed. The false report came from memory of a probe, not from the file (rule 1) |
 | the docs MCP failed to connect and nothing said to label unchecked facts | degraded mode |

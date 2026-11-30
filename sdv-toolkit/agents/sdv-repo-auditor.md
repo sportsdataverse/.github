@@ -82,7 +82,7 @@ of six classes, each resolved at `sha`:
 | F6 env var / CLI flag | `git -C W grep -n <TOKEN> <sha>`; `--help` |
 
 1. **Seed with the script.** Run `python <toolkit>/tools/check_claims.py --repo W --ref
-   <sha> --path-ref <sha> --format md` (T1 = F1, T2 = F5; `<toolkit>` is the
+   <sha> --path-ref <sha> --format md` (T1 = F1, T2 = F5, T3 = F2 in Python code; `<toolkit>` is the
    sdv-toolkit plugin root, the directory holding `tools/`; add `--names-file` with
    `dir()` of every module when the package builds wrappers at import time). Each row
    is a lead: open the line, then keep it, or drop it with the reason in one line per
@@ -91,7 +91,8 @@ of six classes, each resolved at `sha`:
    instruction files (CLAUDE.md/AGENTS.md, copilot-instructions, CONTRIBUTING), the
    issue/PR templates, README, vignettes and docstrings. Column lists that filter by
    membership (`[c for c in WANTED if c in df.columns]`) are F2 claims too: an entry no
-   input schema carries is a silent no-op.
+   input schema carries is a silent no-op. T3 resolves only the filters whose docstring
+   names the producer; read the ones its stderr line counts as unresolved.
 3. **Exemptions.** Not findings (the full list is `skills/sdv-conventions/references/facts.md`
    § Exemptions): future tense or a plan ("will add", "planned", "proposed", "TODO",
    "is adding", "once #123 lands"); a sentence stating absence or change ("does not
