@@ -493,6 +493,8 @@ def _git(local, *args, timeout=120):
             ["git", "-C", str(local), *args],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
         )
     except (OSError, subprocess.TimeoutExpired):
@@ -859,7 +861,14 @@ def review_proof(reviews, head_sha, unresolved_threads):
 
 def gh(*args, check=True):
     """Run `gh` read-only; stdout, raising on failure when `check` is set."""
-    p = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=180)
+    p = subprocess.run(
+        ["gh", *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",  # not the locale default (cp1252 on Windows)
+        errors="replace",
+        timeout=180,
+    )
     if check and p.returncode != 0:
         raise RuntimeError(
             "gh %s failed: %s" % (" ".join(args[:3]), p.stderr.strip()[:300])

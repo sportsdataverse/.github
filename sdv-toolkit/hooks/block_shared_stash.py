@@ -120,6 +120,8 @@ def worktrees(here, opts, env):
         env={**os.environ, **env},
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=10,
     )
     if out.returncode != 0:

@@ -867,6 +867,45 @@ class GhRetries(unittest.TestCase):
         self.assertEqual(rc, 6)
         self.assertTrue(out.rstrip().endswith("VERDICT: error"))
 
+    def test_gh_output_decodes_as_utf8_not_the_windows_locale(self):
+        # sportsdataverse/.github#79 on Windows: a PR body's U+201D (0x9d byte)
+        # under the cp1252 locale default raised in the reader -> VERDICT: error.
+        raw = '{"body": "\u201cquoted\u201d"}'.encode("utf-8")
+
+        def fake_run(argv, **kw):  # decodes the way subprocess does on Windows
+            enc = kw.get("encoding") or "cp1252"
+            out = raw.decode(enc, kw.get("errors") or "strict")
+            return cw.subprocess.CompletedProcess(argv, 0, out, "")
+
+        real, cw.subprocess.run = cw.subprocess.run, fake_run
+        try:
+            rc, out, _ = cw._gh(["api", "x"])
+        finally:
+            cw.subprocess.run = real
+        self.assertEqual((rc, json.loads(out)["body"]), (0, "\u201cquoted\u201d"))
+
+    def test_emoji_bot_thread_on_a_cp1252_console_is_not_an_error(self):
+        # A cp1252 stdout (Windows without PYTHONUTF8/PYTHONIOENCODING) cannot
+        # encode CodeRabbit's emoji: printing the THREAD line raised
+        # UnicodeEncodeError and the verdict became `error` instead of
+        # bots-unaddressed.
+        table = routes(
+            PY,
+            checks_=GREEN,
+            reviews=[review(CR)],
+            inline_=[inline(10, CR, "\u26a0\ufe0f Potential issue \U0001f6e0", path="a.py", line=4)],
+        )
+        fake, clock = FakeGh(table), Clock(T0)
+        fake.clock = clock
+        buf = io.BytesIO()
+        out = io.TextIOWrapper(buf, encoding="cp1252", write_through=True)
+        gh = cw.Gh(fake, now=clock.now, sleep=clock.sleep)
+        argv = [PY, "--pr", "7", "--interval", "60s"]
+        rc = cw.run(argv, gh=gh, now=clock.now, sleep=clock.sleep, env={}, out=out)
+        text = buf.getvalue().decode("cp1252")
+        self.assertEqual(rc, 5, text)
+        self.assertIn("a.py:4", text)
+
 
 
 COPILOT_NO_QUOTA = (

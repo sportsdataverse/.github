@@ -128,15 +128,22 @@ def restore_crlf(repo: Path, render_step: Callable[[], object]) -> list[str]:
     return restored
 
 
-def _run_render() -> None:
-    r = subprocess.run(
-        [sys.executable, "tools/render.py"],
+def _py(args: list[str], check: bool = False) -> subprocess.CompletedProcess[str]:
+    """Run a toolkit Python step; its pipes are UTF-8, not the Windows locale."""
+    return subprocess.run(
+        [sys.executable, *args],
         cwd=TOOLKIT,
         capture_output=True,
         text=True,
-        check=True,
+        encoding="utf-8",
+        errors="replace",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        check=check,
     )
-    sys.stdout.write(r.stdout)
+
+
+def _run_render() -> None:
+    sys.stdout.write(_py(["tools/render.py"], check=True).stdout)
 
 
 # -- check -------------------------------------------------------------------
@@ -152,9 +159,7 @@ CHECK_STEPS = [
 def check() -> int:
     failed = 0
     for name, args in CHECK_STEPS:
-        r = subprocess.run(
-            [sys.executable, *args], cwd=TOOLKIT, capture_output=True, text=True
-        )
+        r = _py(args)
         print("%s  %s" % ("ok  " if r.returncode == 0 else "FAIL", name))
         if r.returncode:
             failed += 1
@@ -403,6 +408,11 @@ def next_steps(dotfiles: str) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):  # child output may not fit a cp1252 console
+        try:
+            stream.reconfigure(errors="backslashreplace")  # type: ignore[union-attr]
+        except (AttributeError, ValueError):
+            pass
     ap = argparse.ArgumentParser(prog="release.py", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("bump").add_argument("spec", help="patch|minor|major|X.Y.Z")
