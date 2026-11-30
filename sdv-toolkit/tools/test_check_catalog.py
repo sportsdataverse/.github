@@ -295,5 +295,199 @@ class FrontmatterTest(unittest.TestCase):
                     self.assertEqual(got, want)
 
 
+CONTRACT = {
+    "done_when": "the gate prints OUTSIDE findings: 0",
+    "evidence": ["gate table", "verify table"],
+    "budget": {"max_iterations": 4, "time_budget": "24h"},
+    "halt_when": ["any OUTSIDE finding"],
+    "hand_back": "pass number, table, next step",
+    "state": "ClaudeCowork/ledgers/<slug>/progress.md",
+}
+LOOP_SECTION = (
+    "## Completion contract\n\n"
+    "- **done_when**: gate clean\n"
+    "- **evidence**: tables\n"
+    "- **budget**: 4 passes or 24h\n"
+    "- **halt_when**: OUTSIDE\n"
+    "- **hand_back**: the table\n"
+    "- **state**: `ClaudeCowork/ledgers/x/progress.md`\n\n"
+    "## Next\n"
+)
+
+
+class LoopContractTest(unittest.TestCase):
+    def run_check(self, contract=CONTRACT, section=LOOP_SECTION, kind="loop"):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            row = entry("sdv-loopy", kind)
+            if contract is not None:
+                row["contract"] = contract
+            build(root, ["sdv-loopy"], [], {"entries": [row]})
+            md = root / "skills" / "sdv-loopy" / "SKILL.md"
+            md.write_text(md.read_text(encoding="utf-8") + section, encoding="utf-8")
+            return check_catalog.check(root)
+
+    def with_(self, **changes):
+        c = json.loads(json.dumps(CONTRACT))
+        c.update(changes)
+        return c
+
+    def test_valid_loop_passes(self):
+        self.assertEqual(self.run_check(), [])
+
+    def test_the_shipped_loop_passes(self):
+        # The real tree, so the example loop and its docs stay bound to the check.
+        root = pathlib.Path(__file__).resolve().parent.parent
+        loops = [
+            e
+            for e in json.loads((root / "catalog.json").read_text(encoding="utf-8"))[
+                "entries"
+            ]
+            if e["kind"] == "loop"
+        ]
+        self.assertTrue(loops)
+        for e in loops:
+            text = (root / "skills" / e["name"] / "SKILL.md").read_text(
+                encoding="utf-8"
+            )
+            self.assertEqual(check_catalog.contract_problems(e, text), [], e["name"])
+
+    def test_loop_dir_needs_a_row_like_a_skill(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            build(
+                root,
+                [],
+                [],
+                {"entries": [dict(entry("sdv-gone", "loop"), contract=CONTRACT)]},
+            )
+            problems = check_catalog.check(root)
+            self.assertTrue(any("sdv-gone" in p and "SKILL.md" in p for p in problems))
+
+    def test_missing_contract_fails(self):
+        problems = self.run_check(contract=None)
+        self.assertTrue(any("no 'contract'" in p for p in problems), problems)
+
+    def test_each_missing_field_is_named(self):
+        for field in check_catalog.CONTRACT_FIELDS:
+            with self.subTest(field=field):
+                c = json.loads(json.dumps(CONTRACT))
+                del c[field]
+                problems = self.run_check(contract=c)
+                want = (
+                    "contract.budget needs max_iterations or time_budget"
+                    if field == "budget"
+                    else "contract.%s must be" % field
+                )
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn(want, problems[0])
+
+    def test_empty_lists_and_strings_fail(self):
+        for field, value in (("evidence", []), ("halt_when", [""]), ("done_when", " ")):
+            with self.subTest(field=field):
+                problems = self.run_check(contract=self.with_(**{field: value}))
+                self.assertTrue(any("contract.%s" % field in p for p in problems))
+
+    def test_unbounded_budget_fails(self):
+        problems = self.run_check(contract=self.with_(budget={}))
+        self.assertTrue(any("unbounded" in p for p in problems), problems)
+
+    def test_one_bound_is_enough(self):
+        section = LOOP_SECTION.replace("4 passes or 24h", "24h")
+        problems = self.run_check(
+            contract=self.with_(budget={"time_budget": "24h"}), section=section
+        )
+        self.assertEqual(problems, [])
+
+    def test_malformed_budget_keys_fail(self):
+        for budget, want in (
+            ({"max_iterations": 0, "time_budget": "24h"}, "max_iterations must be"),
+            ({"max_iterations": True}, "max_iterations must be"),
+            ({"max_iterations": "4"}, "max_iterations must be"),
+            ({"max_iterations": 4, "time_budget": "a day"}, "time_budget must look"),
+            ({"max_iterations": 4, "time_budget": "0h"}, "time_budget must look"),
+            ({"max_iterations": None, "time_budget": "24h"}, "max_iterations must be"),
+            ({"max_iterations": 4, "time_budget": None}, "time_budget must look"),
+        ):
+            with self.subTest(budget=budget):
+                problems = self.run_check(contract=self.with_(budget=budget))
+                self.assertTrue(any(want in p for p in problems), problems)
+
+    def test_non_dict_inputs_report_instead_of_crashing(self):
+        for contract in ("x", ["done"], self.with_(budget="4"), self.with_(state=7)):
+            with self.subTest(contract=contract):
+                self.assertTrue(self.run_check(contract=contract))
+
+    def test_state_must_be_a_ledger(self):
+        for state in ("in my head", "ClaudeCowork ledgers/x/progress.md", "ledgers/x"):
+            with self.subTest(state=state):
+                problems = self.run_check(contract=self.with_(state=state))
+                self.assertTrue(any("ClaudeCowork/ledgers/" in p for p in problems))
+
+    def test_empty_budget_bullet_fails(self):
+        section = LOOP_SECTION.replace("- **budget**: 4 passes or 24h", "- **budget**:")
+        problems = self.run_check(section=section)
+        self.assertTrue(any("budget bullet does not say" in p for p in problems))
+
+    def test_skill_md_without_the_section_fails(self):
+        problems = self.run_check(section="## Steps\n")
+        self.assertTrue(any("no '## Completion contract'" in p for p in problems))
+
+    def test_section_missing_a_field_fails(self):
+        section = LOOP_SECTION.replace("- **hand_back**: the table\n", "")
+        problems = self.run_check(section=section)
+        self.assertTrue(any("**hand_back**" in p for p in problems), problems)
+
+    def test_field_after_the_section_does_not_count(self):
+        section = LOOP_SECTION.replace(
+            "- **state**: `ClaudeCowork/ledgers/x/progress.md`\n", ""
+        )
+        section += "- **state**: elsewhere\n"
+        problems = self.run_check(section=section)
+        self.assertTrue(any("**state**" in p for p in problems), problems)
+
+    def test_budget_drift_between_row_and_skill_md_fails(self):
+        for old, new, want in (
+            ("4 passes", "40 passes", "'4 pass(es)'"),
+            ("4 passes or 24h", "24h", "'4 pass(es)'"),  # the clock's 4 is not a count
+            ("24h", "48h", "'24h'"),
+            ("24h", "24hours", "'24h'"),
+        ):
+            with self.subTest(new=new):
+                problems = self.run_check(section=LOOP_SECTION.replace(old, new))
+                self.assertTrue(any(want in p for p in problems), problems)
+
+    def test_iteration_count_needs_its_unit(self):
+        contract = self.with_(budget={"max_iterations": 4, "time_budget": "4h"})
+        section = LOOP_SECTION.replace("4 passes or 24h", "4h")
+        problems = self.run_check(contract=contract, section=section)
+        self.assertTrue(any("'4 pass(es)'" in p for p in problems), problems)
+
+    def test_budget_bullet_may_wrap(self):
+        section = LOOP_SECTION.replace(
+            "4 passes or 24h\n", "4 passes, or a\n  24h wall clock\n"
+        )
+        self.assertEqual(self.run_check(section=section), [])
+        split = LOOP_SECTION.replace("4 passes or 24h\n", "4\n  passes or 24h\n")
+        self.assertEqual(self.run_check(section=split), [])
+
+    def test_fenced_example_is_not_the_section(self):
+        fence = "```markdown\n" + LOOP_SECTION.replace("## Next\n", "") + "```\n"
+        problems = self.run_check(section="## Steps\n\n" + fence)
+        self.assertTrue(any("no '## Completion contract'" in p for p in problems))
+        heading_in_fence = LOOP_SECTION.replace(
+            "## Next\n", "```\n## not a heading\n```\n## Next\n"
+        )
+        self.assertEqual(self.run_check(section=heading_in_fence), [])
+        # a ``` line inside a ~~~ fence does not close it
+        tilde = "~~~\n```\n" + LOOP_SECTION.replace("## Next\n", "") + "~~~\n"
+        problems = self.run_check(section="## Steps\n\n" + tilde)
+        self.assertTrue(any("no '## Completion contract'" in p for p in problems))
+
+    def test_contract_on_a_plain_skill_fails(self):
+        problems = self.run_check(kind="skill")
+        self.assertTrue(any("only a loop" in p for p in problems), problems)
+
+
 if __name__ == "__main__":
     unittest.main()

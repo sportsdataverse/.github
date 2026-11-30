@@ -53,6 +53,51 @@ class RenderTest(unittest.TestCase):
         smaller = {"version": "0.4.0", "entries": CATALOG["entries"][:1]}
         self.assertIn("1 skill", render.render_plugin_description(smaller))
 
+    def test_no_loops_keeps_the_two_kind_wording(self):
+        # Golden strings from before loops existed: a loop-free catalog renders as it did.
+        self.assertEqual(
+            render.render_plugin_description(CATALOG),
+            "SportsDataverse engineering toolkit -- 2 skills and 1 agent shared across "
+            "the ~40 SDV repos (Python + R). A SessionStart router detects the repo "
+            "archetype and emits a routing card, so conventions load on arrival instead "
+            "of being recalled. Skills: /sdv-port, /sdv-ship.",
+        )
+        self.assertEqual(
+            render.render_marketplace_description(CATALOG),
+            "SportsDataverse engineering toolkit: 2 skills and 1 agent covering the ship "
+            "lifecycle, R/Python porting, the raw/data producer pipeline, model spines, "
+            "provider onboarding, and documentation -- with an archetype router that "
+            "loads the right conventions on session start.",
+        )
+        self.assertNotIn("## Loops", render.render_readme(CATALOG))
+
+    def test_one_pass_is_singular(self):
+        self.assertEqual(render._budget({"budget": {"max_iterations": 1}}), "1 pass")
+
+    def test_loops_get_their_own_table_and_count(self):
+        loop = {
+            "name": "sdv-loopy",
+            "kind": "loop",
+            "purpose": "Repeat until clean.",
+            "archetypes": ["data"],
+            "contract": {
+                "done_when": "OUTSIDE is 0",
+                "budget": {"max_iterations": 4, "time_budget": "24h"},
+            },
+        }
+        catalog = {"version": "0.4.0", "entries": CATALOG["entries"] + [loop]}
+        readme = render.render_readme(catalog)
+        loops = readme.split("## Loops", 1)[1].split("## Agents", 1)[0]
+        self.assertIn(
+            "| `/sdv-loopy` | Repeat until clean. | OUTSIDE is 0 | 4 passes / 24h |",
+            loops,
+        )
+        self.assertNotIn("sdv-loopy", readme.split("## Loops", 1)[0])
+        desc = render.render_plugin_description(catalog)
+        self.assertIn("2 skills, 1 loop and 1 agent", desc)
+        self.assertIn("Loops: /sdv-loopy.", desc)
+        self.assertIn("1 loop", render.render_marketplace_description(catalog))
+
     def test_readme_escapes_pipe_in_purpose(self):
         catalog = {
             "version": "0.4.0",

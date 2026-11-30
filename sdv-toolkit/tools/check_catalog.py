@@ -7,10 +7,17 @@ runs in CI; a skill added without a catalog row fails the build.
 
 import json
 import pathlib
+import re
 import sys
 
 REQUIRED_FIELDS = ("name", "kind", "purpose", "archetypes")
-VALID_KINDS = ("skill", "agent", "hook")
+VALID_KINDS = ("skill", "loop", "agent", "hook")
+SKILL_KINDS = ("skill", "loop")  # both live at skills/<name>/SKILL.md
+# A loop's completion contract: skills/sdv-learn/references/loop-components.md.
+CONTRACT_FIELDS = ("done_when", "evidence", "budget", "halt_when", "hand_back", "state")
+CONTRACT_HEADING = "## Completion contract"
+_TIME_BUDGET = re.compile(r"[1-9][0-9]*[mhd]")
+_LEDGER = re.compile(r"ClaudeCowork/ledgers/[^/\s]+/")
 
 
 def discover(root: pathlib.Path) -> tuple[set, set]:
@@ -163,6 +170,113 @@ def frontmatter_problems(
     return problems
 
 
+def contract_problems(entry: dict, skill_text: str) -> list:
+    """Problems with a loop's completion contract: its catalog row and its SKILL.md.
+
+    A loop without a checkable stop is the failure the kind exists to prevent, so a
+    missing or empty field is an error, not a warning.
+    """
+    who = "loop %r" % entry.get("name")
+    contract = entry.get("contract")
+    if not isinstance(contract, dict):
+        return ["%s: catalog row has no 'contract' object" % who]
+    problems = []
+    for field in CONTRACT_FIELDS:
+        value = contract.get(field)
+        if field == "budget":
+            continue
+        if field in ("evidence", "halt_when"):
+            ok = (
+                isinstance(value, list)
+                and value
+                and all(isinstance(v, str) and v.strip() for v in value)
+            )
+            kind = "a non-empty list of strings"
+        else:
+            ok = isinstance(value, str) and value.strip()
+            kind = "a non-empty string"
+        if not ok:
+            problems.append("%s: contract.%s must be %s" % (who, field, kind))
+    budget = contract.get("budget")
+    budget = budget if isinstance(budget, dict) else {}
+    iters, clock = budget.get("max_iterations"), budget.get("time_budget")
+    iters_ok = isinstance(iters, int) and not isinstance(iters, bool) and iters >= 1
+    clock_ok = isinstance(clock, str) and bool(_TIME_BUDGET.fullmatch(clock))
+    if "max_iterations" in budget and not iters_ok:
+        problems.append("%s: contract.budget.max_iterations must be an int >= 1" % who)
+    if "time_budget" in budget and not clock_ok:
+        problems.append(
+            "%s: contract.budget.time_budget must look like 90m, 6h or 2d" % who
+        )
+    if not (iters_ok or clock_ok):
+        problems.append(
+            "%s: contract.budget needs max_iterations or time_budget (an unbounded "
+            "loop is not a loop)" % who
+        )
+    state = contract.get("state")
+    if isinstance(state, str) and not _LEDGER.search(state):
+        problems.append(
+            "%s: contract.state must name a ClaudeCowork/ledgers/<slug>/ path" % who
+        )
+
+    # The SKILL.md must carry the contract where the agent running it reads it: all
+    # six labels, and a budget bullet with the row's numbers. The other fields' text is
+    # prose and is not compared with the row.
+    lines, fenced, opener = skill_text.splitlines(), set(), None
+    for i, ln in enumerate(lines):  # a fenced example is not the section
+        mark = re.match(r"\s*(`{3,}|~{3,})", ln)
+        if opener is None and mark:
+            opener = mark.group(1)
+            fenced.add(i)
+        elif opener is not None:
+            fenced.add(i)
+            # only the same character, at least as long, closes it
+            if (
+                mark
+                and mark.group(1)[0] == opener[0]
+                and len(mark.group(1)) >= len(opener)
+            ):
+                opener = None
+    body = [(i, ln) for i, ln in enumerate(lines) if i not in fenced]
+    start = next(
+        (k for k, (_, ln) in enumerate(body) if ln.strip() == CONTRACT_HEADING), None
+    )
+    if start is None:
+        return problems + ["%s: SKILL.md has no '%s' section" % (who, CONTRACT_HEADING)]
+    end = next(
+        (k for k in range(start + 1, len(body)) if body[k][1].startswith("## ")),
+        len(body),
+    )
+    section = [ln for _, ln in body[start + 1 : end]]
+    for field in CONTRACT_FIELDS:
+        if not any("**%s**" % field in ln for ln in section):
+            problems.append(
+                "%s: SKILL.md '%s' does not state **%s**"
+                % (who, CONTRACT_HEADING, field)
+            )
+    bullet = []  # the budget bullet, including its wrapped continuation lines
+    for ln in section:
+        if bullet and (not ln.strip() or ln.lstrip().startswith("- ")):
+            break
+        if bullet or "**budget**" in ln:
+            bullet.append(ln)
+    bullet = " ".join(bullet)
+    wanted = []
+    if iters_ok:
+        wanted.append(
+            ("%d pass(es)" % iters, r"(?<![0-9])%d\s+(passes|pass)\b" % iters)
+        )
+    if clock_ok:
+        wanted.append((clock, r"(?<![0-9A-Za-z])%s(?![0-9A-Za-z])" % clock))
+    for label, pattern in wanted:
+        if bullet and not re.search(pattern, bullet):
+            problems.append(
+                "%s: SKILL.md budget bullet does not say %r, as the catalog does"
+                % (who, label)
+            )
+    return problems
+
+
 def check(root: pathlib.Path) -> list:
     """Return a list of problem strings. Empty list means the catalog is bound."""
     problems = []
@@ -191,7 +305,7 @@ def check(root: pathlib.Path) -> list:
             )
 
     catalog_skills = {
-        e["name"] for e in entries if e.get("kind") == "skill" and e.get("name")
+        e["name"] for e in entries if e.get("kind") in SKILL_KINDS and e.get("name")
     }
     catalog_agents = {
         e["name"] for e in entries if e.get("kind") == "agent" and e.get("name")
@@ -208,6 +322,17 @@ def check(root: pathlib.Path) -> list:
     for name in sorted(disk_skills):
         text = (root / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
         problems.extend(frontmatter_problems(name, text))
+    for e in entries:
+        if e.get("kind") == "loop" and e.get("name") in disk_skills:
+            text = (root / "skills" / e["name"] / "SKILL.md").read_text(
+                encoding="utf-8"
+            )
+            problems.extend(contract_problems(e, text))
+        elif e.get("kind") != "loop" and "contract" in e:
+            problems.append(
+                "entry %s: only a loop carries a 'contract' (kind is %r)"
+                % (e.get("name"), e.get("kind"))
+            )
     for name in sorted(disk_agents):
         text = (root / "agents" / (name + ".md")).read_text(encoding="utf-8")
         problems.extend(frontmatter_problems(name, text, kind="agent"))

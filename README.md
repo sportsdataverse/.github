@@ -44,6 +44,9 @@ get identical automation everywhere.
   (`/sdv-r-coverage`), modeling and research (`/sdv-modeling`, `/sdv-model-build`,
   `/sdv-research-paper`), and the conventions packs (`/sdv-conventions`, including the
   README standard). `/sdv-guide` is the full index.
+- **Loops** — skills that repeat until a stated completion contract holds (done
+  condition, evidence, budget, halt conditions, hand-back, ledger state), such as
+  `/sdv-diff-and-hold`, which gates a republish until every season diffs clean.
 - **Agents** — lens-dispatched reviewers (`sdv-python-reviewer`, `sdv-r-reviewer`,
   `sdv-parity-reviewer`, `sdv-docs-reviewer`, `sdv-model-reviewer`,
   `sdv-paper-reviewer`) and auditors (`sdv-repo-auditor`, `sdv-dataset-coverage-auditor`,

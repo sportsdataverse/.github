@@ -27,8 +27,10 @@ files already on disk — don't hand-maintain a second copy of any of it.
    (the language), not every entry that happens to contain the letter.
    With no argument, keep every entry.
 2. Render the filtered entries the way `tools/render.py`'s
-   `render_readme(catalog)` does (skills table, then agents table) — call
-   that function rather than re-deriving the table. For each skill also
+   `render_readme(catalog)` does (skills table, loops table, then agents
+   table) — call that function rather than re-deriving the table. For each
+   loop also surface its `contract` (done condition, budget, halt
+   conditions, where its ledger lives). For each skill also
    surface its `phases` (phase menu), `dispatches` (reviewers it calls),
    and `hands_off_to`, when the entry has them — those aren't in the
    plain README table.

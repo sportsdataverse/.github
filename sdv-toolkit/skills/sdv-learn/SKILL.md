@@ -29,6 +29,7 @@ gotcha, no cross-repo rule, nothing that survives a `grep`. Decline it.
 | a method or data-source insight | the relevant skill's `references/` |
 | a repo rule | `sdv-conventions` (+ `hooks/sdv-overrides.tsv` if repo-specific) |
 | a mechanically pattern-matchable violation | a **hook**, not prose |
+| a workflow that repeats until a check passes (rebuild until the diff is clean, CI until green, a merge train, a backfill) | a **loop**: a skill with `"kind": "loop"` and a completion contract (`references/loop-components.md`) |
 | general R / ML / library guidance | a routing-table row pointing upstream, NOT restated prose |
 
 ## Step 3 — Write it with its test
@@ -74,6 +75,13 @@ p.write_text(json.dumps(c, indent=2) + "\n", encoding="utf-8")
 PY
 python tools/check_catalog.py .
 ```
+
+A loop is a skill directory whose row has `"kind": "loop"` plus a `contract`
+object, and whose SKILL.md has a `## Completion contract` section; the check
+fails on a missing field, an unbounded budget, a section that lacks one of
+the six field labels, or a budget bullet whose numbers differ from the row.
+The fields and an example row are in
+`references/loop-components.md`.
 
 If the finding is a hook instead of a skill/agent, add it to `hooks.json`
 and the catalog row's `kind` is `"hook"` — there is no on-disk directory

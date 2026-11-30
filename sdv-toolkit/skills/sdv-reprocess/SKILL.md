@@ -106,6 +106,11 @@ cd /mnt/sdv_repos/cfbfastR-cfb-raw
 setsid nohup bash scripts/reprocess_chain.sh --data >/dev/null 2>&1 </dev/null &
 ```
 
+`--data` republishes each -data season as it builds, so it cannot be gated after the fact.
+When the owner wants the republish gated (only approved change classes may move), run the
+raw side without `--data`, build the -data side in a worktree without uploading, and let
+the `/sdv-diff-and-hold` loop diff, hold or publish tag by tag.
+
 Another sport has no `reprocess_chain.sh` yet: copy cfb-raw's and point it at that repo's
 per-season driver, keeping the per-season lock, the `9>&-` and the per-season commits.
 
