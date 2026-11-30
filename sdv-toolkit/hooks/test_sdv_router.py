@@ -96,6 +96,25 @@ class RenderTest(unittest.TestCase):
         self.assertIn("sdv-ship", card)
         self.assertIn("archetype: data", card)
 
+    def test_card_lists_a_loop_with_the_skills(self):
+        catalog = {
+            "entries": CATALOG["entries"]
+            + [
+                {
+                    "name": "sdv-loopy",
+                    "kind": "loop",
+                    "purpose": "p",
+                    "archetypes": ["data"],
+                }
+            ]
+        }
+        card = sdv_router.render_card("data", "nfl-data", catalog, {})
+        skills_line = next(ln for ln in card.splitlines() if ln.startswith("Skills:"))
+        self.assertIn("/sdv-loopy", skills_line)
+        self.assertNotIn(
+            "sdv-loopy", sdv_router.render_card("r-package", "x", catalog, {})
+        )
+
     def test_card_excludes_other_archetypes(self):
         card = sdv_router.render_card("r-package", "cfbfastR", CATALOG, {})
         self.assertNotIn("sdv-data-pipeline", card)

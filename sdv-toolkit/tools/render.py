@@ -13,13 +13,13 @@ import sys
 
 def _split(catalog):
     entries = catalog.get("entries", [])
-    skills = sorted(
-        [e for e in entries if e.get("kind") == "skill"], key=lambda e: e["name"]
-    )
-    agents = sorted(
-        [e for e in entries if e.get("kind") == "agent"], key=lambda e: e["name"]
-    )
-    return skills, agents
+
+    def of(kind):
+        return sorted(
+            [e for e in entries if e.get("kind") == kind], key=lambda e: e["name"]
+        )
+
+    return of("skill"), of("loop"), of("agent")
 
 
 def _plural(n, word):
@@ -33,8 +33,18 @@ def _cell(text):
     return text.replace("|", "\\|")
 
 
+def _budget(contract):
+    b = contract.get("budget", {})
+    parts = []
+    if b.get("max_iterations"):
+        parts.append("%d passes" % b["max_iterations"])
+    if b.get("time_budget"):
+        parts.append(b["time_budget"])
+    return " / ".join(parts)
+
+
 def render_readme(catalog) -> str:
-    skills, agents = _split(catalog)
+    skills, loops, agents = _split(catalog)
     out = [
         "# sdv-toolkit",
         "",
@@ -52,6 +62,28 @@ def render_readme(catalog) -> str:
     ]
     for e in skills:
         out.append("| `/%s` | %s |" % (_cell(e["name"]), _cell(e["purpose"])))
+    if loops:
+        out += [
+            "",
+            "## Loops",
+            "",
+            "A loop is a skill that repeats until its completion contract holds; see",
+            "`skills/sdv-learn/references/loop-components.md`.",
+            "",
+            "| Loop | When to reach for it | Done when | Budget |",
+            "|---|---|---|---|",
+        ]
+        for e in loops:
+            c = e.get("contract", {})
+            out.append(
+                "| `/%s` | %s | %s | %s |"
+                % (
+                    _cell(e["name"]),
+                    _cell(e["purpose"]),
+                    _cell(c.get("done_when", "")),
+                    _cell(_budget(c)),
+                )
+            )
     out += ["", "## Agents", "", "| Agent | What it reviews |", "|---|---|"]
     for e in agents:
         out.append("| `%s` | %s |" % (_cell(e["name"]), _cell(e["purpose"])))
@@ -59,25 +91,33 @@ def render_readme(catalog) -> str:
     return "\n".join(out)
 
 
+def _counts(skills, loops, agents):
+    parts = [_plural(len(skills), "skill")]
+    if loops:
+        parts.append(_plural(len(loops), "loop"))
+    head = ", ".join(parts) if len(parts) > 1 else parts[0]
+    return "%s and %s" % (head, _plural(len(agents), "agent"))
+
+
 def render_plugin_description(catalog) -> str:
-    skills, agents = _split(catalog)
+    skills, loops, agents = _split(catalog)
     names = ", ".join("/" + e["name"] for e in skills)
+    tail = " Loops: %s." % ", ".join("/" + e["name"] for e in loops) if loops else ""
     return (
-        "SportsDataverse engineering toolkit -- %s and %s shared across the ~40 SDV repos "
+        "SportsDataverse engineering toolkit -- %s shared across the ~40 SDV repos "
         "(Python + R). A SessionStart router detects the repo archetype and emits a routing "
-        "card, so conventions load on arrival instead of being recalled. Skills: %s."
-        % (_plural(len(skills), "skill"), _plural(len(agents), "agent"), names)
+        "card, so conventions load on arrival instead of being recalled. Skills: %s.%s"
+        % (_counts(skills, loops, agents), names, tail)
     )
 
 
 def render_marketplace_description(catalog) -> str:
-    skills, agents = _split(catalog)
+    skills, loops, agents = _split(catalog)
     return (
-        "SportsDataverse engineering toolkit: %s and %s covering the ship lifecycle, "
+        "SportsDataverse engineering toolkit: %s covering the ship lifecycle, "
         "R/Python porting, the raw/data producer pipeline, model spines, provider "
         "onboarding, and documentation -- with an archetype router that loads the right "
-        "conventions on session start."
-        % (_plural(len(skills), "skill"), _plural(len(agents), "agent"))
+        "conventions on session start." % _counts(skills, loops, agents)
     )
 
 

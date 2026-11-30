@@ -15,7 +15,9 @@ publishes the marketplace and the bundled `sdv-toolkit` plugin.
 - `status/` — `ecosystem.{json,md}`, a nightly org snapshot written by the
   `ecosystem-status.yml` bot. Never edit by hand.
 - `sdv-toolkit/` — the bundled Claude Code plugin (shared across the ~40 SDV Python + R repos):
-  - `catalog.json` — **source of truth** for the skill and agent inventory.
+  - `catalog.json` — **source of truth** for the skill, loop and agent inventory. A
+    loop (`"kind": "loop"`) is a skill with a completion contract; the spec is
+    `skills/sdv-learn/references/loop-components.md`.
   - `.claude-plugin/plugin.json` — plugin manifest (version, `hooks`, `mcpServers`);
     its description is rendered from the catalog.
   - `README.md` — skill/agent tables, **rendered** from the catalog (do not hand-edit).

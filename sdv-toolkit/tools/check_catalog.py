@@ -7,10 +7,16 @@ runs in CI; a skill added without a catalog row fails the build.
 
 import json
 import pathlib
+import re
 import sys
 
 REQUIRED_FIELDS = ("name", "kind", "purpose", "archetypes")
-VALID_KINDS = ("skill", "agent", "hook")
+VALID_KINDS = ("skill", "loop", "agent", "hook")
+SKILL_KINDS = ("skill", "loop")  # both live at skills/<name>/SKILL.md
+# A loop's completion contract: skills/sdv-learn/references/loop-components.md.
+CONTRACT_FIELDS = ("done_when", "evidence", "budget", "halt_when", "hand_back", "state")
+CONTRACT_HEADING = "## Completion contract"
+_TIME_BUDGET = re.compile(r"[1-9][0-9]*[mhd]")
 
 
 def discover(root: pathlib.Path) -> tuple[set, set]:
@@ -163,6 +169,89 @@ def frontmatter_problems(
     return problems
 
 
+def contract_problems(entry: dict, skill_text: str) -> list:
+    """Problems with a loop's completion contract: its catalog row and its SKILL.md.
+
+    A loop without a checkable stop is the failure the kind exists to prevent, so a
+    missing or empty field is an error, not a warning.
+    """
+    who = "loop %r" % entry.get("name")
+    contract = entry.get("contract")
+    if not isinstance(contract, dict):
+        return ["%s: catalog row has no 'contract' object" % who]
+    problems = []
+    for field in CONTRACT_FIELDS:
+        value = contract.get(field)
+        if field == "budget":
+            continue
+        if field in ("evidence", "halt_when"):
+            ok = (
+                isinstance(value, list)
+                and value
+                and all(isinstance(v, str) and v.strip() for v in value)
+            )
+            kind = "a non-empty list of strings"
+        else:
+            ok = isinstance(value, str) and value.strip()
+            kind = "a non-empty string"
+        if not ok:
+            problems.append("%s: contract.%s must be %s" % (who, field, kind))
+    budget = contract.get("budget")
+    budget = budget if isinstance(budget, dict) else {}
+    iters, clock = budget.get("max_iterations"), budget.get("time_budget")
+    iters_ok = isinstance(iters, int) and not isinstance(iters, bool) and iters >= 1
+    clock_ok = isinstance(clock, str) and bool(_TIME_BUDGET.fullmatch(clock))
+    if iters is not None and not iters_ok:
+        problems.append("%s: contract.budget.max_iterations must be an int >= 1" % who)
+    if clock is not None and not clock_ok:
+        problems.append(
+            "%s: contract.budget.time_budget must look like 90m, 6h or 2d" % who
+        )
+    if not (iters_ok or clock_ok):
+        problems.append(
+            "%s: contract.budget needs max_iterations or time_budget (an unbounded "
+            "loop is not a loop)" % who
+        )
+    state = contract.get("state")
+    if isinstance(state, str) and "ledgers/" not in state:
+        problems.append(
+            "%s: contract.state must name a ClaudeCowork ledgers/<slug>/ path" % who
+        )
+
+    # The SKILL.md must carry the same contract where the agent running it reads it.
+    lines = skill_text.splitlines()
+    start = next(
+        (i for i, ln in enumerate(lines) if ln.strip() == CONTRACT_HEADING), None
+    )
+    if start is None:
+        return problems + ["%s: SKILL.md has no '%s' section" % (who, CONTRACT_HEADING)]
+    end = next(
+        (
+            i
+            for i, ln in enumerate(lines[start + 1 :], start + 1)
+            if ln.startswith("## ")
+        ),
+        len(lines),
+    )
+    section = "\n".join(lines[start + 1 : end])
+    for field in CONTRACT_FIELDS:
+        if "**%s**" % field not in section:
+            problems.append(
+                "%s: SKILL.md '%s' does not state **%s**"
+                % (who, CONTRACT_HEADING, field)
+            )
+    budget_line = next((ln for ln in section.splitlines() if "**budget**" in ln), "")
+    for value in (iters if iters_ok else None, clock if clock_ok else None):
+        if value is not None and not re.search(
+            r"(?<![0-9])%s(?![0-9])" % re.escape(str(value)), budget_line
+        ):
+            problems.append(
+                "%s: SKILL.md budget line does not match the catalog (%s)"
+                % (who, value)
+            )
+    return problems
+
+
 def check(root: pathlib.Path) -> list:
     """Return a list of problem strings. Empty list means the catalog is bound."""
     problems = []
@@ -191,7 +280,7 @@ def check(root: pathlib.Path) -> list:
             )
 
     catalog_skills = {
-        e["name"] for e in entries if e.get("kind") == "skill" and e.get("name")
+        e["name"] for e in entries if e.get("kind") in SKILL_KINDS and e.get("name")
     }
     catalog_agents = {
         e["name"] for e in entries if e.get("kind") == "agent" and e.get("name")
@@ -208,6 +297,17 @@ def check(root: pathlib.Path) -> list:
     for name in sorted(disk_skills):
         text = (root / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
         problems.extend(frontmatter_problems(name, text))
+    for e in entries:
+        if e.get("kind") == "loop" and e.get("name") in disk_skills:
+            text = (root / "skills" / e["name"] / "SKILL.md").read_text(
+                encoding="utf-8"
+            )
+            problems.extend(contract_problems(e, text))
+        elif e.get("kind") != "loop" and "contract" in e:
+            problems.append(
+                "entry %s: only a loop carries a 'contract' (kind is %r)"
+                % (e.get("name"), e.get("kind"))
+            )
     for name in sorted(disk_agents):
         text = (root / "agents" / (name + ".md")).read_text(encoding="utf-8")
         problems.extend(frontmatter_problems(name, text, kind="agent"))

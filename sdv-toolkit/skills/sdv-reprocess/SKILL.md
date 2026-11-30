@@ -128,6 +128,9 @@ the chain drives itself, and `--data` starts the -data side when the raw side is
 
 ## Phase 6 — close out
 
+- Republishing rebuilt assets that are already published: gate the upload with the
+  `/sdv-diff-and-hold` loop (diff every season against the published asset, hold on any
+  change outside the approved classes, publish tag by tag, verify).
 - The raw log ends `chain done` / `EXIT=0`; the -raw checkout is not ahead of origin.
 - Each -data season log ends `EXIT=0`; a release asset's `updated_at` moved.
 - The DB does not re-ingest back seasons nightly (only current + prior): note it in the

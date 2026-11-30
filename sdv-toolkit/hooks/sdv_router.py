@@ -127,7 +127,11 @@ def render_card(
         arch = entry.get("archetypes", [])
         return "all" in arch or archetype in arch
 
-    skills = [e["name"] for e in entries if e.get("kind") == "skill" and applies(e)]
+    skills = [
+        e["name"]
+        for e in entries
+        if e.get("kind") in ("skill", "loop") and applies(e)  # a loop is a skill
+    ]
     agents = [e["name"] for e in entries if e.get("kind") == "agent" and applies(e)]
 
     lines = ["SDV ROUTER - archetype: %s  (repo: %s)" % (archetype, repo or "?")]

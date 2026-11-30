@@ -37,6 +37,15 @@ routing card automatically; run `/sdv-guide` for the full index.
 | `/sdv-triage` | Sweep open issues and PRs across the org, classify each, act on tiers 0-1, propose tiers 2-4. |
 | `/sdv-working-in-notebooks` | Reproducible Jupyter/JupyterLab/marimo/Colab notebook workflows for exploration, analysis, documentation, and teaching. |
 
+## Loops
+
+A loop is a skill that repeats until its completion contract holds; see
+`skills/sdv-learn/references/loop-components.md`.
+
+| Loop | When to reach for it | Done when | Budget |
+|---|---|---|---|
+| `/sdv-diff-and-hold` | Gate a republish of rebuilt release assets: rebuild, diff every season against what is published, classify each moved column into an owner-approved change class, hold on anything outside, then publish tag by tag and verify. | The gate prints OUTSIDE findings: 0 for every season of every tag in scope, and every uploaded asset's sha256 and loader row count equal the local build. | 4 passes / 24h |
+
 ## Agents
 
 | Agent | What it reviews |
