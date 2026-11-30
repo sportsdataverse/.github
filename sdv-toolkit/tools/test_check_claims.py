@@ -293,6 +293,121 @@ class Exemptions(unittest.TestCase):
         )
 
 
+class T3FumblesLost(unittest.TestCase):
+    """sdv-py season_player_rates requested `fumbles_lost`, which its documented
+    input (load_nfl_player_stats) never emits, so fumbles never reached scoring."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = pathlib.Path(self.tmp.name)
+        copy_fixture("t3", self.repo)
+        self.proj = self.repo / "sportsdataverse" / "nfl" / "nfl_projection.py"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_flags_the_column_the_loader_never_emits(self):
+        ns = check_claims.parser().parse_args(
+            ["--repo", str(self.repo), "--no-r-deps", "--checks", "T3"]
+        )
+        got = check_claims.run(ns)
+        self.assertEqual(
+            [(f.path, f.line, f.token) for f in got],
+            [("sportsdataverse/nfl/nfl_projection.py", 98, "fumbles_lost")],
+        )
+        self.assertIn("load_nfl_player_stats", got[0].message)
+        self.assertIn("rushing_fumbles_lost", got[0].close)
+        # three filters (after/ holds the fix's extra one); both copies of
+        # season_player_rates name their loader, so both are checked
+        self.assertEqual(ns.t3_counts, [3, 2])
+
+    def test_fix_that_derives_the_column_stays_green(self):
+        shutil.copy(self.repo / "after" / "nfl_projection.py", self.proj)
+        self.assertEqual(run(self.repo, "--checks", "T3"), [])
+
+    def test_producer_named_in_the_args_entry(self):
+        # sdv-py sportsdataverse/mlb/mlb_stuff_plus.py:116-120 (61489e1)
+        doc = (
+            "Args:\n"
+            "    pitches: Output of :func:`sportsdataverse.mlb.mlb_pitch_features.pitch_features`\n"
+            "        (needs ``velo_z``, ``spin_z``, ``pfx_x_z``, ``pfx_z_z``,\n"
+            "        ``release_pos_x_z``, ``release_pos_z_z``, ``extension_z``).\n"
+            '    level: ``"pitch"`` (default) for per-pitch output, or ``"arsenal"``\n'
+        )
+        self.assertEqual(check_claims._producers(doc, "pitches"), ["pitch_features"])
+        self.assertEqual(check_claims._producers(doc, "level"), [])
+
+    def test_drop_of_optional_columns_is_not_a_request(self):
+        tree = check_claims.ast.parse(
+            # sdv-py sportsdataverse/nfl/ep_wp.py:1073 (61489e1)
+            "def f(pbp_data):\n"
+            '    df = pbp_data.drop([c for c in ("wp", "vegas_wp") if c in pbp_data.columns])\n'
+        )
+        self.assertEqual([d for *_, d in check_claims._filters(tree.body[0])], [True])
+
+
+class T3Mechanics(unittest.TestCase):
+    """Resolution paths the real fixtures do not reach."""
+
+    LOADER = (
+        "from ._schemas import _OUT_SCHEMA\n"
+        "def load_x():\n"
+        "    return pl.DataFrame(schema=_OUT_SCHEMA)\n"
+    )
+    SCHEMAS = '_OUT_SCHEMA = {"a": pl.Int64, "b_total": pl.Int64}\n'
+
+    def findings(self, consumer, lines=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp) / "pkg"
+            root.mkdir()
+            for name, text in {
+                "loaders.py": self.LOADER,
+                "_schemas.py": self.SCHEMAS,
+                "use.py": consumer,
+            }.items():
+                (root / name).write_text(text, encoding="utf-8")
+            src = check_claims.Source(pathlib.Path(tmp), None)
+            py = [f for f in src.files if f.endswith(".py")]
+            index = check_claims.PyIndex(src, py)
+            got, _, checked = check_claims.check_requested_columns(
+                index, "pkg/use.py", lines
+            )
+            return [f.token for f in got], checked
+
+    def consumer(self, body, wanted='("a", "b")'):
+        return (
+            "WANTED = %s\n"
+            "def f(df):\n"
+            '    """Rates.\n\n    Args:\n        df: output of `load_x()`.\n    """\n'
+            "%s" % (wanted, body)
+        )
+
+    def test_relative_import_of_the_schema_resolves(self):
+        got = self.findings(
+            self.consumer("    return [c for c in WANTED if c in df.columns]\n")
+        )
+        self.assertEqual(got, (["b"], 1))
+
+    def test_same_name_aggregate_alias_does_not_hide_a_miss(self):
+        body = (
+            '    df = df.group_by("a").agg(pl.col("b").sum().alias("b"))\n'
+            "    return [c for c in WANTED if c in df.columns]\n"
+        )
+        self.assertEqual(self.findings(self.consumer(body))[0], ["b"])
+
+    def test_frame_rebound_from_another_input_is_unchecked(self):
+        body = "    df = other(df)\n    return [c for c in WANTED if c in df.columns]\n"
+        self.assertEqual(self.findings(self.consumer(body)), ([], 0))
+
+    def test_diff_mode_counts_an_added_line_of_the_constant(self):
+        src = self.consumer(
+            "    return [c for c in WANTED if c in df.columns]\n",
+            '(\n    "a",\n    "b",\n)',
+        )
+        self.assertEqual(self.findings(src, {3})[0], ["b"])  # the "b" line
+        self.assertEqual(self.findings(src, {12})[0], [])  # an unrelated line
+
+
 class Resolution(unittest.TestCase):
     def names(self):
         n = check_claims.Names(package="cfbfastR", exports={"load_cfb_pbp"})
