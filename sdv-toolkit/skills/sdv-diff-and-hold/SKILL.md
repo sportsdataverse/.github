@@ -31,7 +31,9 @@ The loop shape and the contract fields are in
 - **evidence**: the gate table for the final pass (tag, season, class, rows moved, OUTSIDE
   count) saved under the ledger; the publish log ending `EXIT=0`; the verify table (asset,
   sha256 local and remote, loader rows and local rows).
-- **budget**: 4 passes or 24h, whichever comes first. A pass is one rebuild plus one gate run.
+- **budget**: 4 passes or 24h, whichever comes first. A pass is one rebuild plus its gate
+  run; rerunning the gate on the same build after the owner approves a class is part of
+  that pass, not a new one.
 - **halt_when**: any OUTSIDE finding (a column outside every approved class, a row-count
   change, an added or dropped column, a key mismatch, a class's columns moving on rows
   outside its scope); the same OUTSIDE finding a second time with no decision recorded;

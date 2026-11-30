@@ -54,9 +54,25 @@ class RenderTest(unittest.TestCase):
         self.assertIn("1 skill", render.render_plugin_description(smaller))
 
     def test_no_loops_keeps_the_two_kind_wording(self):
-        out = render.render_plugin_description(CATALOG)
-        self.assertNotIn("loop", out)
+        # Golden strings from before loops existed: a loop-free catalog renders as it did.
+        self.assertEqual(
+            render.render_plugin_description(CATALOG),
+            "SportsDataverse engineering toolkit -- 2 skills and 1 agent shared across "
+            "the ~40 SDV repos (Python + R). A SessionStart router detects the repo "
+            "archetype and emits a routing card, so conventions load on arrival instead "
+            "of being recalled. Skills: /sdv-port, /sdv-ship.",
+        )
+        self.assertEqual(
+            render.render_marketplace_description(CATALOG),
+            "SportsDataverse engineering toolkit: 2 skills and 1 agent covering the ship "
+            "lifecycle, R/Python porting, the raw/data producer pipeline, model spines, "
+            "provider onboarding, and documentation -- with an archetype router that "
+            "loads the right conventions on session start.",
+        )
         self.assertNotIn("## Loops", render.render_readme(CATALOG))
+
+    def test_one_pass_is_singular(self):
+        self.assertEqual(render._budget({"budget": {"max_iterations": 1}}), "1 pass")
 
     def test_loops_get_their_own_table_and_count(self):
         loop = {

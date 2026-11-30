@@ -37,7 +37,8 @@ def _budget(contract):
     b = contract.get("budget", {})
     parts = []
     if b.get("max_iterations"):
-        parts.append("%d passes" % b["max_iterations"])
+        n = b["max_iterations"]
+        parts.append("%d %s" % (n, "pass" if n == 1 else "passes"))
     if b.get("time_budget"):
         parts.append(b["time_budget"])
     return " / ".join(parts)

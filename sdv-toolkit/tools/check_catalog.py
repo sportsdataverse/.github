@@ -218,36 +218,50 @@ def contract_problems(entry: dict, skill_text: str) -> list:
             "%s: contract.state must name a ClaudeCowork ledgers/<slug>/ path" % who
         )
 
-    # The SKILL.md must carry the same contract where the agent running it reads it.
-    lines = skill_text.splitlines()
+    # The SKILL.md must carry the contract where the agent running it reads it: all
+    # six labels, and a budget bullet with the row's numbers. The other fields' text is
+    # prose and is not compared with the row.
+    lines, fenced, inside = skill_text.splitlines(), set(), False
+    for i, ln in enumerate(lines):  # a fenced example is not the section
+        if ln.lstrip().startswith("```"):
+            inside = not inside
+            fenced.add(i)
+        elif inside:
+            fenced.add(i)
+    body = [(i, ln) for i, ln in enumerate(lines) if i not in fenced]
     start = next(
-        (i for i, ln in enumerate(lines) if ln.strip() == CONTRACT_HEADING), None
+        (k for k, (_, ln) in enumerate(body) if ln.strip() == CONTRACT_HEADING), None
     )
     if start is None:
         return problems + ["%s: SKILL.md has no '%s' section" % (who, CONTRACT_HEADING)]
     end = next(
-        (
-            i
-            for i, ln in enumerate(lines[start + 1 :], start + 1)
-            if ln.startswith("## ")
-        ),
-        len(lines),
+        (k for k in range(start + 1, len(body)) if body[k][1].startswith("## ")),
+        len(body),
     )
-    section = "\n".join(lines[start + 1 : end])
+    section = [ln for _, ln in body[start + 1 : end]]
     for field in CONTRACT_FIELDS:
-        if "**%s**" % field not in section:
+        if not any("**%s**" % field in ln for ln in section):
             problems.append(
                 "%s: SKILL.md '%s' does not state **%s**"
                 % (who, CONTRACT_HEADING, field)
             )
-    budget_line = next((ln for ln in section.splitlines() if "**budget**" in ln), "")
-    for value in (iters if iters_ok else None, clock if clock_ok else None):
-        if value is not None and not re.search(
-            r"(?<![0-9])%s(?![0-9])" % re.escape(str(value)), budget_line
-        ):
+    bullet = []  # the budget bullet, including its wrapped continuation lines
+    for ln in section:
+        if bullet and (not ln.strip() or ln.lstrip().startswith("- ")):
+            break
+        if bullet or "**budget**" in ln:
+            bullet.append(ln)
+    bullet = " ".join(bullet)
+    wanted = []
+    if iters_ok:
+        wanted.append(("%d pass(es)" % iters, r"(?<![0-9])%d (passes|pass)\b" % iters))
+    if clock_ok:
+        wanted.append((clock, r"(?<![0-9A-Za-z])%s(?![0-9A-Za-z])" % clock))
+    for label, pattern in wanted:
+        if bullet and not re.search(pattern, bullet):
             problems.append(
-                "%s: SKILL.md budget line does not match the catalog (%s)"
-                % (who, value)
+                "%s: SKILL.md budget bullet does not say %r, as the catalog does"
+                % (who, label)
             )
     return problems
 

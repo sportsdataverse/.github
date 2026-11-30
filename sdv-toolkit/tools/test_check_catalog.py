@@ -374,7 +374,13 @@ class LoopContractTest(unittest.TestCase):
                 c = json.loads(json.dumps(CONTRACT))
                 del c[field]
                 problems = self.run_check(contract=c)
-                self.assertTrue(any(field in p for p in problems), problems)
+                want = (
+                    "contract.budget needs max_iterations or time_budget"
+                    if field == "budget"
+                    else "contract.%s must be" % field
+                )
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn(want, problems[0])
 
     def test_empty_lists_and_strings_fail(self):
         for field, value in (("evidence", []), ("halt_when", [""]), ("done_when", " ")):
@@ -394,14 +400,21 @@ class LoopContractTest(unittest.TestCase):
         self.assertEqual(problems, [])
 
     def test_malformed_budget_keys_fail(self):
-        for budget in (
-            {"max_iterations": 0, "time_budget": "24h"},
-            {"max_iterations": True},
-            {"max_iterations": 4, "time_budget": "a day"},
+        for budget, want in (
+            ({"max_iterations": 0, "time_budget": "24h"}, "max_iterations must be"),
+            ({"max_iterations": True}, "max_iterations must be"),
+            ({"max_iterations": "4"}, "max_iterations must be"),
+            ({"max_iterations": 4, "time_budget": "a day"}, "time_budget must look"),
+            ({"max_iterations": 4, "time_budget": "0h"}, "time_budget must look"),
         ):
             with self.subTest(budget=budget):
                 problems = self.run_check(contract=self.with_(budget=budget))
-                self.assertTrue(any("budget" in p for p in problems), problems)
+                self.assertTrue(any(want in p for p in problems), problems)
+
+    def test_non_dict_inputs_report_instead_of_crashing(self):
+        for contract in ("x", ["done"], self.with_(budget="4"), self.with_(state=7)):
+            with self.subTest(contract=contract):
+                self.assertTrue(self.run_check(contract=contract))
 
     def test_state_must_be_a_ledger(self):
         problems = self.run_check(contract=self.with_(state="in my head"))
@@ -425,8 +438,36 @@ class LoopContractTest(unittest.TestCase):
         self.assertTrue(any("**state**" in p for p in problems), problems)
 
     def test_budget_drift_between_row_and_skill_md_fails(self):
-        problems = self.run_check(section=LOOP_SECTION.replace("4 passes", "40 passes"))
-        self.assertTrue(any("does not match the catalog (4)" in p for p in problems))
+        for old, new, want in (
+            ("4 passes", "40 passes", "'4 pass(es)'"),
+            ("4 passes or 24h", "24h", "'4 pass(es)'"),  # the clock's 4 is not a count
+            ("24h", "48h", "'24h'"),
+            ("24h", "24hours", "'24h'"),
+        ):
+            with self.subTest(new=new):
+                problems = self.run_check(section=LOOP_SECTION.replace(old, new))
+                self.assertTrue(any(want in p for p in problems), problems)
+
+    def test_iteration_count_needs_its_unit(self):
+        contract = self.with_(budget={"max_iterations": 4, "time_budget": "4h"})
+        section = LOOP_SECTION.replace("4 passes or 24h", "4h")
+        problems = self.run_check(contract=contract, section=section)
+        self.assertTrue(any("'4 pass(es)'" in p for p in problems), problems)
+
+    def test_budget_bullet_may_wrap(self):
+        section = LOOP_SECTION.replace(
+            "4 passes or 24h\n", "4 passes, or a\n  24h wall clock\n"
+        )
+        self.assertEqual(self.run_check(section=section), [])
+
+    def test_fenced_example_is_not_the_section(self):
+        fence = "```markdown\n" + LOOP_SECTION.replace("## Next\n", "") + "```\n"
+        problems = self.run_check(section="## Steps\n\n" + fence)
+        self.assertTrue(any("no '## Completion contract'" in p for p in problems))
+        heading_in_fence = LOOP_SECTION.replace(
+            "## Next\n", "```\n## not a heading\n```\n## Next\n"
+        )
+        self.assertEqual(self.run_check(section=heading_in_fence), [])
 
     def test_contract_on_a_plain_skill_fails(self):
         problems = self.run_check(kind="skill")

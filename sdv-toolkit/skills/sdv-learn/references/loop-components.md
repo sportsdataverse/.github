@@ -7,7 +7,9 @@ is invoked the same way (`/<name>`). Two things set it apart, and `tools/check_c
 checks both:
 
 - its `catalog.json` row has `"kind": "loop"` and a `contract` object;
-- its `SKILL.md` has a `## Completion contract` section that states the same contract.
+- its `SKILL.md` has a `## Completion contract` section that states the same contract
+  (the check confirms all six labels are there and the budget numbers agree; keeping
+  the prose of the other five in step with the row is the author's job).
 
 The contract matters because loops fail in two ways: they stop early ("looks done") or they
 never stop (retrying past a decision that belongs to a human). The contract names the
@@ -70,8 +72,10 @@ Catalog row (append it; don't reformat the file):
 }
 ```
 
-`SKILL.md` section, with each field label in bold (the check looks for `**<field>**`, and
-the budget line must carry the catalog's numbers):
+`SKILL.md` section, with each field label in bold (the check looks for `**<field>**`). The
+budget bullet, which may wrap, must say `<N> passes` (or `1 pass`) for `max_iterations`
+and the exact `time_budget` string. A fenced example like the one below does not count as
+the section:
 
 ```markdown
 ## Completion contract
@@ -94,8 +98,10 @@ Then `uv run --with pyyaml python tools/check_catalog.py .` and `python tools/re
 - `budget` has `max_iterations` (an int of at least 1) or `time_budget` (`<N>m`, `<N>h` or
   `<N>d`), or both. A malformed key is an error even when the other one is valid.
 - `state` names a `ledgers/` path.
-- The `SKILL.md` has a `## Completion contract` section that states all six fields, and its
-  budget line carries the catalog's budget values, so the two cannot drift apart.
+- The `SKILL.md` has a `## Completion contract` section (outside any code fence) that
+  labels all six fields, and its budget bullet says `<N> passes` and the `time_budget`
+  string from the row, so the budget cannot drift between the two. The other fields'
+  prose is not compared.
 - Only a loop row may carry a `contract`.
 
 The README lists loops in their own table with the done condition and the budget, and the

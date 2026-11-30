@@ -78,8 +78,9 @@ python tools/check_catalog.py .
 
 A loop is a skill directory whose row has `"kind": "loop"` plus a `contract`
 object, and whose SKILL.md has a `## Completion contract` section; the check
-fails on a missing field, an unbounded budget, or a SKILL.md that disagrees
-with the row. The fields and an example row are in
+fails on a missing field, an unbounded budget, a section that lacks one of
+the six field labels, or a budget bullet whose numbers differ from the row.
+The fields and an example row are in
 `references/loop-components.md`.
 
 If the finding is a hook instead of a skill/agent, add it to `hooks.json`
