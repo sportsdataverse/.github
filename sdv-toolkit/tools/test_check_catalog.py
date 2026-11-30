@@ -468,6 +468,8 @@ class LoopContractTest(unittest.TestCase):
             "4 passes or 24h\n", "4 passes, or a\n  24h wall clock\n"
         )
         self.assertEqual(self.run_check(section=section), [])
+        split = LOOP_SECTION.replace("4 passes or 24h\n", "4\n  passes or 24h\n")
+        self.assertEqual(self.run_check(section=split), [])
 
     def test_fenced_example_is_not_the_section(self):
         fence = "```markdown\n" + LOOP_SECTION.replace("## Next\n", "") + "```\n"
@@ -477,7 +479,8 @@ class LoopContractTest(unittest.TestCase):
             "## Next\n", "```\n## not a heading\n```\n## Next\n"
         )
         self.assertEqual(self.run_check(section=heading_in_fence), [])
-        tilde = "~~~\n" + LOOP_SECTION.replace("## Next\n", "") + "~~~\n"
+        # a ``` line inside a ~~~ fence does not close it
+        tilde = "~~~\n```\n" + LOOP_SECTION.replace("## Next\n", "") + "~~~\n"
         problems = self.run_check(section="## Steps\n\n" + tilde)
         self.assertTrue(any("no '## Completion contract'" in p for p in problems))
 

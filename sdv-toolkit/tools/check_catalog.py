@@ -222,13 +222,21 @@ def contract_problems(entry: dict, skill_text: str) -> list:
     # The SKILL.md must carry the contract where the agent running it reads it: all
     # six labels, and a budget bullet with the row's numbers. The other fields' text is
     # prose and is not compared with the row.
-    lines, fenced, inside = skill_text.splitlines(), set(), False
+    lines, fenced, opener = skill_text.splitlines(), set(), None
     for i, ln in enumerate(lines):  # a fenced example is not the section
-        if ln.lstrip().startswith(("```", "~~~")):
-            inside = not inside
+        mark = re.match(r"\s*(`{3,}|~{3,})", ln)
+        if opener is None and mark:
+            opener = mark.group(1)
             fenced.add(i)
-        elif inside:
+        elif opener is not None:
             fenced.add(i)
+            # only the same character, at least as long, closes it
+            if (
+                mark
+                and mark.group(1)[0] == opener[0]
+                and len(mark.group(1)) >= len(opener)
+            ):
+                opener = None
     body = [(i, ln) for i, ln in enumerate(lines) if i not in fenced]
     start = next(
         (k for k, (_, ln) in enumerate(body) if ln.strip() == CONTRACT_HEADING), None
@@ -255,7 +263,9 @@ def contract_problems(entry: dict, skill_text: str) -> list:
     bullet = " ".join(bullet)
     wanted = []
     if iters_ok:
-        wanted.append(("%d pass(es)" % iters, r"(?<![0-9])%d (passes|pass)\b" % iters))
+        wanted.append(
+            ("%d pass(es)" % iters, r"(?<![0-9])%d\s+(passes|pass)\b" % iters)
+        )
     if clock_ok:
         wanted.append((clock, r"(?<![0-9A-Za-z])%s(?![0-9A-Za-z])" % clock))
     for label, pattern in wanted:
