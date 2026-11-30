@@ -66,6 +66,10 @@ Rscript <skill>/scripts/measure_coverage.R <pkg> "offline" ci_cov.csv
 R CMD build --no-build-vignettes . && R CMD check --no-manual <pkg>_*.tar.gz
 ```
 
+The testthat summary must read `[ FAIL 0 | WARN 0 | ...]` here and in both CI test jobs
+(`gh run view <id> --log | grep -E 'WARN [1-9]|── Warning \('`); a clean R CMD check
+does not show testthat warnings. Fixes: `sdv-r-reviewer` `cran` lens.
+
 Report the combined number as "at least N%" (it's a lower bound) and confirm it from the
 first `test-coverage` run on the default branch after merge. Keep the built tarball under
 CRAN's 5 MB: baseballr's 195 fixtures were 755 KB, tarball 1.07 MB.

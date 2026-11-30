@@ -88,6 +88,11 @@ baseballr, mlbplotR) → `other-repos.md` third-party mode.
 - **R-16** `[major]` R CMD check tests the **installed** package — tests that
   `readLines("R/...")` fail there (guard with `file.exists()` or don't); no time-bomb
   date arithmetic (`Sys.Date() - months(3)` also drags in an undeclared `lubridate`).
+- **R-17** `[major]` testthat `WARN 0` in every CI test job (R-CMD-check and
+  test-coverage) — a clean R CMD check does not show testthat warnings. Fix the
+  deprecation in code (never `suppressWarnings()`), assert an intended warning with
+  `expect_warning(regexp=)`, or `skip_if_not_installed()` for a Suggests-only warning;
+  then grep the package for the same pattern. — (sdvplotR#116, baseballr#452, fastRhockey#112)
 
 ## Verify
 
@@ -99,6 +104,7 @@ Rscript -e 'devtools::document()' && git status --porcelain man NAMESPACE   # ge
 Rscript -e 'pkgdown::check_pkgdown()'                             # R-1/R-2
 R CMD INSTALL --library="$SCRATCH/Rlib" . && Rscript -e '.libPaths(c("'"$SCRATCH"'/Rlib", .libPaths())); pkgdown::build_article("<article>")'
 Rscript -e 'devtools::check(document = FALSE)'
+gh run view <id> --log | grep -E 'WARN [1-9]|── Warning \('             # R-17, each test job
 gh run list -R sportsdataverse/<pkg> --workflow pkgdown --branch main -L 5   # post-merge watch
 ```
 

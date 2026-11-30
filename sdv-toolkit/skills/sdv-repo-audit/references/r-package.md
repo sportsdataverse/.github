@@ -75,6 +75,7 @@ companions: the matching `*-data` release repos and `sportsdataverse-py` for par
 | Outdated deps | `Rscript -e 'remotes::dev_package_deps("<copy>")'` (takes a source directory; `package_deps()` takes package names); floors in `DESCRIPTION` far below what CI installs mean the floor is untested |
 | Advisories | `osv` probe on `renv.lock` when one exists; otherwise say "no lock, n/a" |
 | CI on main | R-CMD-check, test-coverage, pkgdown workflows at the SHA; pkgdown deploys only on push to main, so check its last run and the gh-pages head |
+| testthat warnings | every test job (R-CMD-check and test-coverage) shows `[ FAIL 0 \| WARN 0 \| ...]`: `gh run view <id> --log \| grep -E 'WARN [1-9]\|── Warning \('`. Any hit is a finding even when R CMD check is clean. covr logs may omit the summary: run `R_ENVIRON_USER= Rscript -e 'devtools::load_all(); testthat::test_dir("tests/testthat")'`. Fixes per `sdv-r-reviewer` `cran` lens |
 | Crons | every `schedule:` workflow's last 5 runs |
 | Site freshness | gh-pages head commit vs the SHA; reference page for the newest export exists live |
 

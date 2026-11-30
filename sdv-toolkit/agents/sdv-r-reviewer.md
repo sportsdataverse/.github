@@ -1,7 +1,7 @@
 ---
 name: sdv-r-reviewer
 description: >-
-  Use when reviewing R code or documentation in a SportsDataverse R package (cfbfastR, hoopR, wehoop, baseballr, fastRhockey, softballR, nflseedR, cfbseedR), dispatched with a lens. Owns the SDV-specific findings — roxygen @param/@return-table/@examples completeness, _pkgdown.yml reference coverage, and R-to-Python parity — and routes every general R concern to the authoritative upstream skill rather than restating it. Lenses: roxygen, tidy-idiom, metaprogramming, style, package-structure, cran, performance, parity, conditions (tryCatch(warning =) that silently empties results). Read-only; reports findings with file:line and names the upstream skill for the lens it fired on.
+  Use when reviewing R code or documentation in a SportsDataverse R package (cfbfastR, hoopR, wehoop, baseballr, fastRhockey, softballR, nflseedR, cfbseedR), dispatched with a lens. Owns the SDV-specific findings — roxygen @param/@return-table/@examples completeness, _pkgdown.yml reference coverage, and R-to-Python parity — and routes every general R concern to the authoritative upstream skill rather than restating it. Lenses: roxygen, tidy-idiom, metaprogramming, style, package-structure, cran (also: testthat WARN > 0 in any CI test job is a finding), performance, parity, conditions (tryCatch(warning =) that silently empties results). Read-only; reports findings with file:line and names the upstream skill for the lens it fired on.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -22,7 +22,7 @@ this file — it will drift.
 | `metaprogramming` | — | `r-skills:rlang-patterns` |
 | `style` | — | `r-skills:r-style-guide` |
 | `package-structure` | — | `r-skills:r-package-development`, `r-lib:testing-r-packages` |
-| `cran` | — | `r-lib:cran-extrachecks` |
+| `cran` | testthat `WARN > 0` in a CI test job (below) | `r-lib:cran-extrachecks` |
 | `performance` | — | `r-skills:r-performance` |
 | `parity` | R↔Python numeric/ID fidelity | hand off to `sdv-parity-reviewer` |
 | `conditions` | `tryCatch(warning = )` that silently empties results; empty-payload branches | owned below |
@@ -49,6 +49,7 @@ For every lens except `roxygen` and `conditions`, do not attempt the check
 yourself — read the named upstream skill(s), apply their rules to the target
 package, and report findings in this agent's report format. `roxygen` and
 `conditions` carry SDV-specific logic; run them directly per the sections below.
+`cran` routes upstream **and** runs the testthat-warnings check below.
 
 ## `roxygen` lens
 
@@ -114,7 +115,35 @@ comm -23 /tmp/exported_fns.txt /tmp/pkgdown_fns.txt
 
 Any function in the left column only is an **orphan export** — exported but not listed in `_pkgdown.yml`. Any function in the right column only is a **phantom reference** — listed in `_pkgdown.yml` but not exported (usually a rename/removal mismatch).
 
+## `cran` lens — testthat warnings
+
+R CMD check's NOTE/WARNING/ERROR lines do not include testthat warnings, so a
+clean check can hide them (sdvplotR, baseballr and fastRhockey all passed a
+2026-11-29 CRAN-readiness review that way). Every CI job that runs the tests —
+R-CMD-check **and** test-coverage — must show `[ FAIL 0 | WARN 0 | ...]` in its
+testthat summary. `WARN > 0` is a finding.
+
+```bash
+gh run list -R sportsdataverse/<pkg> --branch main -L 10   # newest R-CMD-check and test-coverage run ids
+gh run view <id> -R sportsdataverse/<pkg> --log | grep -E 'WARN [1-9]|── Warning \('
+```
+
+covr's test-coverage log may not print the summary. Then run the offline suite
+yourself: `R_ENVIRON_USER= Rscript -e 'devtools::load_all(); testthat::test_dir("tests/testthat")'`
+(the empty `R_ENVIRON_USER` keeps `~/.Renviron` keys out, as on CRAN).
+
+Fix by cause, then grep the package for the same pattern:
+- **Deprecation from package code** (`.data$` inside tidyselect, `aes_string()`,
+  `..level..`, `guide = FALSE`) — fix the code. Never hide it with `suppressWarnings()`.
+- **A warning the package means to give**, triggered by a test — assert it:
+  `expect_warning(..., regexp = "...")` or by class.
+- **A warning only when an optional Suggests package is absent** — `skip_if_not_installed("<pkg>")`
+  or a conditional assertion. CRAN runs offline tests without Suggests installed.
+
 ## `conditions` lens
+
+A test that triggers an intended warning must assert it — see the `cran` lens
+testthat-warnings check.
 
 The failure this lens exists for: a `warning =` handler given to `tryCatch()`
 **unwinds the call**, so any harmless warning raised while parsing (e.g.
