@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Report SDV facts in docs that the repo itself does not back.
+"""Report SDV facts in docs and code that the repo itself does not back.
 
-Two mechanical checks, both report-only:
+Three mechanical checks, all report-only:
 
 T1 (F1, function / export names)
     Call-shaped names in docs-like text -- a backticked ``name(`` or
@@ -20,7 +20,26 @@ T2 (F5, repo-relative paths)
     ``git cat-file --batch-check`` (the batch form of ``git cat-file -e``)
     against each ``--path-ref``.
 
-Both skip a token whose sentence says it is planned (future tense) or absent
+T3 (F2, requested columns, Python code)
+    A comprehension ``[c for c in WANTED if c in frame.columns]`` keeps only the
+    requested columns the frame happens to carry, so a misspelt or renamed name
+    drops out without a word. Where ``frame`` is a parameter, ``WANTED`` is a
+    literal (or a constant bound to one, imports followed) and the docstring
+    names the function that produces ``frame`` (an example line
+    ``frame = ...producer(``, or ```producer()``` / ``:func:`producer``` in that
+    parameter's Args entry), each entry must be a key of a ``*SCHEMA*`` constant
+    the producer (or a same-module helper it calls) names, or a column the
+    function (or a same-module helper it calls) makes: ``.alias("x")`` other
+    than a same-name ``pl.col("x")...alias("x")`` aggregate,
+    ``with_columns(x=...)``, a literal ``rename`` map. Skipped: a comprehension
+    passed straight to ``.drop(`` (cleanup), and a frame rebound before the
+    filter by a join or concat, or from anything other than its own method chain
+    or a same-module helper called on it. Every filter it cannot resolve is
+    counted on stderr; the ``sdv-python-reviewer`` polars lens reviews those by
+    hand. In ``--diff`` mode a filter counts when a line of it, or of the module
+    constant it reads, was added.
+
+T1 and T2 skip a token whose sentence says it is planned (future tense) or absent
 (negation); an absence phrase in the next sentence also counts, so "...adds
 tests/x.py. That file does not exist on main." stays green. Both skip
 placeholders (``R/pbp_xyz.R``, ``cfbd_new_endpoint()``) and markdown inside
@@ -55,6 +74,7 @@ Usage (from any directory)::
     python check_claims.py --repo ../sdv-py --ref origin/main      # whole files at a ref
     python check_claims.py --repo . --diff origin/main             # lines added since base
     python check_claims.py --repo . --format md --checks T1        # markdown table
+    python check_claims.py --repo ../sdv-py --ref origin/main --checks T3 sportsdataverse
 """
 
 from __future__ import annotations
@@ -896,6 +916,361 @@ def check_file(
     return findings, wanted_paths
 
 
+# -- T3: requested columns ---------------------------------------------------
+
+T3_HINT = re.compile(r"\bin\s+\w+\.columns\b")
+TOP_DEF = re.compile(r"^(?:async\s+)?def\s+(\w+)\s*\(", re.M)
+SCHEMA_NAME = re.compile(r"SCHEMA", re.I)
+# The frame is rebuilt from other inputs before the filter: its columns are no
+# longer the producer's alone.
+WIDENS = {"join", "join_asof", "concat", "hstack", "unpivot", "pivot"}
+# A function the Args entry names: `func()` / ``func()`` or :func:`func` (a bare
+# `season` is a column, not a producer).
+BACKTICKED = re.compile(r":func:`~?(?:[\w.]+\.)?(\w+)`|`+(?:[\w.]+\.)?(\w+)\(\)`+")
+
+
+def _attr(node) -> str:
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    return node.id if isinstance(node, ast.Name) else ""
+
+
+def _str_items(node) -> list[str] | None:
+    """The strings of a literal tuple/list/set, or the str keys of a dict literal."""
+    if isinstance(node, ast.Call) and len(node.args) == 1 and not node.keywords:
+        if _attr(node.func) in {"tuple", "list", "set", "frozenset", "Schema", "dict"}:
+            return _str_items(node.args[0])
+    if isinstance(node, (ast.Tuple, ast.List, ast.Set)):
+        elts = node.elts
+    elif isinstance(node, ast.Dict):
+        elts = node.keys
+    else:
+        return None
+    if all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in elts):
+        return [e.value for e in elts]
+    return None
+
+
+class PyIndex:
+    """Lazily parsed Python modules of a Source: constants, defs and imports."""
+
+    def __init__(self, src: Source, py_files: list[str]):
+        self.src = src
+        self.files = set(py_files)
+        self._mods: dict[str, dict | None] = {}
+        self.defs: dict[str, list[str]] = {}  # top-level def name -> files
+        for f in py_files:
+            text = src.read(f)
+            if "def " in text:
+                for name in TOP_DEF.findall(text):
+                    self.defs.setdefault(name, []).append(f)
+
+    def module(self, path: str) -> dict | None:
+        if path not in self._mods:
+            try:
+                tree = ast.parse(self.src.read(path))
+            except (SyntaxError, ValueError):
+                self._mods[path] = None
+                return None
+            consts, spans, defs, imports = {}, {}, {}, {}
+            for node in tree.body:
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    defs[node.name] = node
+                elif isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value:
+                    targets = (
+                        node.targets if isinstance(node, ast.Assign) else [node.target]
+                    )
+                    items = _str_items(node.value)
+                    for t in targets:
+                        if isinstance(t, ast.Name) and items is not None:
+                            consts[t.id] = items
+                            spans[t.id] = range(node.lineno, node.end_lineno + 1)
+                elif isinstance(node, ast.ImportFrom):
+                    for a in node.names:
+                        imports[a.asname or a.name] = (
+                            self._resolve(path, node),
+                            a.name,
+                        )
+            self._mods[path] = {
+                "tree": tree,
+                "consts": consts,
+                "spans": spans,
+                "defs": defs,
+                "imports": imports,
+            }
+        return self._mods[path]
+
+    def _resolve(self, path: str, node: ast.ImportFrom) -> str:
+        base = node.module.split(".") if node.module else []
+        if node.level:
+            base = path.split("/")[: -node.level] + base
+        stem = "/".join(base)
+        for cand in (stem + ".py", stem + "/__init__.py"):
+            if cand in self.files:
+                return cand
+        return ""
+
+    def const(self, path: str, name: str, depth: int = 0) -> list[str] | None:
+        mod = self.module(path)
+        if not mod:
+            return None
+        if name in mod["consts"]:
+            return mod["consts"][name]
+        src_path, orig = mod["imports"].get(name, ("", ""))
+        if src_path and depth < 3:
+            return self.const(src_path, orig, depth + 1)
+        return None
+
+    def schema_of(self, func: str) -> tuple[set[str], list[str]] | None:
+        """Columns of every *SCHEMA* constant a producer (or a same-module helper it
+        calls) names. None when no repo def of that name references a schema.
+
+        ponytail: one level of helpers, top-level defs only; a schema built at run
+        time (from a YAML file or a loop) is not seen, so that producer is unchecked.
+        """
+        cols: set[str] = set()
+        names: list[str] = []
+        for path in self.defs.get(func, []):
+            mod = self.module(path)
+            if not mod or func not in mod["defs"]:
+                continue
+            for fn in _same_module_calls(mod["defs"][func], mod["defs"]):
+                for node in ast.walk(fn):
+                    if isinstance(node, ast.Name) and SCHEMA_NAME.search(node.id):
+                        items = self.const(path, node.id)
+                        if items and node.id not in names:
+                            cols.update(items)
+                            names.append(node.id)
+        return (cols, names) if cols else None
+
+
+def _producers(doc: str, param: str) -> list[str]:
+    """Functions a docstring names as the source of ``param``: an example line
+    ``param = ...func(`` first, then backticked names in the param's Args entry."""
+    out = re.findall(r"^\s*%s\s*=\s*(?:\w+\.)*(\w+)\(" % re.escape(param), doc, re.M)
+    lines = doc.splitlines()
+    for i, line in enumerate(lines):
+        m = re.match(r"(\s*)%s\s*(?:\([^)]*\))?\s*:" % re.escape(param), line)
+        if not m:
+            continue
+        indent = len(m.group(1))
+        entry = [line]
+        for nxt in lines[i + 1 :]:
+            if nxt.strip() and len(nxt) - len(nxt.lstrip()) <= indent:
+                break
+            entry.append(nxt)
+        out += [a or b for a, b in BACKTICKED.findall("\n".join(entry))]
+        break
+    return out
+
+
+def _same_module_calls(fn: ast.AST, defs: dict) -> list:
+    """fn plus the same-module functions it calls by name (one level)."""
+    fns = [fn]
+    for node in _own_nodes(fn):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            helper = defs.get(node.func.id)
+            if helper is not None and helper not in fns:
+                fns.append(helper)
+    return fns
+
+
+def _added_names(fns: list) -> set[str]:
+    """Column names these functions create: ``.alias("x")`` (not a same-name
+    ``pl.col("x")...alias("x")`` aggregate), ``with_columns(x=...)``, and the
+    values of a literal ``rename({...})`` map."""
+    made: set[str] = set()
+    for fn in fns:
+        for node in ast.walk(fn):
+            if not isinstance(node, ast.Call) or not isinstance(
+                node.func, ast.Attribute
+            ):
+                continue
+            attr = node.func.attr
+            if attr == "alias" and node.args and isinstance(node.args[0], ast.Constant):
+                name = node.args[0].value
+                same = any(
+                    isinstance(c, ast.Call)
+                    and _attr(c.func) == "col"
+                    and c.args
+                    and isinstance(c.args[0], ast.Constant)
+                    and c.args[0].value == name
+                    for c in ast.walk(node.func.value)
+                )
+                if not same:
+                    made.add(str(name))
+            elif attr in {"with_columns", "select", "agg"}:
+                made.update(k.arg for k in node.keywords if k.arg)
+            elif attr == "rename" and node.args and isinstance(node.args[0], ast.Dict):
+                made.update(
+                    v.value for v in node.args[0].values if isinstance(v, ast.Constant)
+                )
+    return made
+
+
+def _own_nodes(fn: ast.AST) -> list:
+    """Nodes of fn's body, not descending into nested defs or classes (each nested
+    def is visited on its own, with its own parameters and docstring)."""
+    out, todo = [], list(ast.iter_child_nodes(fn))
+    while todo:
+        node = todo.pop()
+        out.append(node)
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            todo.extend(ast.iter_child_nodes(node))
+    return out
+
+
+def _is_drop(node) -> bool:
+    return (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "drop"
+    )
+
+
+def _filters(fn: ast.AST):
+    """(node, wanted_iter, frame, dropped) for each ``[c for c in W if c in frame.columns]``."""
+    nodes = _own_nodes(fn)
+    parents = {c: p for p in nodes for c in ast.iter_child_nodes(p)}
+    for node in nodes:
+        if not isinstance(node, (ast.ListComp, ast.SetComp, ast.GeneratorExp)):
+            continue
+        if len(node.generators) != 1:
+            continue
+        gen = node.generators[0]
+        if not isinstance(gen.target, ast.Name) or len(gen.ifs) != 1:
+            continue
+        test = gen.ifs[0]
+        if not (
+            isinstance(test, ast.Compare)
+            and isinstance(test.left, ast.Name)
+            and test.left.id == gen.target.id
+            and len(test.ops) == 1
+            and isinstance(test.ops[0], ast.In)
+            and isinstance(test.comparators[0], ast.Attribute)
+            and test.comparators[0].attr == "columns"
+            and isinstance(test.comparators[0].value, ast.Name)
+        ):
+            continue
+        parent = parents.get(node)
+        if isinstance(parent, ast.Starred):  # .drop(*[...])
+            parent = parents.get(parent)
+        # dropping whichever optional columns exist is cleanup, not a request; a
+        # list bound first and dropped later (`.drop(*stats)`) was used first, so it
+        # stays a request
+        dropped = _is_drop(parent)
+        yield node, gen.iter, test.comparators[0].value.id, dropped
+
+
+def _chain_root(node) -> str:
+    """The Name a method chain starts from: ``df.with_columns(...).sort(...)`` -> df."""
+    while True:
+        if isinstance(node, ast.Call):
+            node = node.func
+        elif isinstance(node, ast.Attribute):
+            node = node.value
+        else:
+            return node.id if isinstance(node, ast.Name) else ""
+
+
+def _rebound_elsewhere(fn: ast.AST, frame: str, before: int, defs: dict) -> bool:
+    """True when frame is reassigned before the filter from anything but its own
+    method chain or a same-module helper called on it, or by a join/concat: its
+    columns are then no longer the producer's alone."""
+    for a in _own_nodes(fn):
+        if not (
+            isinstance(a, ast.Assign)
+            and a.lineno < before
+            and any(isinstance(t, ast.Name) and t.id == frame for t in a.targets)
+        ):
+            continue
+        if any(
+            isinstance(c, ast.Call) and _attr(c.func) in WIDENS
+            for c in ast.walk(a.value)
+        ):
+            return True
+        own_chain = _chain_root(a.value) == frame
+        helper = (
+            isinstance(a.value, ast.Call)
+            and isinstance(a.value.func, ast.Name)
+            and a.value.func.id in defs
+            and bool(a.value.args)
+            and _chain_root(a.value.args[0]) == frame
+        )
+        if not (own_chain or helper):
+            return True
+    return False
+
+
+def check_requested_columns(
+    index: PyIndex, path: str, lines: set[int] | None
+) -> tuple[list[Finding], int, int]:
+    """T3 findings for one file, plus (filter sites, sites checked).
+
+    With ``lines`` (``--diff``), a filter counts when a line of it, of its inline
+    list, or of the module constant it reads was added.
+    """
+    text = index.src.read(path)
+    if not T3_HINT.search(text):
+        return [], 0, 0
+    mod = index.module(path)
+    if not mod:
+        return [], 0, 0
+    findings: list[Finding] = []
+    sites = checked = 0
+    for fn in ast.walk(mod["tree"]):
+        if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        params = {
+            a.arg for a in fn.args.args + fn.args.kwonlyargs + fn.args.posonlyargs
+        }
+        doc = ast.get_docstring(fn) or ""
+        for node, it, frame, dropped in _filters(fn):
+            if lines is not None:
+                touched = set(range(node.lineno, node.end_lineno + 1))
+                if isinstance(it, ast.Name):
+                    touched |= set(mod["spans"].get(it.id, ()))
+                if not touched & lines:
+                    continue
+            sites += 1
+            if dropped or frame not in params:
+                continue
+            wanted = _str_items(it)
+            if wanted is None and isinstance(it, ast.Name):
+                wanted = index.const(path, it.id)
+            if not wanted or _rebound_elsewhere(fn, frame, node.lineno, mod["defs"]):
+                continue
+            schema = None
+            for prod in _producers(doc, frame):
+                schema = index.schema_of(prod)
+                if schema:
+                    break
+            if not schema:
+                continue
+            checked += 1
+            cols, names = schema
+            # ponytail: columns made anywhere in fn or a helper it calls count as
+            # made before the filter; ordering inside fn is not tracked
+            made = _added_names(_same_module_calls(fn, mod["defs"]))
+            for col in wanted:
+                if col in cols or col in made:
+                    continue
+                findings.append(
+                    Finding(
+                        path,
+                        node.lineno,
+                        "T3",
+                        "F2",
+                        col,
+                        "requested from `%s.columns`, but no schema constant of its "
+                        "documented source `%s` lists it (%s): the filter drops it "
+                        "silently" % (frame, prod, ", ".join(names)),
+                        difflib.get_close_matches(col, sorted(cols), 3, 0.6),
+                    )
+                )
+    return findings, sites, checked
+
+
 # -- driver ------------------------------------------------------------------
 
 
@@ -983,6 +1358,10 @@ def run(args: argparse.Namespace) -> list[Finding]:
 
     findings: list[Finding] = []
     all_paths: set[str] = set()
+    index = None
+    if "T3" in checks:
+        index = PyIndex(src, [f for f in src.files if f.endswith(".py")])
+    args.t3_counts = [0, 0]  # requested-column filters seen, checked
     for f in sorted(candidates):
         base = f.rsplit("/", 1)[-1]
         if (
@@ -1003,6 +1382,13 @@ def run(args: argparse.Namespace) -> list[Finding]:
             got = [g for g in got if g.line in added.get(f, set())]
         findings.extend(got)
         all_paths |= paths
+        if index is not None and f.endswith(".py"):
+            got, sites, checked = check_requested_columns(
+                index, f, None if added is None else added.get(f, set())
+            )
+            findings.extend(got)
+            args.t3_counts[0] += sites
+            args.t3_counts[1] += checked
 
     if all_paths:
         exists = path_exists_map(repo, path_refs, all_paths)
@@ -1084,7 +1470,7 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument(
         "--path-ref", action="append", help="ref(s) T2 resolves paths against"
     )
-    ap.add_argument("--checks", default="T1,T2", help="comma list of T1,T2")
+    ap.add_argument("--checks", default="T1,T2,T3", help="comma list of T1,T2,T3")
     ap.add_argument(
         "--names-file",
         action="append",
@@ -1124,6 +1510,13 @@ def main(argv: list[str] | None = None) -> int:
         print("check_claims: error: %s" % exc, file=sys.stderr)
         return 1 if args.strict else 0
     print("check_claims: %d finding(s)" % len(findings), file=sys.stderr)
+    seen, checked = getattr(args, "t3_counts", (0, 0))
+    if seen:
+        print(
+            "check_claims: T3 resolved %d of %d requested-column filter(s) against "
+            "a documented input schema; review the rest by hand" % (checked, seen),
+            file=sys.stderr,
+        )
     return 1 if (args.strict and findings) else 0
 
 

@@ -35,8 +35,8 @@ in `references/facts.md`). Plans and future tense are not.
 3. **Degraded mode.** If sdv-docs is unreachable, say so once per session and label
    each fact still unchecked `[unverified: from memory]`.
 4. **Durable surfaces get the strict check.** Chat follows 1-3 as discipline; files
-   also get the toolkit's `tools/check_claims.py` (T1 names, T2 paths;
-   report-only) and the `claims` lens of `sdv-repo-auditor`.
+   also get the toolkit's `tools/check_claims.py` (T1 names, T2 paths, T3
+   requested columns; report-only) and the `claims` lens of `sdv-repo-auditor`.
 
 ## Universal — validate the instrument, not just the result
 

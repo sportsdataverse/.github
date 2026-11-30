@@ -48,6 +48,6 @@ routing card automatically; run `/sdv-guide` for the full index.
 | `sdv-model-reviewer` | Audit new model/validation code: gates, leakage boundary, metric fit, silent no-op, sklearn contract, lineage, oracle joins. |
 | `sdv-paper-reviewer` | Hostile-referee review of a paper or abstract against its own code, numbers and history: holdout prior access, claim-to-evidence, cluster-consistent inference, benchmark integrity, reproducibility from a clean clone, figures, citations verified against sources, venue rules. |
 | `sdv-parity-reviewer` | Audit a cross-language port for ID-dtype, regex, indexing, null-semantics, and numeric-fidelity bug classes. |
-| `sdv-python-reviewer` | Python review by lens: polars (1.x, 2.0 and 2.1/2.2 hazards) \| http \| parser-contract \| docstring. |
+| `sdv-python-reviewer` | Python review by lens: polars (1.x, 2.0 and 2.1/2.2 hazards; requested-column filters) \| http \| parser-contract \| docstring. |
 | `sdv-r-reviewer` | R review by lens; owns roxygen/pkgdown/parity and the conditions lens (tryCatch(warning =) that silently empties results), routes general R concerns upstream. |
 | `sdv-repo-auditor` | Run one repo-audit lens (contributor-docs \| companions \| coverage \| currency \| polish \| claims) for one archetype or a mixed set (sdv-py, producer, r-package, js-package, web-app, db-service, python-package) at a pinned commit, read-only, and write its ranked, evidence-backed report. |

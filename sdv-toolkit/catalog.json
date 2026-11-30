@@ -170,7 +170,7 @@
     {
       "name": "sdv-python-reviewer",
       "kind": "agent",
-      "purpose": "Python review by lens: polars (1.x, 2.0 and 2.1/2.2 hazards) | http | parser-contract | docstring.",
+      "purpose": "Python review by lens: polars (1.x, 2.0 and 2.1/2.2 hazards; requested-column filters) | http | parser-contract | docstring.",
       "archetypes": [
         "sdv-py",
         "raw",
