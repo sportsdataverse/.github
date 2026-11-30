@@ -184,6 +184,7 @@ replaced by a logger. Install the package into a scratch library first (this
 agent is read-only):
 
 ```r
+library(<pkg>); pdf(NULL)   # attach it, and keep plots off disk
 hits <- character(); cur <- ""
 options(browser = function(url, ...) hits <<- c(hits, cur), viewer = NULL)
 rd <- tools::Rd_db("<pkg>")
