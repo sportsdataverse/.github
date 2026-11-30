@@ -884,6 +884,28 @@ class GhRetries(unittest.TestCase):
             cw.subprocess.run = real
         self.assertEqual((rc, json.loads(out)["body"]), (0, "“quoted”"))
 
+    def test_emoji_bot_thread_on_a_cp1252_console_is_not_an_error(self):
+        # A cp1252 stdout (Windows without PYTHONUTF8/PYTHONIOENCODING) cannot
+        # encode CodeRabbit's emoji: printing the THREAD line raised
+        # UnicodeEncodeError and the verdict became `error` instead of
+        # bots-unaddressed.
+        table = routes(
+            PY,
+            checks_=GREEN,
+            reviews=[review(CR)],
+            inline_=[inline(10, CR, "⚠️ Potential issue \U0001f6e0", path="a.py", line=4)],
+        )
+        fake, clock = FakeGh(table), Clock(T0)
+        fake.clock = clock
+        buf = io.BytesIO()
+        out = io.TextIOWrapper(buf, encoding="cp1252", write_through=True)
+        gh = cw.Gh(fake, now=clock.now, sleep=clock.sleep)
+        argv = [PY, "--pr", "7", "--interval", "60s"]
+        rc = cw.run(argv, gh=gh, now=clock.now, sleep=clock.sleep, env={}, out=out)
+        text = buf.getvalue().decode("cp1252")
+        self.assertEqual(rc, 5, text)
+        self.assertIn("a.py:4", text)
+
 
 
 COPILOT_NO_QUOTA = (

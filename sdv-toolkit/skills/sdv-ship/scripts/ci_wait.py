@@ -411,6 +411,10 @@ def run(
     argv=None, gh=None, now=time.time, sleep=time.sleep, env=os.environ, out=sys.stdout
 ):
     a = parse_args(argv)
+    try:  # a cp1252 console must not turn a bot's emoji into VERDICT: error
+        out.reconfigure(errors="backslashreplace")
+    except AttributeError:  # StringIO and other streams without reconfigure
+        pass
     gh = gh or Gh(now=now, sleep=sleep)
     gh.deadline = now() + a.timeout  # API backoff must not outlive --timeout
     package = (
