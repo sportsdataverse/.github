@@ -124,17 +124,37 @@ R-CMD-check **and** test-coverage — must show `[ FAIL 0 | WARN 0 | ...]` in it
 testthat summary. `WARN > 0` is a finding.
 
 ```bash
-gh run list -R <owner>/<pkg> --branch main -L 10   # newest R-CMD-check and test-coverage run ids
-gh run view <id> -R <owner>/<pkg> --log | grep -E 'WARN [1-9]|── Warning \('
+repo=$(gh repo view --json nameWithOwner -q .nameWithOwner)   # from the checkout; baseballr is BillPetti/baseballr
+sha=<the commit under review>                                 # PR head, or the audit's pinned SHA -- not main's newest
+gh run list -R "$repo" -c "$sha" --json databaseId,workflowName,status,conclusion \
+  --jq '.[] | select(.workflowName | test("R-CMD-check|test-coverage"))'
+gh run view <databaseId> -R "$repo" --log | grep -E 'FAIL [0-9]+ \| WARN [0-9]+|── Warning \('
 ```
 
-Both the R-CMD-check log and a test-coverage log with a "Show testthat output"
-step print it (`[ FAIL 0 | WARN 7 | ...]` then `── Warning ('test-x.R:40:3'): ...`).
-A covr log that prints no summary: run the offline suite yourself, in a scratch
+Read the output per job (a log line's first tab-separated field is the job, e.g.
+`ubuntu-latest (release)`; the R-CMD-check matrix repeats one block per OS row):
+- `WARN` above 0, or any `── Warning ('test-x.R:40:3'): ...` line, is a finding.
+  Report one finding per `test-file:line`, list the jobs it appears in, and say
+  so when only one OS shows it.
+- A job with no summary line, a run not `completed`, or a log `gh` can't fetch is
+  **unverified** — say so. It is never `WARN 0`.
+
+A test-coverage job prints the summary only if it has a "Show testthat output"
+step (the house `sdv-r-coverage` template does); a covr job without one is itself
+a finding. Until it is fixed, run the suite the way that job does, in a scratch
 copy of the package (this agent is read-only; tests write `_snaps/`):
-`R_ENVIRON_USER= Rscript -e 'devtools::load_all(); testthat::test_dir("tests/testthat")'`
-(the empty `R_ENVIRON_USER` keeps `~/.Renviron` keys out, as on CRAN; checked in
-bash on Windows).
+
+```bash
+NOT_CRAN=true R_ENVIRON_USER= \
+http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 \
+HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 \
+  Rscript -e 'devtools::load_all(); testthat::test_dir("tests/testthat")'
+```
+
+`NOT_CRAN=true` runs the `skip_on_cran()` tests, as CI does; the empty
+`R_ENVIRON_USER` keeps `~/.Renviron` keys out (checked in bash on Windows) and
+the dead proxies keep it offline. Label what it finds "local run, not CI
+evidence": local Suggests versions differ from CI's.
 
 Fix by cause, then grep the package for the same pattern:
 - **Deprecation from package code** (`.data$` inside tidyselect, `aes_string()`,
@@ -142,7 +162,8 @@ Fix by cause, then grep the package for the same pattern:
 - **A warning the package means to give**, triggered by a test — assert it:
   `expect_warning(..., regexp = "...")` or by class.
 - **A warning only when an optional Suggests package is absent** — `skip_if_not_installed("<pkg>")`
-  or a conditional assertion. CRAN runs offline tests without Suggests installed.
+  or a conditional assertion. CRAN's noSuggests check, and any user without the
+  package, run these tests without it.
 
 ## `conditions` lens
 
@@ -178,9 +199,11 @@ rows for every team until they were converted (2026-11-09).
 4. Empty-payload branches: when the source can send `[]` (`{"conferences": []}`),
    the parser must return the documented empty frame, not error in `select()`.
    Ask for the mocked-empty test.
-5. A warning the package raises on purpose (step 2's fallback signals included)
-   must be asserted in the test that triggers it, or it shows as testthat `WARN`
-   in CI — see the `cran` lens.
+5. A warning that reaches the caller on purpose (`warning()` / `cli::cli_warn()`
+   outside any `tryCatch`, or re-signalled from a handler) must be asserted in the
+   test that triggers it, or it shows as testthat `WARN` in CI — see the `cran`
+   lens. A warning step 2's fallback handler consumes never reaches testthat:
+   assert the substituted value, not `expect_warning()`.
 
 ## `parity` lens
 

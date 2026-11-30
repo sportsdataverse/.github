@@ -75,14 +75,17 @@ companions: the matching `*-data` release repos and `sportsdataverse-py` for par
 | Outdated deps | `Rscript -e 'remotes::dev_package_deps("<copy>")'` (takes a source directory; `package_deps()` takes package names); floors in `DESCRIPTION` far below what CI installs mean the floor is untested |
 | Advisories | `osv` probe on `renv.lock` when one exists; otherwise say "no lock, n/a" |
 | CI on main | R-CMD-check, test-coverage, pkgdown workflows at the SHA; pkgdown deploys only on push to main, so check its last run and the gh-pages head |
-| testthat warnings | every test job (R-CMD-check and test-coverage) shows `FAIL 0` and `WARN 0` in its testthat summary; read each log with the command below the table. Any hit is a finding even when R CMD check is clean. A covr log with no summary: run the offline suite as the `sdv-r-reviewer` `cran` lens says, which also has the fixes |
+| testthat warnings | every test job (R-CMD-check and test-coverage) at the SHA shows `FAIL 0` and `WARN 0` in its testthat summary; read each log with the commands below the table. `WARN` above 0 or a `── Warning (` line is a finding even when R CMD check is clean; a job with no summary line is unverified, never `WARN 0`. Matrix rows, a covr job without a summary and the fixes: `sdv-r-reviewer` `cran` lens |
 | Crons | every `schedule:` workflow's last 5 runs |
 | Site freshness | gh-pages head commit vs the SHA; reference page for the newest export exists live |
 
 testthat warnings, for each R-CMD-check and test-coverage run at the SHA:
 
 ```bash
-gh run view <id> -R <owner>/<pkg> --log | grep -E 'WARN [1-9]|── Warning \('
+repo=$(gh repo view --json nameWithOwner -q .nameWithOwner)   # from the fresh clone
+gh run list -R "$repo" -c <sha> --json databaseId,workflowName,status \
+  --jq '.[] | select(.workflowName | test("R-CMD-check|test-coverage"))'
+gh run view <databaseId> -R "$repo" --log | grep -E 'FAIL [0-9]+ \| WARN [0-9]+|── Warning \('
 ```
 
 ## 05 polish
