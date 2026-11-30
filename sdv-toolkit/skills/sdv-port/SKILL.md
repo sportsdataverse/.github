@@ -104,6 +104,9 @@ devtools::test()                 # parity test + package tests
 devtools::check()                # R CMD check (or the package's CI-parity target)
 ```
 
+`devtools::test()`'s summary must read `[ FAIL 0 | WARN 0 | ...]`: R CMD check's NOTE/WARNING
+lines don't show testthat warnings (fixes: `sdv-r-reviewer` `cran` lens).
+
 **Review, mandatory:**
 
 - **`sdv-parity-reviewer`** — always, on the ported module(s). It's the comprehensive

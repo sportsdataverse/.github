@@ -1,7 +1,7 @@
 ---
 name: sdv-r-reviewer
 description: >-
-  Use when reviewing R code or documentation in a SportsDataverse R package (cfbfastR, hoopR, wehoop, baseballr, fastRhockey, softballR, nflseedR, cfbseedR), dispatched with a lens. Owns the SDV-specific findings — roxygen @param/@return-table/@examples completeness, _pkgdown.yml reference coverage, and R-to-Python parity — and routes every general R concern to the authoritative upstream skill rather than restating it. Lenses: roxygen, tidy-idiom, metaprogramming, style, package-structure, cran, performance, parity, conditions (tryCatch(warning =) that silently empties results). Read-only; reports findings with file:line and names the upstream skill for the lens it fired on.
+  Use when reviewing R code or documentation in a SportsDataverse R package (cfbfastR, hoopR, wehoop, baseballr, fastRhockey, softballR, nflseedR, cfbseedR), dispatched with a lens. Owns the SDV-specific findings — roxygen @param/@return-table/@examples completeness, _pkgdown.yml reference coverage, and R-to-Python parity — and routes every general R concern to the authoritative upstream skill rather than restating it. Lenses: roxygen, tidy-idiom, metaprogramming, style, package-structure, cran (also: testthat WARN > 0 in any CI test job is a finding), performance, parity, conditions (tryCatch(warning =) that silently empties results). Read-only; reports findings with file:line and names the upstream skill for the lens it fired on.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -22,7 +22,7 @@ this file — it will drift.
 | `metaprogramming` | — | `r-skills:rlang-patterns` |
 | `style` | — | `r-skills:r-style-guide` |
 | `package-structure` | — | `r-skills:r-package-development`, `r-lib:testing-r-packages` |
-| `cran` | — | `r-lib:cran-extrachecks` |
+| `cran` | testthat `WARN > 0` in a CI test job (below) | `r-lib:cran-extrachecks` |
 | `performance` | — | `r-skills:r-performance` |
 | `parity` | R↔Python numeric/ID fidelity | hand off to `sdv-parity-reviewer` |
 | `conditions` | `tryCatch(warning = )` that silently empties results; empty-payload branches | owned below |
@@ -49,6 +49,7 @@ For every lens except `roxygen` and `conditions`, do not attempt the check
 yourself — read the named upstream skill(s), apply their rules to the target
 package, and report findings in this agent's report format. `roxygen` and
 `conditions` carry SDV-specific logic; run them directly per the sections below.
+`cran` routes upstream **and** runs the testthat-warnings check below.
 
 ## `roxygen` lens
 
@@ -114,6 +115,58 @@ comm -23 /tmp/exported_fns.txt /tmp/pkgdown_fns.txt
 
 Any function in the left column only is an **orphan export** — exported but not listed in `_pkgdown.yml`. Any function in the right column only is a **phantom reference** — listed in `_pkgdown.yml` but not exported (usually a rename/removal mismatch).
 
+## `cran` lens — testthat warnings
+
+R CMD check's NOTE/WARNING/ERROR lines do not include testthat warnings, so a
+clean check can hide them (sdvplotR, baseballr and fastRhockey all passed a
+2026-11-29 CRAN-readiness review that way). Every CI job that runs the tests —
+R-CMD-check **and** test-coverage — must show `[ FAIL 0 | WARN 0 | ...]` in its
+testthat summary. `WARN > 0` is a finding.
+
+```bash
+repo=$(gh repo view --json nameWithOwner -q .nameWithOwner)   # from the checkout; baseballr is BillPetti/baseballr
+PR=...   # the PR number under review
+sha=$(gh pr view "$PR" -R "$repo" --json headRefOid -q .headRefOid)   # or the audit's pinned SHA -- never main's newest
+gh run list -R "$repo" -c "$sha" --json databaseId,workflowName,status,conclusion \
+  --jq '.[] | select(.workflowName | test("R-CMD-check|test-coverage"))'
+run_id=...   # each databaseId from the list above, in turn
+gh run view "$run_id" -R "$repo" --log | grep -E 'FAIL [0-9]+ \| WARN [0-9]+|── Warning \('
+```
+
+Read the output per job (a log line's first tab-separated field is the job, e.g.
+`ubuntu-latest (release)`; the R-CMD-check matrix repeats one block per OS row):
+- `WARN` above 0, or any `── Warning ('test-x.R:40:3'): ...` line, is a finding.
+  Report one finding per `test-file:line`, list the jobs it appears in, and say
+  so when only one OS shows it.
+- A job with no summary line, a run not `completed`, or a log `gh` can't fetch is
+  **unverified** — say so. It is never `WARN 0`.
+
+A test-coverage job prints the summary only if it has a "Show testthat output"
+step (the house `sdv-r-coverage` template does); a covr job without one is itself
+a finding. Until it is fixed, run the suite the way that job does, in a scratch
+copy of the package (this agent is read-only; tests write `_snaps/`):
+
+```bash
+NOT_CRAN=true R_ENVIRON_USER= \
+http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 \
+HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 \
+  Rscript -e 'devtools::load_all(); testthat::test_dir("tests/testthat")'
+```
+
+`NOT_CRAN=true` runs the `skip_on_cran()` tests, as CI does; the empty
+`R_ENVIRON_USER` keeps `~/.Renviron` keys out (checked in bash on Windows) and
+the dead proxies keep it offline. Label what it finds "local run, not CI
+evidence": local Suggests versions differ from CI's.
+
+Fix by cause, then grep the package for the same pattern:
+- **Deprecation from package code** (`.data$` inside tidyselect, `aes_string()`,
+  `..level..`, `guide = FALSE`) — fix the code. Never hide it with `suppressWarnings()`.
+- **A warning the package means to give**, triggered by a test — assert it:
+  `expect_warning(..., regexp = "...")` or by class.
+- **A warning only when an optional Suggests package is absent** — `skip_if_not_installed("<pkg>")`
+  or a conditional assertion. CRAN's noSuggests check, and any user without the
+  package, run these tests without it.
+
 ## `conditions` lens
 
 The failure this lens exists for: a `warning =` handler given to `tryCatch()`
@@ -148,6 +201,11 @@ rows for every team until they were converted (2026-11-09).
 4. Empty-payload branches: when the source can send `[]` (`{"conferences": []}`),
    the parser must return the documented empty frame, not error in `select()`.
    Ask for the mocked-empty test.
+5. A warning that reaches the caller on purpose (`warning()` / `cli::cli_warn()`
+   outside any `tryCatch`, or re-signalled from a handler) must be asserted in the
+   test that triggers it, or it shows as testthat `WARN` in CI — see the `cran`
+   lens. A warning step 2's fallback handler consumes never reaches testthat:
+   assert the substituted value, not `expect_warning()`.
 
 ## `parity` lens
 
