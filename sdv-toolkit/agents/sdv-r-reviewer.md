@@ -125,10 +125,12 @@ testthat summary. `WARN > 0` is a finding.
 
 ```bash
 repo=$(gh repo view --json nameWithOwner -q .nameWithOwner)   # from the checkout; baseballr is BillPetti/baseballr
-sha=<the commit under review>                                 # PR head, or the audit's pinned SHA -- not main's newest
+PR=...   # the PR number under review
+sha=$(gh pr view "$PR" -R "$repo" --json headRefOid -q .headRefOid)   # or the audit's pinned SHA -- never main's newest
 gh run list -R "$repo" -c "$sha" --json databaseId,workflowName,status,conclusion \
   --jq '.[] | select(.workflowName | test("R-CMD-check|test-coverage"))'
-gh run view <databaseId> -R "$repo" --log | grep -E 'FAIL [0-9]+ \| WARN [0-9]+|── Warning \('
+run_id=...   # each databaseId from the list above, in turn
+gh run view "$run_id" -R "$repo" --log | grep -E 'FAIL [0-9]+ \| WARN [0-9]+|── Warning \('
 ```
 
 Read the output per job (a log line's first tab-separated field is the job, e.g.

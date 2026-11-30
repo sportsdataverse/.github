@@ -66,7 +66,8 @@ Rscript <skill>/scripts/measure_coverage.R <pkg> "offline" ci_cov.csv
 R CMD build --no-build-vignettes . && R CMD check --no-manual <pkg>_*.tar.gz
 ```
 
-The testthat summary must read `[ FAIL 0 | WARN 0 | ...]` here and in both CI test jobs; a
+The testthat summary must read `[ FAIL 0 | WARN 0 | ...]` here (the offline subset) and in both
+CI test jobs (the whole suite); a
 clean R CMD check does not show testthat warnings. Read the CI logs and fix by cause with the
 `sdv-r-reviewer` `cran` lens (commands, matrix rows, a job with no summary = unverified).
 

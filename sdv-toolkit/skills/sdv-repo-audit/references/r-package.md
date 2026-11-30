@@ -83,9 +83,11 @@ testthat warnings, for each R-CMD-check and test-coverage run at the SHA:
 
 ```bash
 repo=$(gh repo view --json nameWithOwner -q .nameWithOwner)   # from the fresh clone
-gh run list -R "$repo" -c <sha> --json databaseId,workflowName,status \
+sha=$(git rev-parse HEAD)                                     # the clone is at the pinned SHA
+gh run list -R "$repo" -c "$sha" --json databaseId,workflowName,status,conclusion \
   --jq '.[] | select(.workflowName | test("R-CMD-check|test-coverage"))'
-gh run view <databaseId> -R "$repo" --log | grep -E 'FAIL [0-9]+ \| WARN [0-9]+|── Warning \('
+run_id=...   # each databaseId from the list above, in turn
+gh run view "$run_id" -R "$repo" --log | grep -E 'FAIL [0-9]+ \| WARN [0-9]+|── Warning \('
 ```
 
 ## 05 polish

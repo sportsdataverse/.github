@@ -105,7 +105,7 @@ Rscript -e 'pkgdown::check_pkgdown()'                             # R-1/R-2
 R CMD INSTALL --library="$SCRATCH/Rlib" . && Rscript -e '.libPaths(c("'"$SCRATCH"'/Rlib", .libPaths())); pkgdown::build_article("<article>")'
 Rscript -e 'devtools::check(document = FALSE)'
 repo=$(gh repo view --json nameWithOwner -q .nameWithOwner)       # baseballr is BillPetti/baseballr
-gh run list -R "$repo" -c "$(git rev-parse HEAD)" --json databaseId,workflowName,status   # R-17: the PR head's runs
+gh run list -R "$repo" -c "$(gh pr view <N> -R "$repo" --json headRefOid -q .headRefOid)" --json databaseId,workflowName,status   # R-17: the PR head's runs
 gh run view <databaseId> -R "$repo" --log | grep -E 'FAIL [0-9]+ \| WARN [0-9]+|── Warning \('   # R-17, each test job; no summary = unverified
 gh run list -R "$repo" --workflow pkgdown --branch main -L 5   # post-merge watch
 ```
