@@ -1,6 +1,6 @@
 ---
 name: sdv-reprocess
-description: Use when a -raw corpus has to be rebuilt because sportsdataverse-py changed what it produces — after an sdv-py fix to play types, EPA/WPA or end states lands, on a SCHEMA_REV bump, or for "rev-N reprocess", "rebuild the finals", "bump the lock and reprocess", "re-run the corpus after the sdv-py fix". Phases — (1) gather every sdv-py PR the run must carry BEFORE bumping, because the processing stamp embeds the sdv-py commit and a later bump re-stales the whole corpus, (2) lock + SCHEMA_REV bump PRs in the -raw and -data repos under the shared locks, venv sync, stamp check, (3) clear the runway — the daily scrape/build chain, the :40 git_pull sweep, other sessions' rebuild jobs on the same locks, (4) launch `scripts/reprocess_chain.sh --data` detached and hand over watch commands, (5) the failure modes and their fixes (a season timing out on /tmp/git_pull_sdv.lock, a daemonized `git gc` or `credential-cache--daemon` holding it, git 2.25 ignoring GIT_CONFIG_COUNT, stopping by PID, a new sdv-py fix mid-run), (6) close-out. Also the three rules every -raw/-data repo keeps, in any sport — commit + push per season, a lock holder runs git with the lock fd closed (`9>&-` / `flock -o`), and a manual -data build never overlaps the daily build (in cfbfastR-cfb-data it holds that repo's build lock). cfbfastR-cfb-raw / cfbfastR-cfb-data is the worked example.
+description: Use when a -raw corpus has to be rebuilt because sportsdataverse-py changed what it produces — after an sdv-py fix to play types, EPA/WPA or end states lands, on a SCHEMA_REV bump, or for "rev-N reprocess", "rebuild the finals", "bump the lock and reprocess", "re-run the corpus after the sdv-py fix". Phases — (0) ask how to run it (detached or in the user's terminal, stop or keep going on a failed season, host-crash retries, publish gating) and launch through `scripts/season_runner.sh`, which resumes after a crash, stop or reboot by skipping finished seasons, retries host crashes and stops on NUL-filled files, (1) gather every sdv-py PR the run must carry BEFORE bumping, because the processing stamp embeds the sdv-py commit and a later bump re-stales the whole corpus, (2) lock + SCHEMA_REV bump PRs in the -raw and -data repos under the shared locks, venv sync, stamp check, (3) clear the runway — the daily scrape/build chain, the :40 git_pull sweep, other sessions' rebuild jobs on the same locks, (4) launch `scripts/reprocess_chain.sh --data` detached and hand over watch commands, (5) the failure modes and their fixes (a season timing out on /tmp/git_pull_sdv.lock, a daemonized `git gc` or `credential-cache--daemon` holding it, git 2.25 ignoring GIT_CONFIG_COUNT, stopping by PID, a new sdv-py fix mid-run), (6) close-out. Also the three rules every -raw/-data repo keeps, in any sport — commit + push per season, a lock holder runs git with the lock fd closed (`9>&-` / `flock -o`), and a manual -data build never overlaps the daily build (in cfbfastR-cfb-data it holds that repo's build lock). cfbfastR-cfb-raw / cfbfastR-cfb-data is the worked example.
 ---
 
 # Reprocess a -raw corpus after an sdv-py change
@@ -54,6 +54,27 @@ Rule 3 is for -data repos; its lock file exists only in cfbfastR-cfb-data.
   - A -data repo with no build lock: `ps` for its daily build, wait for it to exit, and check
     `crontab -l` for the next fire; if the build would overlap it, ask before holding that
     entry.
+
+## Phase 0 — ask how to run it
+
+A reprocess runs for hours to days, so how it runs is the owner's call. Ask once, before Phase 1, in
+one AskUserQuestion, with a line of context per question and the default first. Take the seasons,
+the order (newest first unless told) and resume-or-fresh from the request; ask only what it leaves open.
+
+| Question | Options (default first) | Runner flag |
+|---|---|---|
+| Launch | detached, own console / foreground in the user's terminal (stats.nba.com, stats.wnba.com, stats.ncaa.org scrapes) | `--detach` / none |
+| On a failed season | stop and wait for a fix / keep going and list failures at the end | none / `--keep-going` |
+| Host-crash retries | 1 / 0 / 2 (a crash is rc=139, 0xC0000142, `fork: retry`, an invalid handle: the machine, not the data) | `--retries N` |
+| Publish | per season as it builds / held for `/sdv-diff-and-hold` | the driver's own flag (`--data` or not) |
+
+Also settle, without asking unless the request bears on it:
+- Alongside another chain on the same machine: a Windows box short of processes crashes steps at
+  CreateProcess. Say what else is running; the user decides.
+- Session watcher: events plus a 30-min heartbeat while the session lives. The user always gets the
+  watch command too.
+- Reboots: resume by hand by rerunning the run's `launch.sh`. A scheduled task (Task Scheduler,
+  `@reboot` cron) is a system change and needs the owner's OK.
 
 ## Phase 1 — gather before you bump
 
@@ -114,6 +135,26 @@ the `/sdv-diff-and-hold` loop diff, hold or publish tag by tag.
 Another sport has no `reprocess_chain.sh` yet: copy cfb-raw's and point it at that repo's
 per-season driver, keeping the per-season lock, the `9>&-` and the per-season commits.
 
+**Anywhere else, and on a Windows workstation always, launch through `scripts/season_runner.sh`**
+(this skill's folder), with the Phase 0 answers as flags:
+
+```bash
+bash <skill>/scripts/season_runner.sh --name nfl-espn-rev15 --cwd <repo> --from 2025 --to 2021 \
+  --detach --retries 1 -- 'bash scripts/reprocess_espn_nfl.sh -s {Y} -e {Y}'
+```
+
+- **Resume.** A season is marked done when its command exits 0 (the command commits and pushes it).
+  After a crash, stop or reboot, rerun the `launch.sh` it prints: done seasons are skipped.
+- **Retry.** A season whose log shows a host crash is rerun up to `--retries` times.
+- **NUL guard.** Before the first season and after a failure, it stops on NUL-filled files (what a host crash leaves).
+- **Single instance.** It refuses a second run with the same `--name`.
+- **Status and stop.** `--status` lists done, failed and pending seasons; `--stop` ends the run after its current season.
+- **Self-resuming scripts.** A script that loops over seasons and skips finished ones itself (by stamp) goes in
+  without `{Y}` or seasons. It then runs once, as the unit `all`, and keeps the rest.
+- **Windows detach.** `--detach` uses `Start-Process`, so the job gets its own console. Never detach a
+  job from the Bash tool with `&` or `nohup`: when that session exits its console goes with it, and
+  every later console child (`gh` above all) fails with an empty stderr.
+
 It prints its log path and a watch command and ends with `chain done` / `EXIT=`. Check the
 first season's log for `target processing_version : <new stamp>` and `to rebuild : <all>`.
 Give the user the watch commands. A background watcher caps at 2 h: re-arm it at most once —
@@ -130,6 +171,8 @@ the chain drives itself, and `--data` starts the -data side when the raw side is
 | a new sdv-py fix lands mid-run | — | stop between seasons, bump again (Phase 2), relaunch; finals already at the new stamp are skipped, so nothing finished is redone |
 | the daily -data log says `cannot rebase onto origin/main`; `main` is ahead N, behind M | two builds raced (rule 3); the loser built on an older base or sdv-py | (1) `git log --format='%h %s' origin/main..main`: every commit must be a `… Data Updated` / `log update (Start: Y End: Y)` from the loser's run; anything else, stop and ask. (2) Superseded: the loser's pin is `git show $(git merge-base main origin/main):uv.lock \| grep -m1 'sportsdataverse-py?branch'` (not its venv, which the next sync rewrites); in a fetched sdv-py, `git merge-base --is-ancestor <loser> <winner>` must exit 0 with the two commits different (exit 128 = unknown commit, fetch first). Loser newer: don't reset, ask. An older sdv-py does not mean the winner rebuilt the same outputs: with `b=$(git merge-base main origin/main)`, `comm -23 <(git diff --name-only $b main \| sort) <(git diff --name-only $b origin/main \| sort)` lists files only the loser changed (main lacks them until step 5). (3) Into `/mnt/sdv_repos/tmp/<repo>_<date>/` (not the session scratchpad): `git bundle create … origin/main..main && git bundle verify …`, plus copies of the loser's logs, because the reset replaces the tracked season logs (`logs/cfbfastR_cfb_data_logfile_<Y>.log`). (4) Ask, then hold both locks and reset only a clean tree (a bundle keeps commits, not uncommitted edits): `flock -o -n /tmp/cfbfastR-cfb-data-build.lock flock -o -w 3600 /tmp/git_pull_sdv.lock sh -c '[ -z "$(git -C <repo> status --porcelain -uno)" ] && git -C <repo> reset --hard origin/main'`. (5) The reset does not touch releases. Rerun `cron_daily_cfb.sh -s Y -e Y` for every season the loser's commit subjects name (the next daily cron covers the current one); its sha-diff publish replaces what differs. Then, in the saved logs, `grep -aE -e 'INFO +uploaded ' -e '[1-9][0-9]* uploaded$'` for assets a rerun does not rebuild (the roster crosswalk builds only on a Sunday, for the last season) and rebuild those under the build lock |
 | a -data season `EXIT=1` on `gh release upload` | GitHub 500 on an asset | rerun that season's `cron_daily_cfb.sh -s Y -e Y` |
+| every upload of a season fails, `cannot read main's uv.lock via gh:` with nothing after it, while `gh` works from your shell | Windows: the job was started from a session's Bash tool and lost its console when that session exited; console children such as `gh` then die before printing anything | stop it by PID, relaunch with `season_runner.sh --detach`. The builds were fine: the rerun skips assets that did not change |
+| a restart fails at once; manifests or parquets are all zero bytes inside | a host crash (a Windows bugcheck or power loss) zero-filled files that were being written | `season_runner.sh` stops on them. Restore tracked files with `git checkout -- <files>` and untracked `*_in_data_repo.csv` from their release assets (`gh release download <tag> -p <file>`), then resume |
 
 ## Phase 6 — close out
 
