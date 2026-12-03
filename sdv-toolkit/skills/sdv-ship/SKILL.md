@@ -316,6 +316,15 @@ A PR is **reviewed** only when, for at least one bot:
 threads == 0. Anything short of all three is **unreviewed** — say so, don't let
 a green board stand in for it.
 
+**When CodeRabbit/Sourcery won't review soon — the fallback order (owner, 2026-12-03).**
+If one is rate-limited or out of budget and the other hasn't reviewed the head, or
+it's simply a long wait, don't block the merge on it. **Claude self-review and fix**
+comes next (two rounds, see "A review bot is unavailable" below); **Copilot is the
+last resort**. `ci_wait.py` handles the rate-limited case itself; when both bots are
+merely pending for a long time, run the two rounds, push, and wait on CI alone with
+`ci_wait.py <repo> --sha <head SHA>` (it doesn't read the bots). Say in a PR comment which bot was unavailable and what stood in for
+it. If a bot review lands at head before you merge, it still gets triaged as below.
+
 Then read the body of every qualifying review for the findings that never
 became threads:
 
@@ -455,14 +464,18 @@ block a small, tested fix indefinitely either.
 9. **Report** a table: `thread | by | path:line | verdict (fixed/declined/answered) | resolved?`.
    Leave genuinely contentious threads unresolved and flag them for a human call.
 
-### Both review bots rate-limited: two self-review rounds
+### A review bot is unavailable: two self-review rounds
 
 CodeRabbit runs out (about one review an hour, shared across the org) and so does Sourcery (250,000 diff characters
-a week). Owner rule, 2026-11-26: once **both** have been rate-limited for more than 5 minutes on a **package** PR
-(not a `-raw`/`-data` producer), **two self-review rounds replace them, and Copilot is not requested at all**:
+a week). Owner rules, 2026-11-26 and 2026-12-03: once **one** of them has been rate-limited or out of budget for more
+than 5 minutes (counted from the run start or the last push when only one is out) and **the other hasn't
+reviewed the head** (it is limited too, still pending, or not installed), on a
+**package** PR (not a `-raw`/`-data` producer), **two self-review rounds replace them**. Copilot is the last resort,
+not the next step:
 
-1. A fresh-context review of the whole diff (`sdv-review-pr`, or the repo's `sdv-*-reviewer`). Fix Critical and
-   Important findings test-first: the test fails before the fix.
+1. A fresh-context review of the whole diff (`sdv-review-pr`, or the repo's `sdv-*-reviewer`: `sdv-python-reviewer`,
+   `sdv-r-reviewer`, `sdv-model-reviewer`). Fix Critical and Important findings test-first: the test fails before
+   the fix.
 2. An independent adversarial pass on the fix commits, by a reviewer that gets the code, not round 1's conclusions.
    Fix what it finds the same way.
 
@@ -471,7 +484,8 @@ one commit, so a later push needs its own two rounds. This covers mirror PRs too
 mistake, `gh pr edit <N> --remove-reviewer @copilot` withdraws it while it's still pending; a REST DELETE 422s on
 the bot. `ci_wait.py`'s rate-limit detection reads the real notices, not the bots' green statuses.
 
-**Copilot is only for a PR that gets no self-review**, and only when asked for explicitly with `ci_wait.py --copilot
+**Copilot is the last resort: only for a PR the self-review can't cover** (for example a language or area no
+reviewer lens fits, so it gets no self-review), and only when asked for explicitly with `ci_wait.py --copilot
 auto` (or `ask`). It requests without asking if you are the owner (`saiemgilani`) or have Copilot PR review, and asks
 the user otherwise. By hand:
 
@@ -537,7 +551,7 @@ python <toolkit>/skills/sdv-ship/scripts/ci_wait.py <owner/repo> --pr <N>    # d
 | `failed` (1) | Read the named job, fix it and loop back to Phase 1. Never merge past a failure. |
 | `conflict` (2) | Merge the base branch first: a conflicting PR starts no `pull_request` workflows. |
 | `bots-unaddressed` (5) | Answer the listed bot threads (Phase 5), push, then run it again: with `--self-reviewed <new head SHA>` once the fix commits had their self-review, or with `--copilot never` just to wait for CI. Never rerun `--copilot auto` after fixing Copilot's own threads. |
-| `self-review-first` (9) | Both review bots are rate-limited and `--self-reviewed` doesn't name the current head. Run the two self-review rounds above, push their fixes, and rerun with `--self-reviewed <that head SHA>`; Copilot is not requested, and the script waits for CI. |
+| `self-review-first` (9) | A review bot is rate-limited, the other hasn't reviewed the head, and `--self-reviewed` doesn't name the current head. Run the two self-review rounds above, push their fixes, and rerun with `--self-reviewed <that head SHA>`; Copilot is not requested, and the script waits for CI. |
 | `self-review` (8) | Only with an explicit `--copilot auto`/`ask`: Copilot can't review (out of premium credits, or it already refused). Run the self-review above and push its fixes, then wait for CI with `--copilot never`. |
 | `ask-user` (4) | Only with an explicit `--copilot auto`/`ask`: the acting login may lack Copilot review. Ask the user whether to request a Copilot review. |
 | `timeout` (3), `error` (6) | Report it. Don't merge on it. |

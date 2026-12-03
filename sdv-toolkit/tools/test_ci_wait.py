@@ -966,6 +966,65 @@ class SelfReviewFirst(unittest.TestCase):
         self.assertEqual((rc, fake.posts), (9, []))
         self.assertIn("--self-reviewed def456 is not the head abc123", out)
 
+    # owner rule 2026-12-03: one bot out is enough when the other hasn't reviewed the head
+    def one_limited(self, sourcery_reviews=()):
+        return routes(
+            PY,
+            checks_=GREEN,
+            status_=status(("CodeRabbit", "success")),
+            comments=[comment(CR, CR_LIMITED)],
+            reviews=sourcery_reviews,
+        )
+
+    def test_one_bot_limited_and_the_other_silent_asks_for_self_review(self):
+        rc, out, fake, _ = go(PY, self.one_limited(), start=T0 + 360)
+        self.assertEqual((rc, fake.posts), (9, []))
+        self.assertIn("CodeRabbit rate-limited", out)
+        self.assertTrue(out.rstrip().endswith("VERDICT: self-review-first"))
+
+    def test_an_old_notice_does_not_skip_the_wait_for_the_other_bot(self):
+        # a days-old budget notice and a fresh run: the window starts at script start, not the notice
+        table = routes(
+            PY,
+            checks_=GREEN,
+            status_=status(("CodeRabbit", "pending")),
+            comments=[comment(SOURCERY, SOURCERY_BUDGET, at="2026-10-05T08:00:00Z")],
+        )
+        rc, out, fake, _ = go(PY, table, "--timeout", "2m", start=T0 + 360)
+        self.assertNotEqual(rc, 9)
+        self.assertIn("review bots have not reviewed the head", out)  # the rule engaged and waited
+
+    def test_both_limited_then_one_pending_still_waits_from_the_run_start(self):
+        s = T0 + 3600
+        both = [comment(CR, CR_LIMITED, iso(s - 290)), comment(SOURCERY, SOURCERY_BUDGET, iso(s - 290))]
+        cr_back = [comment(CR, "Review in progress", iso(s + 30)), both[1]]
+        table = routes(
+            PY,
+            checks_=GREEN,
+            status_=Seq(status(("CodeRabbit", "success")), status(("CodeRabbit", "pending"))),
+        )
+        table["repos/%s/issues/7/comments?per_page=100" % PY] = Seq(both, cr_back)
+        rc, out, fake, clock = go(PY, table, start=s)
+        self.assertEqual(rc, 9)
+        self.assertGreaterEqual(clock.t - s, 300)  # not at run+60s off the old both-limited start
+
+    def test_one_bot_limited_and_the_other_pending_falls_back_after_the_window(self):
+        table = routes(
+            PY,
+            checks_=GREEN,
+            status_=status(("CodeRabbit", "pending")),
+            comments=[comment(SOURCERY, SOURCERY_BUDGET)],
+        )
+        rc, out, fake, _ = go(PY, table, "--bots-limited-after", "1m", start=T0 + 360)
+        self.assertEqual((rc, fake.posts), (9, []))
+        self.assertIn("CodeRabbit pending, Sourcery rate-limited", out)
+
+    def test_one_bot_limited_and_the_other_reviewed_the_head_needs_no_fallback(self):
+        table = self.one_limited([review(SOURCERY, body="Looks good", commit_id=SHA)])
+        rc, out, fake, _ = go(PY, table, start=T0 + 360)
+        self.assertEqual((rc, fake.posts), (0, []))
+        self.assertNotIn("self-review", out)
+
     def test_a_malformed_flag_is_a_usage_error(self):
         with (
             self.assertRaises(SystemExit) as cm,
