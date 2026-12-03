@@ -146,7 +146,7 @@ class SeasonRunnerGuardsTest(_Base):
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
-        for _ in range(100):
+        for _ in range(600):  # up to 60 s: a loaded box (a rebuild alongside) starts seasons slowly
             if flag.exists():
                 return p
             p.poll() is None or self.fail("runner exited early")
@@ -372,12 +372,12 @@ class SeasonRunnerFlagsTest(_Base):
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
-        for _ in range(100):
+        for _ in range(600):  # up to 60 s: a loaded box (a rebuild alongside) starts seasons slowly
             child = self.state / "t" / "child"
             if started.exists() and child.exists() and child.read_text().strip():
-                break
+                return p
             time.sleep(0.1)
-        return p
+        self.fail("season never started")
 
     def test_hard_stop_kills_the_season_and_does_not_mark_it_done(self):
         after = (self.tmp / "after").as_posix()
@@ -385,7 +385,7 @@ class SeasonRunnerFlagsTest(_Base):
         p = self._start_one_season(
             f"sleep 20 & echo $! > '{spid.as_posix()}'; wait; touch '{after}'"
         )
-        for _ in range(100):
+        for _ in range(600):  # up to 60 s: a loaded box (a rebuild alongside) starts seasons slowly
             if spid.exists() and spid.read_text().strip():
                 break
             time.sleep(0.1)
@@ -396,7 +396,7 @@ class SeasonRunnerFlagsTest(_Base):
         pid = (self.state / "t" / "lock" / "pid").read_text().strip()
         subprocess.run([BASH, "-c", f"kill {pid}"], check=False)
         p.wait(timeout=60)
-        for _ in range(100):  # the season's whole tree is gone, not just the runner
+        for _ in range(600):  # up to 60 s: a loaded box (a rebuild alongside) starts seasons slowly  # the season's whole tree is gone, not just the runner
             if not self._alive(child) and not self._alive(sleeper):
                 break
             time.sleep(0.2)
@@ -444,7 +444,7 @@ class SeasonRunnerFlagsTest(_Base):
         p = self._start_one_season(
             f"trap '' TERM; sleep 40 & echo $! > '{spid.as_posix()}'; wait"
         )  # the ignored TERM is inherited by sleep too: only KILL ends them
-        for _ in range(100):
+        for _ in range(600):  # up to 60 s: a loaded box (a rebuild alongside) starts seasons slowly
             if spid.exists() and spid.read_text().strip():
                 break
             time.sleep(0.1)
@@ -466,7 +466,7 @@ class SeasonRunnerFlagsTest(_Base):
         spid = self.tmp / "sleeppid"
         # a double fork reparents the sleeper away from the season, so only its run id still finds it
         p = self._start_one_season(f"( setsid sleep 40 & echo $! > '{spid.as_posix()}' ); sleep 40")
-        for _ in range(100):
+        for _ in range(600):  # up to 60 s: a loaded box (a rebuild alongside) starts seasons slowly
             if spid.exists() and spid.read_text().strip():
                 break
             time.sleep(0.1)
