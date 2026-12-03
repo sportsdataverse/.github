@@ -27,7 +27,9 @@
 #                     does; for a hard stop see --status), then exit
 #
 # State (<root>/<name>/): run.log (ends EXIT=<n>), seasons/<Y>_<utc>_a<attempt>.log, done/<Y>, failed/<Y>,
-# seasons.list, lock/ (the running runner's pid), child (the current CMD's pid), STOP (the --stop request),
+# seasons.list, lock/ (the running runner's pid), lock.takeover (briefly, while a launch replaces a dead
+# runner's lock), child (the current CMD's pid and run id: every process of a season, whatever it execs or
+# however it regroups, carries SDV_RUN_ID=<run id> in its environment), STOP (the --stop request),
 # launch.sh (the full command with absolute paths: rerun it to resume after a crash, stop or reboot).
 # Before starting (in the foreground, so a detached launch shows it) and after a failed season it checks
 # DIR: tracked changes refuse the start, and changed or untracked files whose first or last 4 KB is all
@@ -80,13 +82,14 @@ alive() {  # the lock's pid is a live season_runner (a pid reused after a reboot
 hard_stop_hint() {  # kill the runner, never the season alone: a killed season can exit 0 and be marked done
   echo "hard stop: kill $(runner_pid)   (the runner kills the current season's process tree, logs EXIT=130)"
 }
-# a season's process group (the runner's): kept across exec and after the runner dies, and a pid reused by
-# another program has another group. (Not the start time: on Windows/MSYS an exec changes it.)
-pgrp() { sed 's/.*) //' "/proc/$1/stat" 2>/dev/null | awk '{print $3}'; }
+# A season is found by the SDV_RUN_ID its processes inherit, not by pid: that survives exec, timeout/setsid
+# regrouping and the runner's death, reaches grandchildren, and a pid reused by another program lacks it.
+# (Not the start time, which an exec changes on MSYS, nor the process group, which timeout changes.)
+marked_pids() { [ -n "$1" ] || return 0; grep -lazxF "SDV_RUN_ID=$1" /proc/[0-9]*/environ 2>/dev/null | sed 's#^/proc/\([0-9]*\)/environ$#\1#'; }
 child_pid() { awk '{print $1}' "$S/child" 2>/dev/null; }
-child_alive() {  # a season still running from a runner that was hard-killed (even if CMD exec'd another program)
-  local c g now; read -r c g < "$S/child" 2>/dev/null && [ -n "$c" ] && kill -0 "$c" 2>/dev/null || return 1
-  now=$(pgrp "$c"); [ -z "$g" ] || [ -z "$now" ] || [ "$now" = "$g" ]
+child_alive() {  # a season still running from a runner that was hard-killed
+  local c id; read -r c id < "$S/child" 2>/dev/null && [ -n "$c" ] || return 1
+  case "$id" in *.*) [ -n "$(marked_pids "$id")" ] ;; *) kill -0 "$c" 2>/dev/null ;; esac  # no id: an older record
 }
 
 if [ "$action" = stop ]; then
@@ -100,6 +103,7 @@ fi
 if [ "$action" = status ]; then
   [ -d "$S" ] || { echo "$name: no state at $S"; exit 1; }
   if alive; then echo "$name: running, pid $(runner_pid), season pid $(child_pid)"; hard_stop_hint
+  elif child_alive; then echo "$name: runner gone, but its season still runs (pids $(marked_pids "$(awk '{print $2}' "$S/child")" | tr '\n' ' ')); stop those before resuming"
   else echo "$name: not running"; fi
   pend=""; for y in $(cat "$S/seasons.list" 2>/dev/null); do
     [ -e "$S/done/$y" ] || [ -e "$S/failed/$y" ] || pend="$pend $y"; done
@@ -194,8 +198,10 @@ fi
 if ! mkdir "$S/lock" 2>/dev/null; then
   alive && die "$name is already running (pid $(runner_pid)); never start a second one"
   [ -f "$S/lock/pid" ] || die "$name: another launch is taking the lock (if none is, remove $S/lock)"
-  child_alive && die "$name: its runner died but season pid $(child_pid) still runs; stop it first (kill it, or taskkill //F //T //PID \$(cat /proc/$(child_pid)/winpid))"
-  # one takeover at a time, re-checked under it: another launch may have replaced the stale lock already
+  child_alive && die "$name: its runner died but its season still runs (see --status); stop it first"
+  # one takeover at a time, re-checked under it: another launch may have replaced the stale lock already.
+  # A takeover takes milliseconds, so a lock.takeover older than a minute was left by a killed launch.
+  find "$S" -maxdepth 1 -name lock.takeover -mmin +1 -exec rmdir {} + 2>/dev/null
   mkdir "$S/lock.takeover" 2>/dev/null || die "$name: another launch is taking over the stale lock (if none is, remove $S/lock.takeover)"
   { [ -f "$S/lock/pid" ] && ! alive && ! child_alive; } && rm -rf "$S/lock"
   if ! mkdir "$S/lock" 2>/dev/null; then rmdir "$S/lock.takeover"; die "$name: another launch took the lock just now"; fi
@@ -205,26 +211,29 @@ echo $$ > "$S/lock/pid"
 term=0; [ -t 1 ] && term=1; exec 3>&1   # a terminal also gets each season's own output (scrapes need it live)
 exec > >(tee -a "$S/run.log") 2>&1 </dev/null
 teepid=$!
-child=""
-killtree() {  # a season's whole process tree, signal $2 (default TERM); Windows: taskkill /F /T on its Windows pid
+child="" follow=""
+runid="$name.$$.$RANDOM$RANDOM"
+killtree() {  # a process tree, signal $2 (default TERM); Windows: taskkill /F /T on its Windows pid
+  local sig=${2:-TERM} c
   if [ -r "/proc/$1/winpid" ] && command -v taskkill >/dev/null 2>&1; then
     taskkill //F //T //PID "$(cat "/proc/$1/winpid")" >/dev/null 2>&1
   else
-    local c; for c in $(ps -o pid= --ppid "$1" 2>/dev/null); do killtree "$c" "$2"; done; kill "-${2:-TERM}" "$1" 2>/dev/null
+    for c in $(ps -o pid= --ppid "$1" 2>/dev/null); do killtree "$c" "$sig"; done; kill "-$sig" "$1" 2>/dev/null
   fi
 }
+left() { kill -0 "$child" 2>/dev/null && echo "$child"; marked_pids "$runid"; }  # season processes still alive
 held=0
-stop_child() {  # kill the season's tree and confirm it is gone before the lock is given up
+stop_child() {  # kill every process of the season and confirm they are gone before the lock is given up
   [ -n "$child" ] || return 0
-  local i; killtree "$child"
-  for i in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$child" 2>/dev/null || return 0; sleep 1; done
-  killtree "$child" KILL; sleep 1; kill -0 "$child" 2>/dev/null || return 0
-  held=1; log "season pid $child did not stop; the lock and $S/child stay, so no resume starts over it"
+  local i p; for p in $(left); do killtree "$p"; done
+  for i in 1 2 3 4 5 6 7 8 9 10; do [ -z "$(left)" ] && return 0; sleep 1; done
+  for p in $(left); do killtree "$p" KILL; done; sleep 1; [ -z "$(left)" ] && return 0
+  held=1; log "season pids $(left | tr '\n' ' ')did not stop; the lock and $S/child stay, so no resume starts over them"
 }
 finish() {  # close our side of tee and wait for it, so run.log is complete when we exit
   [ "$held" = 1 ] || rm -rf "$S/lock" "$S/child"; echo "EXIT=$1"; exec >&- 2>&-; wait "$teepid" 2>/dev/null; exit "$1"
 }
-trap 'stop_child; log "interrupted"; finish 130' INT TERM
+trap '[ -n "$follow" ] && kill "$follow" 2>/dev/null; stop_child; log "interrupted"; finish 130' INT TERM
 
 todo=""; for y in $seasons; do [ -e "$S/done/$y" ] || todo="$todo $y"; done
 log "start $name pid $$ in $cwd; seasons to run:${todo:- none}; done already: $(ls "$S/done" | sort -r | tr '\n' ' ')"
@@ -239,8 +248,8 @@ for y in $todo; do
   while :; do
     sl="$S/seasons/${y}_$(date -u +%Y%m%d_%H%M%S)_a$((try + 1)).log"
     log "$y start$([ "$try" -gt 0 ] && echo " (retry $try)") log=$sl"
-    ( cd "$cwd" && exec bash -c "$c" ) > "$sl" 2>&1 </dev/null &
-    child=$!; echo "$child $(pgrp "$child")" > "$S/child"
+    ( cd "$cwd" && export SDV_RUN_ID="$runid" && exec bash -c "$c" ) > "$sl" 2>&1 </dev/null &
+    child=$!; echo "$child $runid" > "$S/child"
     follow=""; [ "$term" = 1 ] && { tail -n +1 -f "$sl" >&3 2>/dev/null & follow=$!; }
     wait "$child"; rc=$?; child=""
     [ -n "$follow" ] && { sleep 1; kill "$follow" 2>/dev/null; }

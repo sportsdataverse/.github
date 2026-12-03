@@ -373,7 +373,8 @@ class SeasonRunnerFlagsTest(_Base):
             stderr=subprocess.DEVNULL,
         )
         for _ in range(100):
-            if started.exists() and (self.state / "t" / "child").exists():
+            child = self.state / "t" / "child"
+            if started.exists() and child.exists() and child.read_text().strip():
                 break
             time.sleep(0.1)
         return p
@@ -401,14 +402,13 @@ class SeasonRunnerFlagsTest(_Base):
             time.sleep(0.2)
         self.assertFalse(self._alive(child))
         self.assertFalse(self._alive(sleeper))
-        self.assertTrue(self.log().rstrip().endswith("EXIT=130"))
+        self.assertTrue(self.log().rstrip().endswith("EXIT=130"), self.log()[-600:])
         self.assertFalse((self.state / "t" / "done" / "3").exists())
         self.assertFalse(Path(after).exists())
 
     def test_season_that_exec_d_blocks_takeover_after_runner_is_killed(self):
-        p = self._start_one_season(
-            "exec sleep 30"
-        )  # the season pid now runs sleep, not bash
+        # the season pid now runs timeout, which also leaves the runner's process group
+        p = self._start_one_season("exec timeout 30 sleep 30")
         child = (self.state / "t" / "child").read_text().split()[0]
         self._kill_later(child)
         pid = (self.state / "t" / "lock" / "pid").read_text().strip()
@@ -438,6 +438,27 @@ class SeasonRunnerFlagsTest(_Base):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("still runs", r.stderr + r.stdout)
         self.assertFalse((self.state / "t" / "done" / "3").exists())
+
+    def test_hard_stop_kills_a_season_that_ignores_term(self):
+        spid = self.tmp / "sleeppid"
+        p = self._start_one_season(
+            f"trap '' TERM; sleep 40 & echo $! > '{spid.as_posix()}'; wait"
+        )  # the ignored TERM is inherited by sleep too: only KILL ends them
+        for _ in range(100):
+            if spid.exists() and spid.read_text().strip():
+                break
+            time.sleep(0.1)
+        child = (self.state / "t" / "child").read_text().split()[0]
+        sleeper = spid.read_text().strip()
+        self._kill_later(child)
+        self._kill_later(sleeper)
+        pid = (self.state / "t" / "lock" / "pid").read_text().strip()
+        subprocess.run([BASH, "-c", f"kill {pid}"], check=False)
+        p.wait(timeout=60)
+        self.assertFalse(self._alive(child))
+        self.assertFalse(self._alive(sleeper))
+        self.assertTrue(self.log().rstrip().endswith("EXIT=130"), self.log()[-600:])
+        self.assertFalse((self.state / "t" / "lock").exists())
 
 
 if __name__ == "__main__":
