@@ -80,10 +80,13 @@ alive() {  # the lock's pid is a live season_runner (a pid reused after a reboot
 hard_stop_hint() {  # kill the runner, never the season alone: a killed season can exit 0 and be marked done
   echo "hard stop: kill $(runner_pid)   (the runner kills the current season's process tree, logs EXIT=130)"
 }
-child_alive() {  # a season still running from a runner that was hard-killed
-  local c; c=$(cat "$S/child" 2>/dev/null) && [ -n "$c" ] && kill -0 "$c" 2>/dev/null || return 1
-  [ -r "/proc/$c/cmdline" ] || return 0
-  tr '\0' ' ' < "/proc/$c/cmdline" | grep -q bash
+# a season's process group (the runner's): kept across exec and after the runner dies, and a pid reused by
+# another program has another group. (Not the start time: on Windows/MSYS an exec changes it.)
+pgrp() { sed 's/.*) //' "/proc/$1/stat" 2>/dev/null | awk '{print $3}'; }
+child_pid() { awk '{print $1}' "$S/child" 2>/dev/null; }
+child_alive() {  # a season still running from a runner that was hard-killed (even if CMD exec'd another program)
+  local c g now; read -r c g < "$S/child" 2>/dev/null && [ -n "$c" ] && kill -0 "$c" 2>/dev/null || return 1
+  now=$(pgrp "$c"); [ -z "$g" ] || [ -z "$now" ] || [ "$now" = "$g" ]
 }
 
 if [ "$action" = stop ]; then
@@ -96,7 +99,7 @@ if [ "$action" = stop ]; then
 fi
 if [ "$action" = status ]; then
   [ -d "$S" ] || { echo "$name: no state at $S"; exit 1; }
-  if alive; then echo "$name: running, pid $(runner_pid), season pid $(cat "$S/child" 2>/dev/null)"; hard_stop_hint
+  if alive; then echo "$name: running, pid $(runner_pid), season pid $(child_pid)"; hard_stop_hint
   else echo "$name: not running"; fi
   pend=""; for y in $(cat "$S/seasons.list" 2>/dev/null); do
     [ -e "$S/done/$y" ] || [ -e "$S/failed/$y" ] || pend="$pend $y"; done
@@ -191,26 +194,37 @@ fi
 if ! mkdir "$S/lock" 2>/dev/null; then
   alive && die "$name is already running (pid $(runner_pid)); never start a second one"
   [ -f "$S/lock/pid" ] || die "$name: another launch is taking the lock (if none is, remove $S/lock)"
-  child_alive && die "$name: its runner died but season pid $(cat "$S/child") still runs; stop it first (kill it, or taskkill //F //T //PID \$(cat /proc/$(cat "$S/child")/winpid))"
-  mv "$S/lock" "$S/lock.stale.$$" 2>/dev/null || die "$name: another launch took the lock just now"
-  rm -rf "$S/lock.stale.$$"; mkdir "$S/lock" 2>/dev/null || die "$name: another launch took the lock just now"
+  child_alive && die "$name: its runner died but season pid $(child_pid) still runs; stop it first (kill it, or taskkill //F //T //PID \$(cat /proc/$(child_pid)/winpid))"
+  # one takeover at a time, re-checked under it: another launch may have replaced the stale lock already
+  mkdir "$S/lock.takeover" 2>/dev/null || die "$name: another launch is taking over the stale lock (if none is, remove $S/lock.takeover)"
+  { [ -f "$S/lock/pid" ] && ! alive && ! child_alive; } && rm -rf "$S/lock"
+  if ! mkdir "$S/lock" 2>/dev/null; then rmdir "$S/lock.takeover"; die "$name: another launch took the lock just now"; fi
+  echo $$ > "$S/lock/pid"; rmdir "$S/lock.takeover"
 fi
 echo $$ > "$S/lock/pid"
 term=0; [ -t 1 ] && term=1; exec 3>&1   # a terminal also gets each season's own output (scrapes need it live)
 exec > >(tee -a "$S/run.log") 2>&1 </dev/null
 teepid=$!
 child=""
-killtree() {  # a season's whole process tree (Windows: taskkill /T on its Windows pid)
+killtree() {  # a season's whole process tree, signal $2 (default TERM); Windows: taskkill /F /T on its Windows pid
   if [ -r "/proc/$1/winpid" ] && command -v taskkill >/dev/null 2>&1; then
     taskkill //F //T //PID "$(cat "/proc/$1/winpid")" >/dev/null 2>&1
   else
-    local c; for c in $(ps -o pid= --ppid "$1" 2>/dev/null); do killtree "$c"; done; kill "$1" 2>/dev/null
+    local c; for c in $(ps -o pid= --ppid "$1" 2>/dev/null); do killtree "$c" "$2"; done; kill "-${2:-TERM}" "$1" 2>/dev/null
   fi
 }
-finish() {  # close our side of tee and wait for it, so run.log is complete when we exit
-  rm -rf "$S/lock" "$S/child"; echo "EXIT=$1"; exec >&- 2>&-; wait "$teepid" 2>/dev/null; exit "$1"
+held=0
+stop_child() {  # kill the season's tree and confirm it is gone before the lock is given up
+  [ -n "$child" ] || return 0
+  local i; killtree "$child"
+  for i in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$child" 2>/dev/null || return 0; sleep 1; done
+  killtree "$child" KILL; sleep 1; kill -0 "$child" 2>/dev/null || return 0
+  held=1; log "season pid $child did not stop; the lock and $S/child stay, so no resume starts over it"
 }
-trap '[ -n "$child" ] && killtree "$child"; log "interrupted"; finish 130' INT TERM
+finish() {  # close our side of tee and wait for it, so run.log is complete when we exit
+  [ "$held" = 1 ] || rm -rf "$S/lock" "$S/child"; echo "EXIT=$1"; exec >&- 2>&-; wait "$teepid" 2>/dev/null; exit "$1"
+}
+trap 'stop_child; log "interrupted"; finish 130' INT TERM
 
 todo=""; for y in $seasons; do [ -e "$S/done/$y" ] || todo="$todo $y"; done
 log "start $name pid $$ in $cwd; seasons to run:${todo:- none}; done already: $(ls "$S/done" | sort -r | tr '\n' ' ')"
@@ -226,7 +240,7 @@ for y in $todo; do
     sl="$S/seasons/${y}_$(date -u +%Y%m%d_%H%M%S)_a$((try + 1)).log"
     log "$y start$([ "$try" -gt 0 ] && echo " (retry $try)") log=$sl"
     ( cd "$cwd" && exec bash -c "$c" ) > "$sl" 2>&1 </dev/null &
-    child=$!; echo "$child" > "$S/child"
+    child=$!; echo "$child $(pgrp "$child")" > "$S/child"
     follow=""; [ "$term" = 1 ] && { tail -n +1 -f "$sl" >&3 2>/dev/null & follow=$!; }
     wait "$child"; rc=$?; child=""
     [ -n "$follow" ] && { sleep 1; kill "$follow" 2>/dev/null; }
@@ -234,6 +248,8 @@ for y in $todo; do
     [ "$rc" -eq 0 ] && break
     if [ "$try" -lt "$retries" ] && { [ "$rc" -eq 139 ] || grep -qaE "$pat" "$sl"; }; then
       try=$((try + 1)); log "$y crashed on the host (matched --crash-pat); retry $try of $retries"
+      # a dirty tree does not stop a retry: it was clean when the run started, so the changes are this
+      # season's own partial output, which the retry rewrites. NUL-filled files still stop it.
       check_tree; r=$?; [ "$r" -ne 3 ] || finish 3
       continue
     fi

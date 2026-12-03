@@ -3,6 +3,7 @@
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -237,7 +238,9 @@ class SeasonRunnerFlagsTest(_Base):
     def test_segfault_exit_is_retried(self):
         # exec: the crashing process is the season itself, so nothing prints "Segmentation fault"
         m = f"{self.tmp.as_posix()}/segv_{{Y}}"
-        log = self.run_seasons(f"[ -e '{m}' ] && exit 0; touch '{m}'; exec sh -c 'kill -SEGV $$'")
+        log = self.run_seasons(
+            f"[ -e '{m}' ] && exit 0; touch '{m}'; exec sh -c 'kill -SEGV $$'"
+        )
         seasons = (self.state / "t" / "seasons").glob("*_a1.log")
         self.assertFalse(any("Segmentation" in f.read_text() for f in seasons))
         self.assertEqual(log.count("retry 1 of 1"), 3)
@@ -300,12 +303,15 @@ class SeasonRunnerFlagsTest(_Base):
             check=False,
         )
         self.assertTrue(self.log().rstrip().endswith("EXIT=0"))
-        self.assertEqual(
-            len(self.out()), 3 * 4
-        )  # 3, 2 (failed), 2, 1: three words each
+        lines = (self.tmp / "out").read_text().splitlines()
+        self.assertEqual([ln.split()[0] for ln in lines], ["3", "2", "2", "1"])
+        self.assertTrue(
+            all(ln.endswith("-free 'q'") for ln in lines)
+        )  # quoting survived launch.sh
         self.assertFalse((self.state / "t" / "failed" / "2").exists())
         self.run_seasons(cmd, "--fresh")
-        self.assertEqual(len(self.out()), 7 * 3)  # --fresh reran all three
+        lines = (self.tmp / "out").read_text().splitlines()
+        self.assertEqual(len(lines), 7)  # --fresh reran all three
 
     def test_from_to_order_and_stale_stop(self):
         (self.state / "t").mkdir(parents=True)
@@ -335,8 +341,17 @@ class SeasonRunnerFlagsTest(_Base):
         )
         self.assertEqual(self.out(), ["1", "2", "3"])
 
-    def test_hard_stop_kills_the_season_and_does_not_mark_it_done(self):
-        after = (self.tmp / "after").as_posix()
+    @staticmethod
+    def _alive(pid):
+        return (
+            subprocess.run([BASH, "-c", f"kill -0 {pid}"], check=False).returncode == 0
+        )
+
+    def _kill_later(self, pid):
+        self.addCleanup(subprocess.run, [BASH, "-c", f"kill -9 {pid}"], check=False)
+
+    def _start_one_season(self, cmd):
+        """Run season 3 of CMD in the background; return the runner process once CMD has written 'started'."""
         started = self.tmp / "started"
         p = subprocess.Popen(
             [
@@ -351,23 +366,78 @@ class SeasonRunnerFlagsTest(_Base):
                 "--seasons",
                 "3",
                 "--",
-                f"touch '{started.as_posix()}'; sleep 20; touch '{after}' # {{Y}}",
+                f"touch '{started.as_posix()}'; {cmd} # {{Y}}",
             ],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
         for _ in range(100):
-            if started.exists():
+            if started.exists() and (self.state / "t" / "child").exists():
                 break
-            __import__("time").sleep(0.1)
+            time.sleep(0.1)
+        return p
+
+    def test_hard_stop_kills_the_season_and_does_not_mark_it_done(self):
+        after = (self.tmp / "after").as_posix()
+        spid = self.tmp / "sleeppid"
+        p = self._start_one_season(
+            f"sleep 20 & echo $! > '{spid.as_posix()}'; wait; touch '{after}'"
+        )
+        for _ in range(100):
+            if spid.exists() and spid.read_text().strip():
+                break
+            time.sleep(0.1)
+        child = (self.state / "t" / "child").read_text().split()[0]
+        sleeper = spid.read_text().strip()
+        self._kill_later(child)
+        self._kill_later(sleeper)
         pid = (self.state / "t" / "lock" / "pid").read_text().strip()
         subprocess.run([BASH, "-c", f"kill {pid}"], check=False)
         p.wait(timeout=60)
-        __import__("time").sleep(22)
+        for _ in range(100):  # the season's whole tree is gone, not just the runner
+            if not self._alive(child) and not self._alive(sleeper):
+                break
+            time.sleep(0.2)
+        self.assertFalse(self._alive(child))
+        self.assertFalse(self._alive(sleeper))
         self.assertTrue(self.log().rstrip().endswith("EXIT=130"))
         self.assertFalse((self.state / "t" / "done" / "3").exists())
         self.assertFalse(Path(after).exists())
+
+    def test_season_that_exec_d_blocks_takeover_after_runner_is_killed(self):
+        p = self._start_one_season(
+            "exec sleep 30"
+        )  # the season pid now runs sleep, not bash
+        child = (self.state / "t" / "child").read_text().split()[0]
+        self._kill_later(child)
+        pid = (self.state / "t" / "lock" / "pid").read_text().strip()
+        subprocess.run([BASH, "-c", f"kill -9 {pid}"], check=False)  # no trap runs
+        p.wait(timeout=60)
+        self.assertTrue(self._alive(child))
+        r = subprocess.run(
+            [
+                BASH,
+                str(RUNNER),
+                "--name",
+                "t",
+                "--state",
+                self.state.as_posix(),
+                "--cwd",
+                self.repo.as_posix(),
+                "--seasons",
+                "3",
+                "--",
+                "true # {Y}",
+            ],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("still runs", r.stderr + r.stdout)
+        self.assertFalse((self.state / "t" / "done" / "3").exists())
 
 
 if __name__ == "__main__":

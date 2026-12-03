@@ -59,7 +59,7 @@ Rule 3 is for -data repos; its lock file exists only in cfbfastR-cfb-data.
 
 A reprocess runs for hours to days, so how it runs is the owner's call. Ask once, before Phase 1, in
 one AskUserQuestion, with a line of context per question and the default first. Take the seasons,
-the order (newest first unless told) and resume-or-fresh from the request; ask only what it leaves open.
+the order (newest first unless told, or unless a season reads earlier seasons' published output: NFL `reprocess_espn_nfl.sh` rolling windows read 2002..Y from disk, so it runs oldest first) and resume-or-fresh from the request; ask only what it leaves open.
 
 | Question | Options (default first) | Runner flag |
 |---|---|---|
@@ -127,6 +127,10 @@ cd /mnt/sdv_repos/cfbfastR-cfb-raw
 setsid nohup bash scripts/reprocess_chain.sh --data >/dev/null 2>&1 </dev/null &
 ```
 
+On the droplet the chain resumes itself (per-season stamps), so Phase 0's crash and retry answers
+do not apply to it. Its launch answer does: detached is the command above; for the foreground, run
+`bash scripts/reprocess_chain.sh --data` inside `tmux`, so a dropped ssh session does not kill it.
+
 `--data` republishes each -data season as it builds, so it cannot be gated after the fact.
 When the owner wants the republish gated (only approved change classes may move), run the
 raw side without `--data`, build the -data side in a worktree without uploading, and let
@@ -193,7 +197,7 @@ the chain drives itself, and `--data` starts the -data side when the raw side is
 | the daily -data log says `cannot rebase onto origin/main`; `main` is ahead N, behind M | two builds raced (rule 3); the loser built on an older base or sdv-py | (1) `git log --format='%h %s' origin/main..main`: every commit must be a `… Data Updated` / `log update (Start: Y End: Y)` from the loser's run; anything else, stop and ask. (2) Superseded: the loser's pin is `git show $(git merge-base main origin/main):uv.lock \| grep -m1 'sportsdataverse-py?branch'` (not its venv, which the next sync rewrites); in a fetched sdv-py, `git merge-base --is-ancestor <loser> <winner>` must exit 0 with the two commits different (exit 128 = unknown commit, fetch first). Loser newer: don't reset, ask. An older sdv-py does not mean the winner rebuilt the same outputs: with `b=$(git merge-base main origin/main)`, `comm -23 <(git diff --name-only $b main \| sort) <(git diff --name-only $b origin/main \| sort)` lists files only the loser changed (main lacks them until step 5). (3) Into `/mnt/sdv_repos/tmp/<repo>_<date>/` (not the session scratchpad): `git bundle create … origin/main..main && git bundle verify …`, plus copies of the loser's logs, because the reset replaces the tracked season logs (`logs/cfbfastR_cfb_data_logfile_<Y>.log`). (4) Ask, then hold both locks and reset only a clean tree (a bundle keeps commits, not uncommitted edits): `flock -o -n /tmp/cfbfastR-cfb-data-build.lock flock -o -w 3600 /tmp/git_pull_sdv.lock sh -c '[ -z "$(git -C <repo> status --porcelain -uno)" ] && git -C <repo> reset --hard origin/main'`. (5) The reset does not touch releases. Rerun `cron_daily_cfb.sh -s Y -e Y` for every season the loser's commit subjects name (the next daily cron covers the current one); its sha-diff publish replaces what differs. Then, in the saved logs, `grep -aE -e 'INFO +uploaded ' -e '[1-9][0-9]* uploaded$'` for assets a rerun does not rebuild (the roster crosswalk builds only on a Sunday, for the last season) and rebuild those under the build lock |
 | a -data season `EXIT=1` on `gh release upload` | GitHub 500 on an asset | rerun that season's `cron_daily_cfb.sh -s Y -e Y` |
 | every upload of a season fails, `cannot read main's uv.lock via gh:` with nothing after it, while `gh` works from your shell | Windows: the job was started from a session's Bash tool and lost its console when that session exited; console children such as `gh` then die before printing anything | stop it by PID, relaunch with `season_runner.sh --detach`. The builds were fine: the rerun skips assets that did not change |
-| a restart fails at once; manifests or parquets are all zero bytes inside | a host crash (a Windows bugcheck or power loss) zero-filled files that were being written | `season_runner.sh` stops on them. Restore tracked files with `git checkout -- <files>` and untracked `*_in_data_repo.csv` from their release assets (`gh release download <tag> -p <file>`), then resume |
+| a restart fails at once; manifests or parquets are all zero bytes inside | a host crash (a Windows bugcheck or power loss) zero-filled files that were being written | `season_runner.sh` stops on them. Restore tracked files with `git checkout -- <files>` and untracked `*_in_data_repo.csv` from their release assets (`gh release download <tag> -p <file> -D <its folder> --clobber`, since without `--clobber` the damaged copy stays), then resume |
 
 ## Phase 6 — close out
 
