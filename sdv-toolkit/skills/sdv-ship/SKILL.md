@@ -369,7 +369,7 @@ block a small, tested fix indefinitely either.
      }
    }' -F owner=sportsdataverse -F repo=sportsdataverse-py -F pr=<N> \
      --jq '.data.repository.pullRequest.reviewThreads.nodes
-           | map(select(.isResolved==false and (.comments.nodes[0].author.login|test("(?i)coderabbit|copilot"))))'
+           | map(select(.isResolved==false and (.comments.nodes[0].author.login|test("(?i)coderabbit|copilot|sourcery"))))'
    ```
 
    For a PR with >100 threads, paginate: add `pageInfo{ hasNextPage endCursor }`
@@ -381,7 +381,7 @@ block a small, tested fix indefinitely either.
 
    ```sh
    gh pr view <N> --json reviews \
-     --jq '.reviews[] | select(.author.login|test("(?i)coderabbit|copilot")) | {by:.author.login,state,body}'
+     --jq '.reviews[] | select(.author.login|test("(?i)coderabbit|copilot|sourcery")) | {by:.author.login,state,body}'
    ```
 
 3. **Enumerate the findings INSIDE each thread body before replying.** GitHub
@@ -491,8 +491,10 @@ one commit, so a later push needs its own two rounds. This covers mirror PRs too
 mistake, `gh pr edit <N> --remove-reviewer @copilot` withdraws it while it's still pending; a REST DELETE 422s on
 the bot. `ci_wait.py`'s rate-limit detection reads the real notices, not the bots' green statuses.
 
-**Copilot is the last resort: only for a PR the self-review can't cover** (for example a language or area no
-reviewer lens fits, so it gets no self-review), and only when asked for explicitly with `ci_wait.py --copilot
+**Copilot is the last resort, and it never counts as a self-review round.** A PR that no `sdv-*` lens fits still
+gets both rounds, with the generic `sdv-review-pr` reviewer or a general code-reviewer agent as round 1. Copilot is
+only for when no reviewer agent can run at all, and then the owner decides whether that PR merges. Request it only
+when asked for explicitly with `ci_wait.py --copilot
 auto` (or `ask`). It requests without asking if you are the owner (`saiemgilani`) or have Copilot PR review, and asks
 the user otherwise. By hand:
 
@@ -585,7 +587,9 @@ retry or merge past a red gate.
    job, or a red codegen gate, still blocks: the cap never overrides a failure.
 
    ```sh
-   gh pr merge --squash        # or the project's preferred strategy
+   gh pr merge --squash --match-head-commit <reviewed head SHA>   # or the project's preferred strategy
+   # The SHA is the head that ci_wait reported ready on and that got both rounds; GitHub refuses the merge if
+   # the head has moved since.
    ```
 
    If the human directs an early merge (`--admin`) past pending/red checks:
