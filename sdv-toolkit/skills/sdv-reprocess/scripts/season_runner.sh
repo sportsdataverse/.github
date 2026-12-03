@@ -28,8 +28,8 @@
 #
 # State (<root>/<name>/): run.log (ends EXIT=<n>), seasons/<Y>_<utc>_a<attempt>.log, done/<Y>, failed/<Y>,
 # seasons.list, lock/ (the running runner's pid), lock.takeover (briefly, while a launch replaces a dead
-# runner's lock), child (the current CMD's pid and run id: every process of a season, whatever it execs or
-# however it regroups, carries SDV_RUN_ID=<run id> in its environment), STOP (the --stop request),
+# runner's lock), child (the current CMD's pid and run id: a season's processes inherit SDV_RUN_ID=<run id>
+# unless one clears its environment, e.g. env -i or sudo), STOP (the --stop request),
 # launch.sh (the full command with absolute paths: rerun it to resume after a crash, stop or reboot).
 # Before starting (in the foreground, so a detached launch shows it) and after a failed season it checks
 # DIR: tracked changes refuse the start, and changed or untracked files whose first or last 4 KB is all
@@ -82,14 +82,16 @@ alive() {  # the lock's pid is a live season_runner (a pid reused after a reboot
 hard_stop_hint() {  # kill the runner, never the season alone: a killed season can exit 0 and be marked done
   echo "hard stop: kill $(runner_pid)   (the runner kills the current season's process tree, logs EXIT=130)"
 }
-# A season is found by the SDV_RUN_ID its processes inherit, not by pid: that survives exec, timeout/setsid
-# regrouping and the runner's death, reaches grandchildren, and a pid reused by another program lacks it.
-# (Not the start time, which an exec changes on MSYS, nor the process group, which timeout changes.)
+# A season's processes carry the SDV_RUN_ID they inherit: it survives exec, timeout/setsid regrouping and
+# the runner's death, and a pid reused by another program lacks it. (Not the start time, which an exec
+# changes on MSYS, nor the process group, which timeout changes.) A stop kills every marked process; a
+# resume is refused only while the season's own pid is alive and marked, since helpers a season started
+# (git's credential-cache daemon, gpg-agent) carry the id too and may outlive it: those get a warning.
 marked_pids() { [ -n "$1" ] || return 0; grep -lazxF "SDV_RUN_ID=$1" /proc/[0-9]*/environ 2>/dev/null | sed 's#^/proc/\([0-9]*\)/environ$#\1#'; }
 child_pid() { awk '{print $1}' "$S/child" 2>/dev/null; }
-child_alive() {  # a season still running from a runner that was hard-killed
-  local c id; read -r c id < "$S/child" 2>/dev/null && [ -n "$c" ] || return 1
-  case "$id" in *.*) [ -n "$(marked_pids "$id")" ] ;; *) kill -0 "$c" 2>/dev/null ;; esac  # no id: an older record
+child_alive() {  # the season of a runner that was hard-killed still runs (a record without a run id: pid alone)
+  local c id; read -r c id < "$S/child" 2>/dev/null && [ -n "$c" ] && kill -0 "$c" 2>/dev/null || return 1
+  case "$id" in *.*) grep -qazxF "SDV_RUN_ID=$id" "/proc/$c/environ" 2>/dev/null || [ ! -r "/proc/$c/environ" ] ;; esac
 }
 
 if [ "$action" = stop ]; then
@@ -103,7 +105,7 @@ fi
 if [ "$action" = status ]; then
   [ -d "$S" ] || { echo "$name: no state at $S"; exit 1; }
   if alive; then echo "$name: running, pid $(runner_pid), season pid $(child_pid)"; hard_stop_hint
-  elif child_alive; then echo "$name: runner gone, but its season still runs (pids $(marked_pids "$(awk '{print $2}' "$S/child")" | tr '\n' ' ')); stop those before resuming"
+  elif child_alive; then echo "$name: runner gone, but its season pid $(child_pid) still runs; stop it before resuming"
   else echo "$name: not running"; fi
   pend=""; for y in $(cat "$S/seasons.list" 2>/dev/null); do
     [ -e "$S/done/$y" ] || [ -e "$S/failed/$y" ] || pend="$pend $y"; done
@@ -208,6 +210,7 @@ if ! mkdir "$S/lock" 2>/dev/null; then
   echo $$ > "$S/lock/pid"; rmdir "$S/lock.takeover"
 fi
 echo $$ > "$S/lock/pid"
+stray=$(marked_pids "$(awk '{print $2}' "$S/child" 2>/dev/null)" | tr '\n' ' ')  # left by a hard-killed runner
 term=0; [ -t 1 ] && term=1; exec 3>&1   # a terminal also gets each season's own output (scrapes need it live)
 exec > >(tee -a "$S/run.log") 2>&1 </dev/null
 teepid=$!
@@ -221,10 +224,10 @@ killtree() {  # a process tree, signal $2 (default TERM); Windows: taskkill /F /
     for c in $(ps -o pid= --ppid "$1" 2>/dev/null); do killtree "$c" "$sig"; done; kill "-$sig" "$1" 2>/dev/null
   fi
 }
-left() { kill -0 "$child" 2>/dev/null && echo "$child"; marked_pids "$runid"; }  # season processes still alive
+left() { [ -n "$child" ] && kill -0 "$child" 2>/dev/null && echo "$child"; marked_pids "$runid"; }  # still alive
 held=0
 stop_child() {  # kill every process of the season and confirm they are gone before the lock is given up
-  [ -n "$child" ] || return 0
+  [ -n "$(left)" ] || return 0  # also between seasons: a finished season's leftovers
   local i p; for p in $(left); do killtree "$p"; done
   for i in 1 2 3 4 5 6 7 8 9 10; do [ -z "$(left)" ] && return 0; sleep 1; done
   for p in $(left); do killtree "$p" KILL; done; sleep 1; [ -z "$(left)" ] && return 0
@@ -239,6 +242,7 @@ todo=""; for y in $seasons; do [ -e "$S/done/$y" ] || todo="$todo $y"; done
 log "start $name pid $$ in $cwd; seasons to run:${todo:- none}; done already: $(ls "$S/done" | sort -r | tr '\n' ' ')"
 log "command: $cmd"
 log "resume: bash '$S/launch.sh'"
+[ -z "$stray" ] || log "warning: pids $stray from the previous run still carry its run id (helpers such as a credential cache, or leftovers of a hard-killed season)"
 check_tree; rc=$?; [ "$rc" -eq 0 ] || finish "$rc"
 
 failed=""
@@ -252,7 +256,7 @@ for y in $todo; do
     child=$!; echo "$child $runid" > "$S/child"
     follow=""; [ "$term" = 1 ] && { tail -n +1 -f "$sl" >&3 2>/dev/null & follow=$!; }
     wait "$child"; rc=$?; child=""
-    [ -n "$follow" ] && { sleep 1; kill "$follow" 2>/dev/null; }
+    [ -n "$follow" ] && { sleep 1; kill "$follow" 2>/dev/null; follow=""; }
     log "$y exit $rc"
     [ "$rc" -eq 0 ] && break
     if [ "$try" -lt "$retries" ] && { [ "$rc" -eq 139 ] || grep -qaE "$pat" "$sl"; }; then

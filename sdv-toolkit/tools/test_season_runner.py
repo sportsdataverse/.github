@@ -461,5 +461,23 @@ class SeasonRunnerFlagsTest(_Base):
         self.assertFalse((self.state / "t" / "lock").exists())
 
 
+    @unittest.skipUnless(shutil.which("setsid"), "needs setsid (Linux)")
+    def test_hard_stop_kills_a_process_that_left_the_tree(self):
+        spid = self.tmp / "sleeppid"
+        # a double fork reparents the sleeper away from the season, so only its run id still finds it
+        p = self._start_one_season(f"( setsid sleep 40 & echo $! > '{spid.as_posix()}' ); sleep 40")
+        for _ in range(100):
+            if spid.exists() and spid.read_text().strip():
+                break
+            time.sleep(0.1)
+        sleeper = spid.read_text().strip()
+        self._kill_later(sleeper)
+        pid = (self.state / "t" / "lock" / "pid").read_text().strip()
+        subprocess.run([BASH, "-c", f"kill {pid}"], check=False)
+        p.wait(timeout=60)
+        self.assertFalse(self._alive(sleeper))
+        self.assertTrue(self.log().rstrip().endswith("EXIT=130"), self.log()[-600:])
+
+
 if __name__ == "__main__":
     unittest.main()
