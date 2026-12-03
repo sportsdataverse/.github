@@ -256,6 +256,11 @@ for y in $todo; do
     child=$!; echo "$child $runid" > "$S/child"
     follow=""; [ "$term" = 1 ] && { tail -n +1 -f "$sl" >&3 2>/dev/null & follow=$!; }
     wait "$child"; rc=$?; child=""
+    lo=$(left | tr '\n' ' ')  # a background writer the attempt left behind must not overlap the next attempt or season
+    if [ -n "$lo" ]; then
+      log "$y left processes running (pids $lo); stopping them"; stop_child
+      [ "$held" = 1 ] && { log "they would not stop; not starting another attempt"; finish 1; }
+    fi
     [ -n "$follow" ] && { sleep 1; kill "$follow" 2>/dev/null; follow=""; }
     log "$y exit $rc"
     [ "$rc" -eq 0 ] && break

@@ -31,6 +31,13 @@ class _Base(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
+    @staticmethod
+    def _reap(p):
+        """Stop a runner a test left behind, so it cannot outlive the test's temp folder."""
+        if p.poll() is None:
+            p.kill()
+        p.wait(timeout=60)
+
     def run_seasons(self, cmd, *extra):
         args = [
             BASH,
@@ -146,6 +153,7 @@ class SeasonRunnerGuardsTest(_Base):
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
+        self.addCleanup(self._reap, p)
         for _ in range(600):  # up to 60 s: a loaded box (a rebuild alongside) starts seasons slowly
             if flag.exists():
                 return p
@@ -372,6 +380,7 @@ class SeasonRunnerFlagsTest(_Base):
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
+        self.addCleanup(self._reap, p)
         for _ in range(600):  # up to 60 s: a loaded box (a rebuild alongside) starts seasons slowly
             child = self.state / "t" / "child"
             if started.exists() and child.exists() and child.read_text().strip():
@@ -477,6 +486,17 @@ class SeasonRunnerFlagsTest(_Base):
         p.wait(timeout=60)
         self.assertFalse(self._alive(sleeper))
         self.assertTrue(self.log().rstrip().endswith("EXIT=130"), self.log()[-600:])
+
+
+    def test_a_failed_attempts_background_writer_is_stopped_before_the_retry(self):
+        t = self.tmp.as_posix()
+        log = self.run_seasons(
+            f"if [ -e '{t}/m_{{Y}}' ]; then w=$(cat '{t}/w_{{Y}}'); kill -0 $w 2>/dev/null && ! grep -q ') Z' /proc/$w/stat && touch '{t}/overlap_{{Y}}'; exit 0; "
+            f"else touch '{t}/m_{{Y}}'; ( sleep 30 & echo $! > '{t}/w_{{Y}}' ); exit 139; fi"
+        )
+        self.assertTrue(log.rstrip().endswith("EXIT=0"), log[-600:])
+        self.assertIn("left processes running", log)
+        self.assertEqual(sorted(x.name for x in self.tmp.glob("overlap_*")), [])
 
 
 if __name__ == "__main__":

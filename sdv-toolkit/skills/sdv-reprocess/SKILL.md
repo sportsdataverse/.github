@@ -143,7 +143,7 @@ per-season driver, keeping the per-season lock, the `9>&-` and the per-season co
 (this skill's folder), with the Phase 0 answers as flags:
 
 ```bash
-bash <skill>/scripts/season_runner.sh --name nfl-espn-rev15 --cwd <repo> --from 2025 --to 2021 \
+bash <skill>/scripts/season_runner.sh --name nfl-espn-rev15 --cwd <repo> --from 2021 --to 2025 \
   --detach --retries 1 -- 'bash scripts/reprocess_espn_nfl.sh -s {Y} -e {Y}'
 ```
 
