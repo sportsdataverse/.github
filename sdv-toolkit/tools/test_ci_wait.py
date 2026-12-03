@@ -992,7 +992,21 @@ class SelfReviewFirst(unittest.TestCase):
         )
         rc, out, fake, _ = go(PY, table, "--timeout", "2m", start=T0 + 360)
         self.assertNotEqual(rc, 9)
-        self.assertNotIn("VERDICT: self-review-first", out)
+        self.assertIn("review bots have not reviewed the head", out)  # the rule engaged and waited
+
+    def test_both_limited_then_one_pending_still_waits_from_the_run_start(self):
+        s = T0 + 3600
+        both = [comment(CR, CR_LIMITED, iso(s - 290)), comment(SOURCERY, SOURCERY_BUDGET, iso(s - 290))]
+        cr_back = [comment(CR, "Review in progress", iso(s + 30)), both[1]]
+        table = routes(
+            PY,
+            checks_=GREEN,
+            status_=Seq(status(("CodeRabbit", "success")), status(("CodeRabbit", "pending"))),
+        )
+        table["repos/%s/issues/7/comments?per_page=100" % PY] = Seq(both, cr_back)
+        rc, out, fake, clock = go(PY, table, start=s)
+        self.assertEqual(rc, 9)
+        self.assertGreaterEqual(clock.t - s, 300)  # not at run+60s off the old both-limited start
 
     def test_one_bot_limited_and_the_other_pending_falls_back_after_the_window(self):
         table = routes(

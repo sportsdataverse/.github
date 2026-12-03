@@ -6,12 +6,13 @@ Owner rules:
      no job has failed. Any failure ends the wait at once (never capped).
   2. On a package PR (repo not ending -raw/-data), once CodeRabbit or Sourcery
      is rate-limited (or out of budget) and the other has not reviewed the head,
-     for more than --bots-limited-after, two self-review rounds replace them
+     for more than --bots-limited-after (counted from the run start or the last
+     push when only one is limited), two self-review rounds replace them
      (owner rules, 2026-11-26 and 2026-12-03). By default the script stops
      with verdict `self-review-first`. Run the rounds, push their fixes, and rerun
      with --self-reviewed <that head SHA>: Copilot is then never requested, and the
-     script waits for CI. A later push needs a new SHA (exit 9 under any
-     --copilot mode but never, which skips the rule and just waits for CI: a PR with the rounds never gets Copilot). Only an explicit
+     script waits for CI. A later push needs a new SHA (exit 9 again). --copilot
+     never skips the rule and just waits for CI. Only an explicit
      --copilot auto|ask (a PR that gets no self-review) requests a GitHub Copilot
      review when the actor is allowed (saiemgilani, or a login in
      SDV_COPILOT_REVIEWERS), or asks the user otherwise.
@@ -584,9 +585,9 @@ def run(
                 seen = max(
                     bots["CodeRabbit"][1] or 0, bots["Sourcery"][1] or 0, head_moved_at or 0
                 )
-                if cr != so:  # the other bot may still review this head: its window starts no earlier than this run
-                    seen = max(seen, head_seen)
                 both_since = seen if both_since is None else min(both_since, seen)
+                if cr != so:  # the other bot may still review this head: its window starts no earlier than this run
+                    both_since = max(both_since, head_seen)
             else:
                 both_since = None
             if (

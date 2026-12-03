@@ -320,7 +320,9 @@ a green board stand in for it.
 If one is rate-limited or out of budget and the other hasn't reviewed the head, or
 it's simply a long wait, don't block the merge on it. **Claude self-review and fix**
 comes next (two rounds, see "A review bot is unavailable" below); **Copilot is the
-last resort**. Say in a PR comment which bot was unavailable and what stood in for
+last resort**. `ci_wait.py` handles the rate-limited case itself; when both bots are
+merely pending for a long time, run the two rounds, push, and wait on CI alone with
+`ci_wait.py <repo> --sha <head SHA>` (it doesn't read the bots). Say in a PR comment which bot was unavailable and what stood in for
 it. If a bot review lands at head before you merge, it still gets triaged as below.
 
 Then read the body of every qualifying review for the findings that never
@@ -466,7 +468,8 @@ block a small, tested fix indefinitely either.
 
 CodeRabbit runs out (about one review an hour, shared across the org) and so does Sourcery (250,000 diff characters
 a week). Owner rules, 2026-11-26 and 2026-12-03: once **one** of them has been rate-limited or out of budget for more
-than 5 minutes and **the other hasn't reviewed the head** (it is limited too, still pending, or not installed), on a
+than 5 minutes (counted from the run start or the last push when only one is out) and **the other hasn't
+reviewed the head** (it is limited too, still pending, or not installed), on a
 **package** PR (not a `-raw`/`-data` producer), **two self-review rounds replace them**. Copilot is the last resort,
 not the next step:
 
