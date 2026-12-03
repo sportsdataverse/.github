@@ -46,11 +46,11 @@ runs:
         git config user.name >/dev/null || git config user.name "github-actions[bot]"
         git config user.email >/dev/null || git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
         args=()
-        [ "$GREEN" = true ] && args+=(--green)
-        [ "$PUSH" = true ] || args+=(--no-push)
-        [ "$STRICT" = true ] && args+=(--strict)
-        out=$(bash "$GITHUB_ACTION_PATH/sdv_lock_refresh.sh" "${args[@]}")
-        rc=$?
+        [ "${GREEN,,}" = true ] && args+=(--green)
+        [ "${PUSH,,}" = false ] && args+=(--no-push)
+        [ "${STRICT,,}" = true ] && args+=(--strict)
+        # `&& rc=0 || rc=$?`: the step shell runs with -e, which would end it here before the output is written
+        out=$(bash "$GITHUB_ACTION_PATH/sdv_lock_refresh.sh" "${args[@]}") && rc=0 || rc=$?
         echo "$out"
         echo "sdv-py-sha=${out##*SDV_PY_SHA=}" >> "$GITHUB_OUTPUT"
         exit $rc
