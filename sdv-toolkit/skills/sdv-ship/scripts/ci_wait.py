@@ -11,7 +11,7 @@ Owner rules:
      with verdict `self-review-first`. Run the rounds, push their fixes, and rerun
      with --self-reviewed <that head SHA>: Copilot is then never requested, and the
      script waits for CI. A later push needs a new SHA (exit 9 under any
-     --copilot mode: a PR with the rounds never gets Copilot). Only an explicit
+     --copilot mode but never, which skips the rule and just waits for CI: a PR with the rounds never gets Copilot). Only an explicit
      --copilot auto|ask (a PR that gets no self-review) requests a GitHub Copilot
      review when the actor is allowed (saiemgilani, or a login in
      SDV_COPILOT_REVIEWERS), or asks the user otherwise.
@@ -577,13 +577,15 @@ def run(
                     threads,
                 )
             cr, so = bots.get("CodeRabbit", ("",))[0], bots.get("Sourcery", ("",))[0]
-            limited = "review bots unavailable (CodeRabbit %s, Sourcery %s)" % (cr or "-", so or "-")
+            limited = "review bots have not reviewed the head (CodeRabbit %s, Sourcery %s)" % (cr or "-", so or "-")
             # owner rule 2026-12-03: one bot rate-limited and the other not reviewing this head is enough
             if "rate-limited" in (cr, so) and {cr, so} <= {"rate-limited", "pending", "absent"}:
                 # after a push the 5m window starts at the push, not at old notices
                 seen = max(
                     bots["CodeRabbit"][1] or 0, bots["Sourcery"][1] or 0, head_moved_at or 0
                 )
+                if cr != so:  # the other bot may still review this head: its window starts no earlier than this run
+                    seen = max(seen, head_seen)
                 both_since = seen if both_since is None else min(both_since, seen)
             else:
                 both_since = None

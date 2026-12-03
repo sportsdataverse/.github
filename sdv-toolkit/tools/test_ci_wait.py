@@ -982,6 +982,29 @@ class SelfReviewFirst(unittest.TestCase):
         self.assertIn("CodeRabbit rate-limited", out)
         self.assertTrue(out.rstrip().endswith("VERDICT: self-review-first"))
 
+    def test_an_old_notice_does_not_skip_the_wait_for_the_other_bot(self):
+        # a days-old budget notice and a fresh run: the window starts at script start, not the notice
+        table = routes(
+            PY,
+            checks_=GREEN,
+            status_=status(("CodeRabbit", "pending")),
+            comments=[comment(SOURCERY, SOURCERY_BUDGET, at="2026-10-05T08:00:00Z")],
+        )
+        rc, out, fake, _ = go(PY, table, "--timeout", "2m", start=T0 + 360)
+        self.assertNotEqual(rc, 9)
+        self.assertNotIn("VERDICT: self-review-first", out)
+
+    def test_one_bot_limited_and_the_other_pending_falls_back_after_the_window(self):
+        table = routes(
+            PY,
+            checks_=GREEN,
+            status_=status(("CodeRabbit", "pending")),
+            comments=[comment(SOURCERY, SOURCERY_BUDGET)],
+        )
+        rc, out, fake, _ = go(PY, table, "--bots-limited-after", "1m", start=T0 + 360)
+        self.assertEqual((rc, fake.posts), (9, []))
+        self.assertIn("CodeRabbit pending, Sourcery rate-limited", out)
+
     def test_one_bot_limited_and_the_other_reviewed_the_head_needs_no_fallback(self):
         table = self.one_limited([review(SOURCERY, body="Looks good", commit_id=SHA)])
         rc, out, fake, _ = go(PY, table, start=T0 + 360)
