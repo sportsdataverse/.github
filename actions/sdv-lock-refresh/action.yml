@@ -1,0 +1,56 @@
+name: sdv-lock-refresh
+description: >-
+  Move uv.lock's sportsdataverse-py pin to main's head (or the newest green main commit), sync the
+  venv, check it imports that commit, then commit and push uv.lock. Put it after astral-sh/setup-uv and
+  before the job's own `uv sync`. The job needs `permissions: contents: write` and a `concurrency:`
+  group shared by the repo's workflows, so two runs never race on uv.lock. A failed refresh keeps the
+  old pin and does not fail the job unless `strict` is true.
+inputs:
+  working-directory:
+    description: Repo directory holding uv.lock.
+    default: "."
+  green:
+    description: "true: pin the newest main commit whose sdv-py `tests` run passed, instead of main's head."
+    default: "false"
+  push:
+    description: "false: commit but do not push."
+    default: "true"
+  strict:
+    description: "true: fail the step when the refresh fails."
+    default: "false"
+  sync-args:
+    description: Extra `uv sync` arguments, e.g. "--all-extras".
+    default: ""
+  github-token:
+    description: Token for the GitHub API reads (the pin's ancestry check, and --green).
+    default: ${{ github.token }}
+outputs:
+  sdv-py-sha:
+    description: The sportsdataverse-py commit the job runs on.
+    value: ${{ steps.refresh.outputs.sdv-py-sha }}
+runs:
+  using: composite
+  steps:
+    - id: refresh
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        SDV_LOCK_FILE: ${{ runner.temp }}/sdv-lock-refresh.lock
+        SDV_LOCK_REFRESH_SYNC_ARGS: ${{ inputs.sync-args }}
+        GREEN: ${{ inputs.green }}
+        PUSH: ${{ inputs.push }}
+        STRICT: ${{ inputs.strict }}
+      run: |
+        command -v uv >/dev/null || { echo "::error::sdv-lock-refresh needs uv: add astral-sh/setup-uv first"; exit 1; }
+        git config user.name >/dev/null || git config user.name "github-actions[bot]"
+        git config user.email >/dev/null || git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        args=()
+        [ "$GREEN" = true ] && args+=(--green)
+        [ "$PUSH" = true ] || args+=(--no-push)
+        [ "$STRICT" = true ] && args+=(--strict)
+        out=$(bash "$GITHUB_ACTION_PATH/sdv_lock_refresh.sh" "${args[@]}")
+        rc=$?
+        echo "$out"
+        echo "sdv-py-sha=${out##*SDV_PY_SHA=}" >> "$GITHUB_OUTPUT"
+        exit $rc

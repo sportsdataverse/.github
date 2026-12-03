@@ -1,0 +1,28 @@
+# Self-check for the sdv-lock-refresh action's script, against a throwaway repo with a local bare
+# origin. It reads sportsdataverse-py from GitHub and writes nowhere.
+name: sdv-lock-refresh-tests
+on:
+  pull_request:
+    paths:
+      - "actions/sdv-lock-refresh/**"
+      - ".github/workflows/sdv-lock-refresh-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "actions/sdv-lock-refresh/**"
+      - ".github/workflows/sdv-lock-refresh-tests.yml"
+permissions:
+  contents: read
+jobs:
+  self-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: shellcheck
+        run: shellcheck actions/sdv-lock-refresh/*.sh
+      - name: Self-check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash actions/sdv-lock-refresh/test_sdv_lock_refresh.sh
