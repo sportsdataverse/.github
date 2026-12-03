@@ -9,13 +9,18 @@
 #   --green     take the newest main commit whose `tests` run passed, not main's head
 #   --no-push   commit locally, do not push (dry runs, tests)
 #   --strict    exit non-zero on failure (default: warn, restore the old lock, exit 0,
-#               so a broken bump never stops the scrape itself)
+#               so a broken bump never stops the scrape itself). A usage error (unknown
+#               argument, no such dir, no uv.lock) exits 2 either way.
 #
 # Environment:
 #   SDV_LOCK_FILE                lock shared with the repo family's other git writers
 #                                (default /tmp/git_pull_sdv.lock, the sdv-data droplet's)
 #   SDV_LOCK_REFRESH_SYNC_ARGS   extra `uv sync` arguments, e.g. "--all-extras"
 #   GH_TOKEN / GITHUB_TOKEN      used for the GitHub API when `gh` is not logged in
+#
+# A caller that holds SDV_LOCK_FILE itself (the droplet's wrappers take it on fd 9 around their
+# own pull) must release it before calling this, or it waits 10 minutes and gives up; close any
+# other lock fds too (e.g. `8>&-`) so git's background gc can't inherit them.
 #
 # Prints `SDV_PY_SHA=<sha>` last: the commit the job will run on, for logs and stamps.
 # The pin never moves backwards: the new commit must descend from the pinned one.
@@ -27,7 +32,7 @@ set -uo pipefail
 DIR=. PUSH=1 GREEN=0 STRICT=0
 while [ $# -gt 0 ]; do
   case $1 in
-    -C) DIR=$2; shift ;;
+    -C) DIR=${2:-}; [ -n "$DIR" ] || { echo "sdv_lock_refresh: -C needs a dir" >&2; exit 2; }; shift ;;
     --green) GREEN=1 ;;
     --no-push) PUSH=0 ;;
     --strict) STRICT=1 ;;
@@ -42,12 +47,13 @@ read -r -a SYNC_ARGS <<< "${SDV_LOCK_REFRESH_SYNC_ARGS:-}"
 log() { printf '[%s] sdv_lock_refresh: %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 pinned() { grep -A3 '^name = "sportsdataverse"$' uv.lock | sed -n 's/.*sportsdataverse-py[^#]*#\([0-9a-f]\{40\}\).*/\1/p' | head -1; }
 # --inexact: never uninstall what the job's own `uv sync` flags added (extras, groups)
-sync() { uv sync --frozen --inexact -q "${SYNC_ARGS[@]}" 9>&-; }
+sync() { uv sync --frozen --inexact -q ${SYNC_ARGS[@]+"${SYNC_ARGS[@]}"} 9>&-; }   # +: bash < 4.4 and set -u
 fail() {
   log "FAILED: $*; keeping the old pin"
   git checkout -q HEAD -- uv.lock 2>/dev/null   # index too: a failed commit leaves the new lock staged
   sync >/dev/null 2>&1 || true
-  echo "SDV_PY_SHA=$(pinned)"
+  local got; got=$(venv_sha)
+  echo "SDV_PY_SHA=${got:-$(pinned)}"   # the commit the job will actually import
   [ $STRICT = 1 ] && exit 1
   exit 0
 }
@@ -64,7 +70,7 @@ stay() {
     sync && got=$(venv_sha)
     [ "$got" = "$1" ] || { log "FAILED: venv still on ${got:-nothing} after uv sync"; rc=$STRICT; }
   fi
-  echo "SDV_PY_SHA=$1"
+  echo "SDV_PY_SHA=${got:-$1}"   # the commit the job will actually import
   exit $rc
 }
 hold() { log "held by .sdv-lock-hold ($(head -1 .sdv-lock-hold)); staying on ${old:0:8}"; stay "$old"; }
@@ -134,20 +140,30 @@ sync || fail "uv sync at ${new:0:8}"
 got=$(venv_sha)
 [ "$got" = "$new" ] || fail "venv imports sportsdataverse at '${got:-?}', expected ${new:0:8}"
 
+msg="chore(deps): bump sportsdataverse-py ${old:0:8} -> ${new:0:8} [skip ci]"
+ours() { [ "$(git log -1 --format=%s)" = "$msg" ]; }
 git add -- uv.lock
 # `-- uv.lock`: commit only the lock, whatever else the job has staged
-git commit -q -m "chore(deps): bump sportsdataverse-py ${old:0:8} -> ${new:0:8} [skip ci]" -- uv.lock 9>&- || fail "git commit"
+git commit -q -m "$msg" -- uv.lock 9>&- || fail "git commit"
 if [ $PUSH = 1 ]; then
   ok=0 why="git push" base=$(git rev-parse HEAD~1)
   for _ in 1 2 3; do
     git push -q origin "HEAD:$branch" 9>&- && { ok=1; break; }
     git pull -q --rebase origin "$branch" 9>&- || { git rebase --abort 2>/dev/null; break; }
+    # the rebase drops our commit when origin already has the same bump (another refresher won)
+    if ! ours; then
+      if [ "$(pinned)" = "$new" ] && sync; then ok=1; log "origin already has the bump to ${new:0:8}"
+      else why="origin moved the lock to $(pinned | cut -c1-8)"; fi
+      break
+    fi
     # the lock was resolved and checked against $base: a rebase onto new dependency inputs voids that
     git diff --quiet "$base" HEAD~1 -- pyproject.toml uv.lock || { why="origin changed pyproject.toml or uv.lock; the next run re-locks"; break; }
   done
   if [ $ok = 0 ]; then
-    # drop only our bump commit and only uv.lock: the job's other files are not ours to touch
-    git reset -q HEAD~1 && git checkout -q -- uv.lock
+    # drop only our bump commit, if it is still on top, and only uv.lock: the job's other files
+    # (and origin's commits) are not ours to touch
+    if ours; then git reset -q HEAD~1; fi
+    git checkout -q -- uv.lock
     fail "$why"
   fi
 fi

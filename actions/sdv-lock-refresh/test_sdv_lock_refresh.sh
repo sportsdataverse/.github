@@ -56,7 +56,10 @@ check "prints the new pin" '[ "$out" = "SDV_PY_SHA=$new" ]'
 check "pushes the bump commit" 'at_origin'
 check "commit touches only uv.lock" '[ "$(git show --name-only --format= HEAD)" = "uv.lock" ]'
 check "the venv imports the new pin" '[ "$(uv run --frozen --no-sync python -c "import json,importlib.metadata as m; print(json.loads(m.distribution(\"sportsdataverse\").read_text(\"direct_url.json\"))[\"vcs_info\"][\"commit_id\"])")" = "$new" ]'
-check "second run is a no-op" '[ "$(run)" = "SDV_PY_SHA=$new" ] && said "already on" && at_origin'
+# sdv-py main can move mid-test: then the second run bumps again, which is also right
+want1=$(main_head); out=$(run)
+check "second run is a no-op (or a bump, if main moved)"   '{ { [ "$out" = "SDV_PY_SHA=$new" ] && said "already on"; } || { [ "$want1" != "$new" ] && said "bumped"; }; } && at_origin'
+new=$(pin); BUMPED=$(git rev-parse HEAD)
 
 # the lock is current but the venv the job runs is not (synced from an older lock): sync it, commit nothing
 git show "$INIT:uv.lock" > uv.lock && uv sync --frozen -q && git checkout -q HEAD -- uv.lock
@@ -135,12 +138,32 @@ check "origin changes pyproject.toml mid-push: exit 0, bump dropped, origin's lo
   '[ $rc = 0 ] && [ "$(git rev-parse HEAD)" = "$(git -C "$T/origin.git" rev-parse main)" ] && [ "$(git log -1 --format=%s)" = "dep input" ] && [ "$(pin)" = "$OLD" ] && git diff --quiet HEAD -- uv.lock && said "origin changed pyproject.toml"'
 rm -f .git/hooks/pre-push; reset_to "$INIT"
 
+# another refresher pushes the same bump (plus a data commit) while ours is in flight: the rebase
+# drops our identical commit, and the recovery must keep origin's commits, not reset one away
+cat > .git/hooks/pre-push <<EOF
+#!/bin/sh
+[ -f "$T/raced-once" ] && exit 0
+touch "$T/raced-once"
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+cd "$T/w2" && git fetch -q origin && git reset -q --hard origin/main \
+  && SDV_LOCK_FILE="$T/lock2" bash "$R" --no-push >/dev/null 2>&1 \
+  && echo data > data.txt && git add data.txt && git commit -qm data && git push -q origin HEAD:main
+exit 1
+EOF
+chmod +x .git/hooks/pre-push
+run >/dev/null; rc=$?
+w2pin=$(cd "$T/w2" && pin)
+check "origin already has the same bump: exit 0, origin's commits kept, tree clean" \
+  '[ $rc = 0 ] && [ "$(git rev-parse HEAD)" = "$(git -C "$T/origin.git" rev-parse main)" ] && [ "$(git log -1 --format=%s)" = data ] && [ -f data.txt ] && [ -z "$(git status --porcelain)" ] && [ "$(pin)" = "$w2pin" ] && said "origin already has the bump"'
+rm -f .git/hooks/pre-push; reset_to "$INIT"
+
 printf '#!/bin/sh\nexit 1\n' > "$T/origin.git/hooks/pre-receive"; chmod +x "$T/origin.git/hooks/pre-receive"
 echo data > scraped.json
+echo "# job edit" >> pyproject.toml   # a tracked file the job changed: a --hard reset would lose it
 run >/dev/null; rc=$?
 check "rejected push: exit 0, bump commit dropped, old pin, other files kept" \
-  '[ $rc = 0 ] && [ "$(git rev-parse HEAD)" = "$INIT" ] && [ "$(pin)" = "$OLD" ] && [ -f scraped.json ] && git diff --quiet HEAD -- uv.lock && said "FAILED: git push"'
-rm -f "$T/origin.git/hooks/pre-receive" scraped.json
+  '[ $rc = 0 ] && [ "$(git rev-parse HEAD)" = "$INIT" ] && [ "$(pin)" = "$OLD" ] && [ -f scraped.json ] && tail -1 pyproject.toml | grep -q "job edit" && git diff --quiet HEAD -- uv.lock && said "FAILED: git push"'
+rm -f "$T/origin.git/hooks/pre-receive" scraped.json; git checkout -q -- pyproject.toml
 
 echo "$pass passed, $failn failed"
 [ $failn = 0 ]
