@@ -227,5 +227,148 @@ class SeasonRunnerGuardsTest(_Base):
         self.assertTrue(log.rstrip().endswith("EXIT=3"))
 
 
+@unittest.skipUnless(BASH, "needs bash")
+class SeasonRunnerFlagsTest(_Base):
+    """Flags and paths a single-line mutation of the runner must not break silently."""
+
+    def log(self):
+        return (self.state / "t" / "run.log").read_text(encoding="utf-8")
+
+    def test_segfault_exit_is_retried(self):
+        # exec: the crashing process is the season itself, so nothing prints "Segmentation fault"
+        m = f"{self.tmp.as_posix()}/segv_{{Y}}"
+        log = self.run_seasons(f"[ -e '{m}' ] && exit 0; touch '{m}'; exec sh -c 'kill -SEGV $$'")
+        seasons = (self.state / "t" / "seasons").glob("*_a1.log")
+        self.assertFalse(any("Segmentation" in f.read_text() for f in seasons))
+        self.assertEqual(log.count("retry 1 of 1"), 3)
+        self.assertTrue(log.rstrip().endswith("EXIT=0"))
+
+    def test_retries_count_is_honoured(self):
+        c = f"{self.tmp.as_posix()}/n_{{Y}}"
+        cmd = (
+            f"echo x >> '{c}'; [ $(wc -l < '{c}') -ge 3 ] || {{ echo rc=139; exit 1; }}"
+        )
+        log = self.run_seasons(cmd, "--retries", "2")
+        self.assertIn("retry 2 of 2", log)
+        self.assertTrue(log.rstrip().endswith("EXIT=0"))
+
+    def test_keep_going_on_a_clean_tree(self):
+        out = f"{self.tmp.as_posix()}/out"
+        log = self.run_seasons(f"echo {{Y}} >> '{out}'; [ {{Y}} != 2 ]", "--keep-going")
+        self.assertEqual(self.out(), ["3", "2", "1"])
+        self.assertTrue((self.state / "t" / "failed" / "2").exists())
+        self.assertTrue(log.rstrip().endswith("EXIT=1"))
+
+    def test_keep_going_stops_on_a_dirty_tree(self):
+        f = self.repo / "s.csv"
+        f.write_text("a\n")
+        subprocess.run(["git", "-C", str(self.repo), "add", "s.csv"], check=True)
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(self.repo),
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@t",
+                "commit",
+                "-qm",
+                "a",
+            ],
+            check=True,
+        )
+        out = f"{self.tmp.as_posix()}/out"
+        log = self.run_seasons(
+            f"echo {{Y}} >> '{out}'; echo partial >> s.csv; exit 1", "--keep-going"
+        )
+        self.assertEqual(self.out(), ["3"])
+        self.assertTrue(log.rstrip().endswith("EXIT=1"))
+
+    def test_fresh_and_resume_via_launch_sh(self):
+        ok = (self.tmp / "ok").as_posix()
+        out = f"{self.tmp.as_posix()}/out"
+        cmd = (
+            f"echo \"{{Y}} $HOME-free 'q'\" >> '{out}'; [ {{Y}} != 2 ] || [ -e '{ok}' ]"
+        )
+        log = self.run_seasons(cmd)
+        self.assertTrue(log.rstrip().endswith("EXIT=1"))
+        Path(ok).touch()
+        subprocess.run(
+            [BASH, (self.state / "t" / "launch.sh").as_posix()],
+            stdin=subprocess.DEVNULL,
+            check=False,
+        )
+        self.assertTrue(self.log().rstrip().endswith("EXIT=0"))
+        self.assertEqual(
+            len(self.out()), 3 * 4
+        )  # 3, 2 (failed), 2, 1: three words each
+        self.assertFalse((self.state / "t" / "failed" / "2").exists())
+        self.run_seasons(cmd, "--fresh")
+        self.assertEqual(len(self.out()), 7 * 3)  # --fresh reran all three
+
+    def test_from_to_order_and_stale_stop(self):
+        (self.state / "t").mkdir(parents=True)
+        (
+            self.state / "t" / "STOP"
+        ).touch()  # left over from an earlier run: must not stop this one
+        out = f"{self.tmp.as_posix()}/out"
+        subprocess.run(
+            [
+                BASH,
+                str(RUNNER),
+                "--name",
+                "t",
+                "--state",
+                self.state.as_posix(),
+                "--cwd",
+                self.repo.as_posix(),
+                "--from",
+                "1",
+                "--to",
+                "3",
+                "--",
+                f"echo {{Y}} >> '{out}'",
+            ],
+            stdin=subprocess.DEVNULL,
+            check=False,
+        )
+        self.assertEqual(self.out(), ["1", "2", "3"])
+
+    def test_hard_stop_kills_the_season_and_does_not_mark_it_done(self):
+        after = (self.tmp / "after").as_posix()
+        started = self.tmp / "started"
+        p = subprocess.Popen(
+            [
+                BASH,
+                str(RUNNER),
+                "--name",
+                "t",
+                "--state",
+                self.state.as_posix(),
+                "--cwd",
+                self.repo.as_posix(),
+                "--seasons",
+                "3",
+                "--",
+                f"touch '{started.as_posix()}'; sleep 20; touch '{after}' # {{Y}}",
+            ],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        for _ in range(100):
+            if started.exists():
+                break
+            __import__("time").sleep(0.1)
+        pid = (self.state / "t" / "lock" / "pid").read_text().strip()
+        subprocess.run([BASH, "-c", f"kill {pid}"], check=False)
+        p.wait(timeout=60)
+        __import__("time").sleep(22)
+        self.assertTrue(self.log().rstrip().endswith("EXIT=130"))
+        self.assertFalse((self.state / "t" / "done" / "3").exists())
+        self.assertFalse(Path(after).exists())
+
+
 if __name__ == "__main__":
     unittest.main()

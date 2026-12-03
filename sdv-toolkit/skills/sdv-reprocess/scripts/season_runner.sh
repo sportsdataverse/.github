@@ -13,9 +13,11 @@
 # Options
 #   --detach          start in the background with its own console and return (Windows: Start-Process, so
 #                     the job does not lose its console when the launching session exits; Linux: setsid nohup)
-#   --retries N       reruns of a season whose log matches --crash-pat (host crash, not data). Default 1
+#   --retries N       reruns of a season that exits 139 or whose log matches --crash-pat (host crash, not
+#                     data). Default 1
 #   --crash-pat RE    default: rc=139|Segmentation fault|0xC0000142|fork: retry|handle is invalid
-#   --keep-going      run the remaining seasons after a failed one (default: stop at the first failure)
+#   --keep-going      run the remaining seasons after a failed one (default: stop at the first failure); a
+#                     failed season that left tracked changes stops the run anyway
 #   --fresh           forget the done and failed seasons of this --name first
 #   --allow-dirty     start even if DIR has tracked changes (default: refuse; a crashed season's partial
 #                     outputs are restored with `git checkout -- <files>` before resuming)
@@ -62,8 +64,9 @@ while [ $# -gt 0 ]; do
     *) die "unknown option $1 (see the header of $0)" ;;
   esac
 done
-cmd="$*"
+cmd="$*"   # one string; several words are joined with spaces, so quote a command that has its own quoting
 [ -n "$name" ] || die "--name is required"
+[[ "$retries" =~ ^[0-9]+$ ]] || die "--retries wants a number"
 mkdir -p "$root" && root=$(cd "$root" && pwd) || die "cannot use --state $root"
 S="$root/$name"
 self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
@@ -74,10 +77,13 @@ alive() {  # the lock's pid is a live season_runner (a pid reused after a reboot
   [ -r "/proc/$p/cmdline" ] || return 0
   tr '\0' ' ' < "/proc/$p/cmdline" | grep -q season_runner
 }
-hard_stop_hint() {
-  local c; c=$(cat "$S/child" 2>/dev/null) || return 0
-  if [ -r "/proc/$c/winpid" ]; then echo "hard stop: taskkill //F //T //PID $(cat "/proc/$c/winpid")   (the current season's whole process tree)"
-  else echo "hard stop: kill $(runner_pid)   (the runner kills the current season's process tree)"; fi
+hard_stop_hint() {  # kill the runner, never the season alone: a killed season can exit 0 and be marked done
+  echo "hard stop: kill $(runner_pid)   (the runner kills the current season's process tree, logs EXIT=130)"
+}
+child_alive() {  # a season still running from a runner that was hard-killed
+  local c; c=$(cat "$S/child" 2>/dev/null) && [ -n "$c" ] && kill -0 "$c" 2>/dev/null || return 1
+  [ -r "/proc/$c/cmdline" ] || return 0
+  tr '\0' ' ' < "/proc/$c/cmdline" | grep -q bash
 }
 
 if [ "$action" = stop ]; then
@@ -120,14 +126,16 @@ nulscan() {  # changed + untracked files under the repo whose first or last 4 KB
   local top f p n k
   top=$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null) || return 3
   git -C "$cwd" status --porcelain >/dev/null 2>&1 || return 3
-  # piped, not captured: a bash variable cannot hold the NUL separators of -z
-  git -C "$cwd" status --porcelain -z --untracked-files=all | tr '\0' '\n' | sed -n 's/^.. //p' | while IFS= read -r f; do
-    p="$top/$f"; [ -f "$p" ] && [ -s "$p" ] || continue
-    n=$(wc -c < "$p"); k=$(( n < 4096 ? n : 4096 ))
-    if [ -z "$(head -c "$k" "$p" | tr -d '\0')" ] || { [ "$n" -gt 4096 ] && [ -z "$(tail -c 4096 "$p" | tr -d '\0')" ]; }; then
-      echo "$f"
-    fi
-  done
+  # piped, not captured (a bash variable cannot hold -z's NULs); one perl for every file, since a process per
+  # file takes minutes on Windows. Ignored files are not scanned; .tar is skipped (it pads its tail with zeros).
+  git -C "$cwd" status --porcelain -z --untracked-files=all | TOP="$top" perl -0ne '
+    chomp; next unless s/^.. //; next if /\.tar$/;
+    my $p = "$ENV{TOP}/$_"; next unless -f $p; my $n = -s _; next unless $n;
+    open(my $f, "<:raw", $p) or next; read($f, my $h, $n < 4096 ? $n : 4096);
+    my $bad = $h !~ /[^\0]/;
+    if (!$bad && $n > 4096) { seek($f, -4096, 2); read($f, my $t, 4096); $bad = $t !~ /[^\0]/ }
+    print "$_\n" if $bad;'
+  return "${PIPESTATUS[0]}"
 }
 check_tree() {  # 0 ok, 1 dirty, 3 NUL-filled files or no git status; says why
   local z rc
@@ -154,7 +162,7 @@ echo "$seasons" | tr ' ' '\n' > "$S/seasons.list"
 { echo '#!/usr/bin/env bash'
   printf 'exec bash %q --name %q --state %q --cwd %q' "$S/season_runner.sh" "$name" "$root" "$cwd"
   [ "$seasons" = all ] || printf ' --seasons %q' "$seasons"
-  printf ' --retries %q --crash-pat %q' "$retries" "$pat"
+  printf ' --retries %q --crash-pat %q "$@"' "$retries" "$pat"   # bash launch.sh --detach resumes detached
   [ "$keep" = 1 ] && printf ' --keep-going'
   [ "$dirty" = 1 ] && printf ' --allow-dirty'
   printf ' -- %q </dev/null\n' "$cmd"; } > "$S/launch.sh"
@@ -182,9 +190,13 @@ fi
 # the lock: mkdir is atomic, so two quick launches cannot both run; a dead runner's lock is taken over
 if ! mkdir "$S/lock" 2>/dev/null; then
   alive && die "$name is already running (pid $(runner_pid)); never start a second one"
-  rm -rf "$S/lock"; mkdir "$S/lock" 2>/dev/null || die "$name: another launch took the lock just now"
+  [ -f "$S/lock/pid" ] || die "$name: another launch is taking the lock (if none is, remove $S/lock)"
+  child_alive && die "$name: its runner died but season pid $(cat "$S/child") still runs; stop it first (kill it, or taskkill //F //T //PID \$(cat /proc/$(cat "$S/child")/winpid))"
+  mv "$S/lock" "$S/lock.stale.$$" 2>/dev/null || die "$name: another launch took the lock just now"
+  rm -rf "$S/lock.stale.$$"; mkdir "$S/lock" 2>/dev/null || die "$name: another launch took the lock just now"
 fi
 echo $$ > "$S/lock/pid"
+term=0; [ -t 1 ] && term=1; exec 3>&1   # a terminal also gets each season's own output (scrapes need it live)
 exec > >(tee -a "$S/run.log") 2>&1 </dev/null
 teepid=$!
 child=""
@@ -215,10 +227,12 @@ for y in $todo; do
     log "$y start$([ "$try" -gt 0 ] && echo " (retry $try)") log=$sl"
     ( cd "$cwd" && exec bash -c "$c" ) > "$sl" 2>&1 </dev/null &
     child=$!; echo "$child" > "$S/child"
+    follow=""; [ "$term" = 1 ] && { tail -n +1 -f "$sl" >&3 2>/dev/null & follow=$!; }
     wait "$child"; rc=$?; child=""
+    [ -n "$follow" ] && { sleep 1; kill "$follow" 2>/dev/null; }
     log "$y exit $rc"
     [ "$rc" -eq 0 ] && break
-    if [ "$try" -lt "$retries" ] && grep -qaE "$pat" "$sl"; then
+    if [ "$try" -lt "$retries" ] && { [ "$rc" -eq 139 ] || grep -qaE "$pat" "$sl"; }; then
       try=$((try + 1)); log "$y crashed on the host (matched --crash-pat); retry $try of $retries"
       check_tree; r=$?; [ "$r" -ne 3 ] || finish 3
       continue
@@ -227,7 +241,7 @@ for y in $todo; do
   done
   if [ "$rc" -eq 0 ]; then touch "$S/done/$y"; rm -f "$S/failed/$y"; continue; fi
   touch "$S/failed/$y"; failed="$failed $y"
-  check_tree; r=$?; [ "$r" -ne 3 ] || finish 3
+  check_tree; r=$?; [ "$r" -eq 0 ] || { log "not running more seasons on this tree (--keep-going or not)"; finish "$r"; }
   [ "$keep" = 1 ] || { log "stopped after $y failed; fix it, then resume: bash '$S/launch.sh'"; finish 1; }
 done
 [ -z "$failed" ] && { log "all seasons done"; finish 0; }

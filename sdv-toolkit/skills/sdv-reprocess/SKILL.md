@@ -146,19 +146,23 @@ bash <skill>/scripts/season_runner.sh --name nfl-espn-rev15 --cwd <repo> --from 
 - **Resume.** A season is marked done when its command exits 0 (the command commits and pushes it).
   After a crash, stop or reboot, rerun the `launch.sh` it prints: done seasons are skipped.
   `launch.sh` holds absolute paths and runs a copy of the runner kept with the run's state, so a resume works from any
-  directory and after a plugin update.
-- **Retry.** A season whose log shows a host crash is rerun up to `--retries` times.
+  directory and after a plugin update. `bash launch.sh --detach` resumes detached, which on Windows is the safe way.
+- **Retry.** A season that exits 139 (a segfault) or whose log shows a host crash is rerun up to `--retries` times.
 - **Tree check.** Before starting (in the foreground, so a detached launch shows the refusal) and after a failure:
   - Tracked changes refuse the start. After a crashed season, restore its partial outputs with `git checkout -- <files>`,
     or pass `--allow-dirty`.
   - Changed or untracked files whose first or last 4 KB is all NUL (what a host crash leaves) stop the run, with their list.
+    Gitignored files are not scanned, and `.tar` files are skipped (tar pads its tail with zeros).
+  - A failed season that left tracked changes stops the run even with `--keep-going`, so the next season cannot
+    commit its partial files.
 - **Single instance.** An atomic lock (`lock/`) refuses a second run with the same `--name`. A lock left by a
   dead runner, after a crash or a reboot, is taken over.
-- **Status and stop.** `--status` lists done, failed and pending seasons, plus the hard-stop command for the
-  current season's process tree (on Windows, `taskkill //T` on its Windows pid). `--stop` ends the run after its
-  current season. Killing the runner's pid also kills the current season's tree.
-- **Foreground.** Without `--detach` the run's output also goes to the terminal, as the stats.nba.com,
-  stats.wnba.com and stats.ncaa.org scrapes need.
+- **Status and stop.** `--status` lists done, failed and pending seasons and the hard-stop command: `kill <runner pid>`.
+  That kills the current season's process tree and logs `EXIT=130`, and the season is not marked done. Never kill the
+  season's own process instead: it can exit 0 and be recorded as finished. `--stop` ends the run after its current
+  season. If the runner itself was hard-killed, a resume refuses to start while its last season still runs.
+- **Foreground.** Started in a terminal without `--detach`, the runner also streams each season's own output there,
+  as the stats.nba.com, stats.wnba.com and stats.ncaa.org scrapes need.
 - **Self-resuming scripts.** A script that loops over seasons and skips finished ones itself (by stamp) goes in
   without `{Y}` or seasons. It then runs once, as the unit `all`, and keeps the rest. `--stop` cannot end
   that unit early: use the hard stop.
