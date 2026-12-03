@@ -580,7 +580,9 @@ retry or merge past a red gate.
 1. **Merge once `ci_wait.py` says `ready` or `ready-capped` (Phase 6), the bot threads (Phase 5) are
    answered, the two self-review rounds ran on this head, and any follow-ups the brief assigned to this PR are
    done.** Re-check unresolved threads right before the merge call. Ask the owner first for a release or
-   republish, a history rewrite, a Game on Paper PR, or someone else's PR. Owner rule, 2026-10-09: CI gets at most 15 minutes, counted from when `ci_wait` first sees the current
+   republish, a history rewrite, a Game on Paper PR that puts a new feature live for users, or someone else's PR. GOP
+   changes behind a preview flag or in the admin panel merge on green CI like any other PR, `--admin` if needed (owner,
+   2026-12-03). Owner rule, 2026-10-09: CI gets at most 15 minutes, counted from when `ci_wait` first sees the current
    head (a push restarts it). The cap covers every job, the remote codegen gate included, and it fires only once the
    bot threads are answered. What makes merging safe without it is that Phase 1 already ran
    `generate.py --check` locally on this tree. If it didn't, run it before merging on `ready-capped`. A **failed**
