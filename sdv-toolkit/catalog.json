@@ -351,14 +351,14 @@
     {
       "name": "sdv-reprocess",
       "kind": "skill",
-      "purpose": "Rebuild a -raw corpus after an sdv-py change: gather the PRs, lock + SCHEMA_REV bump, clear the runway, launch the reprocess chain, recover, close out.",
+      "purpose": "Rebuild a -raw corpus after an sdv-py change: ask how to run it, gather the PRs, lock + SCHEMA_REV bump, clear the runway, launch the reprocess chain (crash-safe, resumable and detached through season_runner.sh), recover, close out.",
       "archetypes": [
         "raw",
         "data",
         "sdv-py"
       ],
       "phases": [
-        "gather",
+        "how-to-run", "gather",
         "bump",
         "clear-runway",
         "launch",
