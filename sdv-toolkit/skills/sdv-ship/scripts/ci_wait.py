@@ -4,9 +4,10 @@
 Owner rules:
   1. Stop waiting on CI --cap after start once every bot review is addressed and
      no job has failed. Any failure ends the wait at once (never capped).
-  2. On a package PR (repo not ending -raw/-data), once CodeRabbit AND Sourcery
-     are both rate-limited for more than --bots-limited-after, two self-review
-     rounds replace them (owner rule, 2026-11-26). By default the script stops
+  2. On a package PR (repo not ending -raw/-data), once CodeRabbit or Sourcery
+     is rate-limited (or out of budget) and the other has not reviewed the head,
+     for more than --bots-limited-after, two self-review rounds replace them
+     (owner rules, 2026-11-26 and 2026-12-03). By default the script stops
      with verdict `self-review-first`. Run the rounds, push their fixes, and rerun
      with --self-reviewed <that head SHA>: Copilot is then never requested, and the
      script waits for CI. A later push needs a new SHA (exit 9 under any
@@ -576,10 +577,12 @@ def run(
                     threads,
                 )
             cr, so = bots.get("CodeRabbit", ("",))[0], bots.get("Sourcery", ("",))[0]
-            if cr == so == "rate-limited":
+            limited = "review bots unavailable (CodeRabbit %s, Sourcery %s)" % (cr or "-", so or "-")
+            # owner rule 2026-12-03: one bot rate-limited and the other not reviewing this head is enough
+            if "rate-limited" in (cr, so) and {cr, so} <= {"rate-limited", "pending", "absent"}:
                 # after a push the 5m window starts at the push, not at old notices
                 seen = max(
-                    bots["CodeRabbit"][1], bots["Sourcery"][1], head_moved_at or 0
+                    bots["CodeRabbit"][1] or 0, bots["Sourcery"][1] or 0, head_moved_at or 0
                 )
                 both_since = seen if both_since is None else min(both_since, seen)
             else:
@@ -592,7 +595,7 @@ def run(
                 and not copilot_tried
             ):
                 if now() - both_since <= a.bots_limited_after:
-                    waiting.append("CodeRabbit+Sourcery rate-limited")
+                    waiting.append(limited)
                 elif a.self_reviewed and snap["sha"].lower().startswith(a.self_reviewed):
                     # owner rule 2026-11-26: two self-review rounds replace Copilot -- never request it
                     copilot_tried = True  # decided for this head; a push re-arms the rule
@@ -602,7 +605,7 @@ def run(
                         "self-review-first",
                         snap,
                         [
-                            "CodeRabbit and Sourcery rate-limited"
+                            limited
                             + (
                                 " (--self-reviewed %s is not the head %s)"
                                 % (a.self_reviewed, snap["sha"][:7])
@@ -620,7 +623,7 @@ def run(
                         return finish(
                             "self-review",
                             snap,
-                            ["CodeRabbit and Sourcery rate-limited; Copilot answered with a quota refusal",
+                            [limited + "; Copilot answered with a quota refusal",
                              self_review],
                             threads,
                         )
@@ -629,8 +632,7 @@ def run(
                             "ask-user",
                             snap,
                             [
-                                "CodeRabbit and Sourcery both rate-limited > %ds"
-                                % a.bots_limited_after,
+                                "%s > %ds" % (limited, a.bots_limited_after),
                                 ask,
                             ],
                             threads,
@@ -641,7 +643,7 @@ def run(
                             "self-review",
                             snap,
                             [
-                                "CodeRabbit and Sourcery rate-limited; Copilot has %g of %s premium "
+                                limited + "; Copilot has %g of %s premium "
                                 "credits left (need %g, resets %s)" % (left[0], left[1], min_credits, left[2]),
                                 self_review,
                             ],

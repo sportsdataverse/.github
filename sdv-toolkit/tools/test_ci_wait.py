@@ -966,6 +966,28 @@ class SelfReviewFirst(unittest.TestCase):
         self.assertEqual((rc, fake.posts), (9, []))
         self.assertIn("--self-reviewed def456 is not the head abc123", out)
 
+    # owner rule 2026-12-03: one bot out is enough when the other hasn't reviewed the head
+    def one_limited(self, sourcery_reviews=()):
+        return routes(
+            PY,
+            checks_=GREEN,
+            status_=status(("CodeRabbit", "success")),
+            comments=[comment(CR, CR_LIMITED)],
+            reviews=sourcery_reviews,
+        )
+
+    def test_one_bot_limited_and_the_other_silent_asks_for_self_review(self):
+        rc, out, fake, _ = go(PY, self.one_limited(), start=T0 + 360)
+        self.assertEqual((rc, fake.posts), (9, []))
+        self.assertIn("CodeRabbit rate-limited", out)
+        self.assertTrue(out.rstrip().endswith("VERDICT: self-review-first"))
+
+    def test_one_bot_limited_and_the_other_reviewed_the_head_needs_no_fallback(self):
+        table = self.one_limited([review(SOURCERY, body="Looks good", commit_id=SHA)])
+        rc, out, fake, _ = go(PY, table, start=T0 + 360)
+        self.assertEqual((rc, fake.posts), (0, []))
+        self.assertNotIn("self-review", out)
+
     def test_a_malformed_flag_is_a_usage_error(self):
         with (
             self.assertRaises(SystemExit) as cm,
