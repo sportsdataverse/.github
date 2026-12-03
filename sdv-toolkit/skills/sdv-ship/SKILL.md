@@ -316,6 +316,21 @@ A PR is **reviewed** only when, for at least one bot:
 threads == 0. Anything short of all three is **unreviewed** — say so, don't let
 a green board stand in for it.
 
+**When CodeRabbit/Sourcery won't review soon — the fallback order (owner, 2026-12-03).**
+If the review is rate-limited, the budget is exhausted, or it's simply a long wait,
+don't block the merge on it. Go down this list instead:
+
+1. **Claude self-review and fix** (preferred): at least two adversarial rounds on
+   the full diff at head. Use the plugin's own reviewers where a lens fits
+   (`sdv-python-reviewer`, `sdv-r-reviewer`, `sdv-model-reviewer`), or an
+   independent reviewer agent that sees the code, not your conclusions. Fix what's
+   real, then re-review the delta.
+2. **Copilot** (last resort): request it only when the self-review can't cover the
+   change, for example a language or area no lens fits.
+
+Say in a PR comment which bot was unavailable and what stood in for it. If a bot
+review lands at head before you merge, it still gets triaged as below.
+
 Then read the body of every qualifying review for the findings that never
 became threads:
 
