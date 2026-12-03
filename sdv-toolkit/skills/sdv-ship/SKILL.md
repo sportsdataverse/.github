@@ -316,14 +316,19 @@ A PR is **reviewed** only when, for at least one bot:
 threads == 0. Anything short of all three is **unreviewed** — say so, don't let
 a green board stand in for it.
 
-**When CodeRabbit/Sourcery won't review soon — the fallback order (owner, 2026-12-03).**
-If one is rate-limited or out of budget and the other hasn't reviewed the head, or
-it's simply a long wait, don't block the merge on it. **Claude self-review and fix**
-comes next (two rounds, see "A review bot is unavailable" below); **Copilot is the
-last resort**. `ci_wait.py` handles the rate-limited case itself; when both bots are
-merely pending for a long time, run the two rounds, push, and wait on CI alone with
-`ci_wait.py <repo> --sha <head SHA>` (it doesn't read the bots). Say in a PR comment which bot was unavailable and what stood in for
-it. If a bot review lands at head before you merge, it still gets triaged as below.
+**Every PR gets two self-review rounds, whatever the bots do (owner standard, 2026-12-03).**
+The bots are extra reviewers. They never replace the two rounds (see "Two self-review rounds"
+below), and the rounds never replace triaging a bot review that does land at head.
+
+**When CodeRabbit/Sourcery won't review soon — the fallback order.** If neither has posted a
+real review of the current head within **5 minutes of the push** (rate-limited, out of budget,
+skipped for size, or just pending), stop waiting: the two rounds are sufficient automated
+review, and the PR merges on green CI. **Copilot is the last resort.** `ci_wait.py` handles
+the rate-limited case itself; when both bots are merely pending past 5 minutes, push the
+rounds' fixes and wait on CI alone with `ci_wait.py <repo> --sha <head SHA>` (it doesn't read
+the bots). Say in a PR comment which bot was unavailable and what stood in for it. A bot
+finding is fixed, or declined with verified evidence; "keeps parity with sdv-py" is not
+evidence (fix the source and port).
 
 Then read the body of every qualifying review for the findings that never
 became threads:
@@ -364,7 +369,7 @@ block a small, tested fix indefinitely either.
      }
    }' -F owner=sportsdataverse -F repo=sportsdataverse-py -F pr=<N> \
      --jq '.data.repository.pullRequest.reviewThreads.nodes
-           | map(select(.isResolved==false and (.comments.nodes[0].author.login|test("(?i)coderabbit|copilot"))))'
+           | map(select(.isResolved==false and (.comments.nodes[0].author.login|test("(?i)coderabbit|copilot|sourcery"))))'
    ```
 
    For a PR with >100 threads, paginate: add `pageInfo{ hasNextPage endCursor }`
@@ -376,7 +381,7 @@ block a small, tested fix indefinitely either.
 
    ```sh
    gh pr view <N> --json reviews \
-     --jq '.reviews[] | select(.author.login|test("(?i)coderabbit|copilot")) | {by:.author.login,state,body}'
+     --jq '.reviews[] | select(.author.login|test("(?i)coderabbit|copilot|sourcery")) | {by:.author.login,state,body}'
    ```
 
 3. **Enumerate the findings INSIDE each thread body before replying.** GitHub
@@ -464,19 +469,21 @@ block a small, tested fix indefinitely either.
 9. **Report** a table: `thread | by | path:line | verdict (fixed/declined/answered) | resolved?`.
    Leave genuinely contentious threads unresolved and flag them for a human call.
 
-### A review bot is unavailable: two self-review rounds
+### Two self-review rounds (every PR; they stand in for an unavailable bot)
 
-CodeRabbit runs out (about one review an hour, shared across the org) and so does Sourcery (250,000 diff characters
-a week). Owner rules, 2026-11-26 and 2026-12-03: once **one** of them has been rate-limited or out of budget for more
-than 5 minutes (counted from the run start or the last push when only one is out) and **the other hasn't
-reviewed the head** (it is limited too, still pending, or not installed), on a
-**package** PR (not a `-raw`/`-data` producer), **two self-review rounds replace them**. Copilot is the last resort,
-not the next step:
+The rounds run on every PR (owner standard, 2026-12-03). They matter most when a bot is out: CodeRabbit runs out
+(about one review an hour, shared across the org) and so does Sourcery (250,000 diff characters a week). Owner rules,
+2026-11-26 and 2026-12-03: once **one** of them has been rate-limited or out of budget for more than 5 minutes
+(counted from the run start or the last push when only one is out) and **the other hasn't reviewed the head** (it is
+limited too, still pending, or not installed), on a **package** PR (not a `-raw`/`-data` producer), `ci_wait.py`
+stops with `self-review-first` and the **two rounds stand in for the bots**. Copilot is the last resort, not the next
+step:
 
 1. A fresh-context review of the whole diff (`sdv-review-pr`, or the repo's `sdv-*-reviewer`: `sdv-python-reviewer`,
    `sdv-r-reviewer`, `sdv-model-reviewer`). Fix Critical and Important findings test-first: the test fails before
    the fix.
-2. An independent adversarial pass on the fix commits, by a reviewer that gets the code, not round 1's conclusions.
+2. An independent adversarial pass on the fix commits **and on any analysis, numbers or claims the PR makes**
+   (inconsistencies, oddities, hidden assumptions), by a reviewer that gets the code, not round 1's conclusions.
    Fix what it finds the same way.
 
 Push every fix, answer the bot threads, then wait for CI with `ci_wait.py --self-reviewed <head SHA>`. The flag names
@@ -484,8 +491,10 @@ one commit, so a later push needs its own two rounds. This covers mirror PRs too
 mistake, `gh pr edit <N> --remove-reviewer @copilot` withdraws it while it's still pending; a REST DELETE 422s on
 the bot. `ci_wait.py`'s rate-limit detection reads the real notices, not the bots' green statuses.
 
-**Copilot is the last resort: only for a PR the self-review can't cover** (for example a language or area no
-reviewer lens fits, so it gets no self-review), and only when asked for explicitly with `ci_wait.py --copilot
+**Copilot is the last resort, and it never counts as a self-review round.** A PR that no `sdv-*` lens fits still
+gets both rounds, with the generic `sdv-review-pr` reviewer or a general code-reviewer agent as round 1. Copilot is
+only for when no reviewer agent can run at all, and then the owner decides whether that PR merges. Request it only
+when asked for explicitly with `ci_wait.py --copilot
 auto` (or `ask`). It requests without asking if you are the owner (`saiemgilani`) or have Copilot PR review, and asks
 the user otherwise. By hand:
 
@@ -568,15 +577,19 @@ retry or merge past a red gate.
 
 ## Phase 7 — Merge
 
-1. **Merge once `ci_wait.py` says `ready` or `ready-capped` (Phase 6) and the bot threads (Phase 5) are
-   answered.** Owner rule, 2026-10-09: CI gets at most 15 minutes, counted from when `ci_wait` first sees the current
+1. **Merge once `ci_wait.py` says `ready` or `ready-capped` (Phase 6), the bot threads (Phase 5) are
+   answered, the two self-review rounds ran on this head, and any follow-ups the brief assigned to this PR are
+   done.** Re-check unresolved threads right before the merge call. Ask the owner first for a release or
+   republish, a history rewrite, a Game on Paper PR, or someone else's PR. Owner rule, 2026-10-09: CI gets at most 15 minutes, counted from when `ci_wait` first sees the current
    head (a push restarts it). The cap covers every job, the remote codegen gate included, and it fires only once the
    bot threads are answered. What makes merging safe without it is that Phase 1 already ran
    `generate.py --check` locally on this tree. If it didn't, run it before merging on `ready-capped`. A **failed**
    job, or a red codegen gate, still blocks: the cap never overrides a failure.
 
    ```sh
-   gh pr merge --squash        # or the project's preferred strategy
+   gh pr merge --squash --match-head-commit <reviewed head SHA>   # or the project's preferred strategy
+   # The SHA is the head that ci_wait reported ready on and that got both rounds; GitHub refuses the merge if
+   # the head has moved since.
    ```
 
    If the human directs an early merge (`--admin`) past pending/red checks:
