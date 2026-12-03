@@ -13,11 +13,13 @@ RUNNER = (
     / "scripts"
     / "season_runner.sh"
 )
-BASH = shutil.which("bash")
+# Git Bash on Windows (shutil.which can return WSL's System32\bash.exe, which cannot read C:/ paths)
+_GIT_BASH = Path(r"C:\Program Files\Git\bin\bash.exe")
+BASH = str(_GIT_BASH) if _GIT_BASH.exists() else shutil.which("bash")
 
 
 @unittest.skipUnless(BASH, "needs bash")
-class SeasonRunnerTest(unittest.TestCase):
+class _Base(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.repo = self.tmp / "repo"
@@ -50,6 +52,9 @@ class SeasonRunnerTest(unittest.TestCase):
     def out(self):
         return (self.tmp / "out").read_text().split()
 
+
+@unittest.skipUnless(BASH, "needs bash")
+class SeasonRunnerTest(_Base):
     def test_resume_skips_done_seasons(self):
         log = self.run_seasons(
             f"echo {{Y}} >> '{self.tmp.as_posix()}/out'; [ {{Y}} != 2 ]"
@@ -107,6 +112,119 @@ class SeasonRunnerTest(unittest.TestCase):
         )
         self.assertEqual(self.out(), ["3"])
         self.assertTrue(log.rstrip().endswith("EXIT=4"))
+
+
+@unittest.skipUnless(BASH, "needs bash")
+class SeasonRunnerGuardsTest(_Base):
+    """The lock, --stop, --status, the dirty refusal and the NUL scan's reach."""
+
+    def base(self, *extra):
+        return [
+            BASH,
+            str(RUNNER),
+            "--name",
+            "t",
+            "--state",
+            self.state.as_posix(),
+            *extra,
+        ]
+
+    def start_slow(self):
+        flag = self.tmp / "started"
+        cmd = f"touch '{flag.as_posix()}'; [ {{Y}} != 3 ] || sleep 25"
+        p = subprocess.Popen(
+            self.base(
+                "--cwd",
+                self.repo.as_posix(),
+                "--seasons",
+                "3 2 1",
+                "--",
+                cmd + " # {Y}",
+            ),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        for _ in range(100):
+            if flag.exists():
+                return p
+            p.poll() is None or self.fail("runner exited early")
+            __import__("time").sleep(0.1)
+        self.fail("season never started")
+
+    def test_stop_flag_second_instance_and_status(self):
+        p = self.start_slow()
+        second = subprocess.run(
+            self.base(
+                "--cwd", self.repo.as_posix(), "--seasons", "3", "--", "echo {Y}"
+            ),
+            capture_output=True,
+            text=True,
+            stdin=subprocess.DEVNULL,
+        )
+        self.assertEqual(second.returncode, 2)
+        self.assertIn("already running", second.stderr)
+        status = subprocess.run(
+            self.base("--status"), capture_output=True, text=True
+        ).stdout
+        self.assertIn("running", status)
+        self.assertIn("pending: 3 2 1", status)
+        stop = subprocess.run(
+            self.base("--stop"), capture_output=True, text=True
+        ).stdout
+        self.assertIn("stops after its current season", stop)
+        p.wait(timeout=60)
+        log = (self.state / "t" / "run.log").read_text(encoding="utf-8")
+        self.assertTrue(log.rstrip().endswith("EXIT=4"))
+        self.assertTrue((self.state / "t" / "done" / "3").exists())
+        self.assertFalse((self.state / "t" / "lock").exists())
+        status = subprocess.run(
+            self.base("--status"), capture_output=True, text=True
+        ).stdout
+        self.assertIn("pending: 2 1", status)
+
+    def test_stale_lock_is_taken_over(self):
+        lock = self.state / "t" / "lock"
+        lock.mkdir(parents=True)
+        (lock / "pid").write_text("999999")
+        log = self.run_seasons("echo {Y}")
+        self.assertTrue(log.rstrip().endswith("EXIT=0"))
+
+    def test_tracked_changes_refuse_the_start(self):
+        f = self.repo / "a.txt"
+        f.write_text("x")
+        subprocess.run(["git", "-C", str(self.repo), "add", "a.txt"], check=True)
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(self.repo),
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@t",
+                "commit",
+                "-qm",
+                "a",
+            ],
+            check=True,
+        )
+        f.write_text("y")
+        log = self.run_seasons("echo {Y}")
+        self.assertIn("REFUSING", log)
+        self.assertTrue(log.rstrip().endswith("EXIT=1"))
+        log = self.run_seasons("echo {Y}", "--allow-dirty")
+        self.assertTrue(log.rstrip().endswith("EXIT=0"))
+
+    def test_nul_in_untracked_subdir_and_tail(self):
+        d = self.repo / "nfl" / "espn"
+        d.mkdir(parents=True)
+        (d / "m.csv").write_bytes(
+            b"season,rows\n" + b"\0" * 6000
+        )  # head fine, tail zeroed
+        log = self.run_seasons("echo {Y}")
+        self.assertIn("nfl/espn/m.csv", log)
+        self.assertTrue(log.rstrip().endswith("EXIT=3"))
 
 
 if __name__ == "__main__":

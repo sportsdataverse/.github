@@ -145,17 +145,34 @@ bash <skill>/scripts/season_runner.sh --name nfl-espn-rev15 --cwd <repo> --from 
 
 - **Resume.** A season is marked done when its command exits 0 (the command commits and pushes it).
   After a crash, stop or reboot, rerun the `launch.sh` it prints: done seasons are skipped.
+  `launch.sh` holds absolute paths and runs a copy of the runner kept with the run's state, so a resume works from any
+  directory and after a plugin update.
 - **Retry.** A season whose log shows a host crash is rerun up to `--retries` times.
-- **NUL guard.** Before the first season and after a failure, it stops on NUL-filled files (what a host crash leaves).
-- **Single instance.** It refuses a second run with the same `--name`.
-- **Status and stop.** `--status` lists done, failed and pending seasons; `--stop` ends the run after its current season.
+- **Tree check.** Before starting (in the foreground, so a detached launch shows the refusal) and after a failure:
+  - Tracked changes refuse the start. After a crashed season, restore its partial outputs with `git checkout -- <files>`,
+    or pass `--allow-dirty`.
+  - Changed or untracked files whose first or last 4 KB is all NUL (what a host crash leaves) stop the run, with their list.
+- **Single instance.** An atomic lock (`lock/`) refuses a second run with the same `--name`. A lock left by a
+  dead runner, after a crash or a reboot, is taken over.
+- **Status and stop.** `--status` lists done, failed and pending seasons, plus the hard-stop command for the
+  current season's process tree (on Windows, `taskkill //T` on its Windows pid). `--stop` ends the run after its
+  current season. Killing the runner's pid also kills the current season's tree.
+- **Foreground.** Without `--detach` the run's output also goes to the terminal, as the stats.nba.com,
+  stats.wnba.com and stats.ncaa.org scrapes need.
 - **Self-resuming scripts.** A script that loops over seasons and skips finished ones itself (by stamp) goes in
-  without `{Y}` or seasons. It then runs once, as the unit `all`, and keeps the rest.
+  without `{Y}` or seasons. It then runs once, as the unit `all`, and keeps the rest. `--stop` cannot end
+  that unit early: use the hard stop.
+- **End of run.** The runner's `run.log` ends with `all seasons done` (or the failed seasons), then `EXIT=<n>`:
+  - 0 all done
+  - 1 a season failed, or the tree is dirty
+  - 2 bad usage
+  - 3 NUL-filled files, or no git status
+  - 4 stopped by `--stop`
 - **Windows detach.** `--detach` uses `Start-Process`, so the job gets its own console. Never detach a
   job from the Bash tool with `&` or `nohup`: when that session exits its console goes with it, and
   every later console child (`gh` above all) fails with an empty stderr.
 
-It prints its log path and a watch command and ends with `chain done` / `EXIT=`. Check the
+`reprocess_chain.sh` prints its log path and a watch command and ends with `chain done` / `EXIT=`. Check the
 first season's log for `target processing_version : <new stamp>` and `to rebuild : <all>`.
 Give the user the watch commands. A background watcher caps at 2 h: re-arm it at most once —
 the chain drives itself, and `--data` starts the -data side when the raw side is clean.
