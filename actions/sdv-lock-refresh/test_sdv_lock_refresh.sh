@@ -16,6 +16,7 @@ DIVERGED=fa1dd956f5f4ffe85d68156c652f4b241c764bd7
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 export UV_CACHE_DIR="$T/uv-cache"   # private cache: a shared one can be held by another uv (os error 32 on Windows)
 export SDV_LOCK_FILE="$T/lock"
+unset SDV_LOCK_REFRESH_SYNC_ARGS   # the default-flag checks below need the script's own default
 pass=0; failn=0
 check() { if eval "$2"; then echo "ok   $1"; pass=$((pass+1)); else echo "FAIL $1"; sed 's/^/     | /' "$T/err" 2>/dev/null; failn=$((failn+1)); fi; }
 pin() { grep -A3 '^name = "sportsdataverse"$' uv.lock | grep -o '#[0-9a-f]\{40\}' | head -1 | tr -d '#'; }
@@ -37,6 +38,10 @@ name = "lr-test"
 version = "0"
 requires-python = ">=3.11"
 dependencies = ["sportsdataverse"]
+[project.optional-dependencies]
+x = ["iniconfig"]
+[dependency-groups]
+g = ["tomli-w"]
 [tool.uv.sources]
 sportsdataverse = { git = "https://github.com/sportsdataverse/sportsdataverse-py", branch = "main" }
 [tool.uv]
@@ -53,6 +58,8 @@ out=$(run); new=$(pin); BUMPED=$(git rev-parse HEAD)
 check "moves the pin to main's head" '[ "$new" != "$OLD" ] && { [ "$new" = "$want0" ] || [ "$new" = "$(main_head)" ]; } && said "bumped"'
 check "the bump re-reads the new commit's dependencies" '[ "$(deps)" = "$MAIN_DEPS" ]'
 check "prints the new pin" '[ "$out" = "SDV_PY_SHA=$new" ]'
+check "the default sync installs the extra" 'uv run --frozen --no-sync python -c "import iniconfig"'
+check "the default sync installs the group" 'uv run --frozen --no-sync python -c "import tomli_w"'
 check "pushes the bump commit" 'at_origin'
 check "commit touches only uv.lock" '[ "$(git show --name-only --format= HEAD)" = "uv.lock" ]'
 check "the venv imports the new pin" '[ "$(uv run --frozen --no-sync python -c "import json,importlib.metadata as m; print(json.loads(m.distribution(\"sportsdataverse\").read_text(\"direct_url.json\"))[\"vcs_info\"][\"commit_id\"])")" = "$new" ]'
@@ -67,6 +74,13 @@ venv_old=$(uv run --frozen --no-sync python -c "import json,importlib.metadata a
 out=$(run)
 check "current lock, stale venv: the venv is synced to the lock, no commit" \
   '[ "$venv_old" = "$OLD" ] && [ "$out" = "SDV_PY_SHA=$new" ] && said "syncing the venv" && [ "$(git rev-parse HEAD)" = "$BUMPED" ] && [ "$(uv run --frozen --no-sync python -c "import json,importlib.metadata as m; print(json.loads(m.distribution(\"sportsdataverse\").read_text(\"direct_url.json\"))[\"vcs_info\"][\"commit_id\"])")" = "$new" ]'
+# the exact `uv sync --frozen` above removed the extra and the group; the script's default re-sync restores them
+check "the re-sync restores the extra and group" 'uv run --frozen --no-sync python -c "import iniconfig, tomli_w"'
+
+# an empty SDV_LOCK_REFRESH_SYNC_ARGS opts out of the default: a fresh venv gets neither the extra nor the group
+rm -rf .venv
+SDV_LOCK_REFRESH_SYNC_ARGS='' bash "$R" >/dev/null 2>"$T/err"
+check "empty sync args: no extra, no group" 'said "syncing the venv" && uv run --frozen --no-sync python -c "import sportsdataverse" && ! uv run --frozen --no-sync python -c "import iniconfig" 2>/dev/null && ! uv run --frozen --no-sync python -c "import tomli_w" 2>/dev/null'
 
 echo "# hand edit" >> uv.lock
 run --strict >/dev/null; rc=$?

@@ -15,7 +15,9 @@
 # Environment:
 #   SDV_LOCK_FILE                lock shared with the repo family's other git writers
 #                                (default /tmp/git_pull_sdv.lock, the sdv-data droplet's)
-#   SDV_LOCK_REFRESH_SYNC_ARGS   extra `uv sync` arguments, e.g. "--all-extras"
+#   SDV_LOCK_REFRESH_SYNC_ARGS   arguments for this script's own `uv sync`, which runs only after a bump or
+#                                when the venv is on another commit (default "--all-extras --all-groups":
+#                                every extra and group the repo declares; empty = a plain uv sync, uv's default groups only)
 #   GH_TOKEN / GITHUB_TOKEN      used for the GitHub API when `gh` is not logged in
 #
 # A caller that holds SDV_LOCK_FILE itself (the droplet's wrappers take it on fd 9 around their
@@ -43,7 +45,7 @@ done
 
 SDV_REPO=sportsdataverse/sportsdataverse-py
 LOCKFILE=${SDV_LOCK_FILE:-/tmp/git_pull_sdv.lock}
-read -r -a SYNC_ARGS <<< "${SDV_LOCK_REFRESH_SYNC_ARGS:-}"
+read -r -a SYNC_ARGS <<< "${SDV_LOCK_REFRESH_SYNC_ARGS---all-extras --all-groups}"   # unset -> default, empty -> plain uv sync
 log() { printf '[%s] sdv_lock_refresh: %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 pinned() { grep -A3 '^name = "sportsdataverse"$' uv.lock | sed -n 's/.*sportsdataverse-py[^#]*#\([0-9a-f]\{40\}\).*/\1/p' | head -1; }
 # --inexact: never uninstall what the job's own `uv sync` flags added (extras, groups)
