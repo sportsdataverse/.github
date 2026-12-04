@@ -19,8 +19,8 @@ inputs:
     description: "true: fail the step when the refresh fails."
     default: "false"
   sync-args:
-    description: Extra `uv sync` arguments, e.g. "--all-extras".
-    default: ""
+    description: Extra `uv sync` arguments. The default installs every extra and group; "" installs none.
+    default: "--all-extras --all-groups"
   github-token:
     description: Token for the GitHub API reads (the pin's ancestry check, and --green).
     default: ${{ github.token }}

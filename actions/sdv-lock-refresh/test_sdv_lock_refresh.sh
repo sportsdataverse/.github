@@ -37,6 +37,10 @@ name = "lr-test"
 version = "0"
 requires-python = ">=3.11"
 dependencies = ["sportsdataverse"]
+[project.optional-dependencies]
+x = ["iniconfig"]
+[dependency-groups]
+g = ["tomli-w"]
 [tool.uv.sources]
 sportsdataverse = { git = "https://github.com/sportsdataverse/sportsdataverse-py", branch = "main" }
 [tool.uv]
@@ -53,6 +57,8 @@ out=$(run); new=$(pin); BUMPED=$(git rev-parse HEAD)
 check "moves the pin to main's head" '[ "$new" != "$OLD" ] && { [ "$new" = "$want0" ] || [ "$new" = "$(main_head)" ]; } && said "bumped"'
 check "the bump re-reads the new commit's dependencies" '[ "$(deps)" = "$MAIN_DEPS" ]'
 check "prints the new pin" '[ "$out" = "SDV_PY_SHA=$new" ]'
+check "the default sync installs the extra" 'uv run --frozen --no-sync python -c "import iniconfig"'
+check "the default sync installs the group" 'uv run --frozen --no-sync python -c "import tomli_w"'
 check "pushes the bump commit" 'at_origin'
 check "commit touches only uv.lock" '[ "$(git show --name-only --format= HEAD)" = "uv.lock" ]'
 check "the venv imports the new pin" '[ "$(uv run --frozen --no-sync python -c "import json,importlib.metadata as m; print(json.loads(m.distribution(\"sportsdataverse\").read_text(\"direct_url.json\"))[\"vcs_info\"][\"commit_id\"])")" = "$new" ]'
@@ -67,6 +73,11 @@ venv_old=$(uv run --frozen --no-sync python -c "import json,importlib.metadata a
 out=$(run)
 check "current lock, stale venv: the venv is synced to the lock, no commit" \
   '[ "$venv_old" = "$OLD" ] && [ "$out" = "SDV_PY_SHA=$new" ] && said "syncing the venv" && [ "$(git rev-parse HEAD)" = "$BUMPED" ] && [ "$(uv run --frozen --no-sync python -c "import json,importlib.metadata as m; print(json.loads(m.distribution(\"sportsdataverse\").read_text(\"direct_url.json\"))[\"vcs_info\"][\"commit_id\"])")" = "$new" ]'
+
+# an empty SDV_LOCK_REFRESH_SYNC_ARGS opts out of the default: a fresh venv gets neither the extra nor the group
+rm -rf .venv
+SDV_LOCK_REFRESH_SYNC_ARGS= bash "$R" >/dev/null 2>"$T/err"
+check "empty sync args: no extra, no group" 'uv run --frozen --no-sync python -c "import sportsdataverse" && ! uv run --frozen --no-sync python -c "import iniconfig" 2>/dev/null && ! uv run --frozen --no-sync python -c "import tomli_w" 2>/dev/null'
 
 echo "# hand edit" >> uv.lock
 run --strict >/dev/null; rc=$?
