@@ -15,7 +15,8 @@
 # Environment:
 #   SDV_LOCK_FILE                lock shared with the repo family's other git writers
 #                                (default /tmp/git_pull_sdv.lock, the sdv-data droplet's)
-#   SDV_LOCK_REFRESH_SYNC_ARGS   extra `uv sync` arguments (default "--all-extras --all-groups":
+#   SDV_LOCK_REFRESH_SYNC_ARGS   arguments for this script's own `uv sync`, which runs only after a bump or
+#                                when the venv is on another commit (default "--all-extras --all-groups":
 #                                every extra and group the repo declares; set it empty for none)
 #   GH_TOKEN / GITHUB_TOKEN      used for the GitHub API when `gh` is not logged in
 #
