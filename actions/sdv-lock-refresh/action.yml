@@ -22,7 +22,8 @@ inputs:
     description: >-
       Arguments for the script's own `uv sync`, which runs only when it re-syncs the venv (after a
       bump, or when the venv is on another commit). Default: every extra and group the repo declares;
-      "" for none. The job's own `uv sync` still decides the final environment.
+      "" for a plain `uv sync` (no extras; uv's default groups, `dev` unless the repo sets
+      `default-groups`). The job's own `uv sync` still decides the final environment.
     default: "--all-extras --all-groups"
   github-token:
     description: Token for the GitHub API reads (the pin's ancestry check, and --green).
