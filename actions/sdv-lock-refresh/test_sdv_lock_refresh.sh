@@ -79,7 +79,7 @@ check "the re-sync restores the extra and group" 'uv run --frozen --no-sync pyth
 
 # an empty SDV_LOCK_REFRESH_SYNC_ARGS opts out of the default: a fresh venv gets neither the extra nor the group
 rm -rf .venv
-SDV_LOCK_REFRESH_SYNC_ARGS= bash "$R" >/dev/null 2>"$T/err"
+SDV_LOCK_REFRESH_SYNC_ARGS='' bash "$R" >/dev/null 2>"$T/err"
 check "empty sync args: no extra, no group" 'said "syncing the venv" && uv run --frozen --no-sync python -c "import sportsdataverse" && ! uv run --frozen --no-sync python -c "import iniconfig" 2>/dev/null && ! uv run --frozen --no-sync python -c "import tomli_w" 2>/dev/null'
 
 echo "# hand edit" >> uv.lock
