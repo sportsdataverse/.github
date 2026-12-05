@@ -1482,7 +1482,7 @@ class MainRed(unittest.TestCase):
         pr_checks = checks(run_("evidence", id=1), run_("pytest", id=2))
         events = ("schedule", "workflow_dispatch", "workflow_run", "repository_dispatch", "watch", "dynamic")
         events += ("pull_request_target", "issues", "issue_comment", "label", "pull_request_review")
-        for event, rc_want in [(e, 0) for e in events] + [("release", 10), ("push", 10)]:
+        for event, rc_want in [(e, 0) for e in events] + [("release", 10), ("push", 10), ("merge_group", 10)]:
             with self.subTest(event):
                 rc, out, _, _ = go(PY, self.pr_table(pr_checks, main, [(20, "push"), (30, event)]))
                 self.assertEqual(rc, rc_want, out)
@@ -1497,6 +1497,18 @@ class MainRed(unittest.TestCase):
                 self.assertEqual(rc, 0, out)
         rc, out, _, _ = go(PY, self.pr_table(GREEN, main, [(20, "push"), (30, "release")]))
         self.assertEqual(rc, 10, out)
+
+    def test_a_red_merge_queue_suite_on_main_blocks(self):
+        # a merge_group run tested exactly the commit that landed on main
+        main = checks(run_("pytest", id=90, suite=20), run_("pytest", "failure", id=91, suite=30))
+        rc, out, _, _ = go(PY, self.pr_table(GREEN, main, [(20, "push"), (30, "merge_group")]))
+        self.assertEqual(rc, 10, out)
+        self.assertIn("MAIN RED: main@def456: pytest (run 1030)", out)
+
+    def test_a_green_rulesets_read_is_one_call(self):
+        rc, out, fake, _ = go(PY, self.ready_table())
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(fake.gets.count(self.RULES), 1)
 
     def test_a_failed_rulesets_read_fails_closed(self):
         # only the no-rulesets-on-this-plan 403 reads as "none"; anything else is an error

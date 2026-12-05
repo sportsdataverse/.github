@@ -24,9 +24,10 @@ Owner rules:
   4. Never merge onto a red default branch. Before `ready` / `ready-capped` on a PR
      whose base is the default branch (or under --sha), read only that branch's head
      commit. A stacked PR (its base is another branch) is not checked.
-     - Counted Actions suites: only those whose workflow run's event is `push` or
-       `release` (from actions/runs?head_sha=, every page); a release run builds and
-       ships this very commit. Every other event is dropped: `schedule`,
+     - Counted Actions suites: only those whose workflow run's event is `push`,
+       `release` or `merge_group` (from actions/runs?head_sha=, every page): a release
+       run builds and ships this very commit, and a merge-queue run tests exactly the
+       commit that lands. Every other event is dropped: `schedule`,
        `workflow_dispatch`, `workflow_run`, `repository_dispatch`, and the events whose
        runs land on the default branch's head while being about another PR or issue
        (`pull_request_target`, `issues`, `issue_comment`, `label`,
@@ -61,8 +62,13 @@ Owner rules:
        path-filtered head with no checks hides a red parent; a job renamed in the PR
        (a matrix bump) drops the old name; statuses and check runs share one name
        space; a ruleset's `integration_id` is ignored; a red CodeQL default-setup
-       (`dynamic`) run on the default branch is dropped with the other non-push
-       events.
+       (`dynamic`) run on the default branch is dropped with the other events that
+       are not `push`, `release` or `merge_group`, and so are a `pull_request` suite
+       whose commit reached the default branch by a fast-forward push and
+       `deployment_status`, `check_run` and `status` runs.
+     - Known limit (blocks): a `release` run that failed for a reason other than the
+       code (the version already exists on PyPI) is not cleared by a rerun; it blocks
+       until a new push to the default branch, or the PR passes --fixes-main.
 
 REST only (`gh api`), except this one call, made at most once per head:
 `gh pr edit --add-reviewer @copilot` (GraphQL), when the REST Copilot request did
@@ -136,9 +142,10 @@ FAILED = {
     "stale",
 }
 #: Workflow-run events whose suites on the default branch's head are about that commit: a push,
-#: or a release that builds and ships it. Any other event's run (a cron, a dispatch, and
-#: pull_request_target / issue_comment / label / ... runs about another PR or issue) is dropped.
-BASE_EVENTS = {"push", "release"}
+#: a release that builds and ships it, a merge-queue run that tested exactly it. Any other
+#: event's run (a cron, a dispatch, and pull_request_target / issue_comment / label / ... runs
+#: about another PR or issue) is dropped.
+BASE_EVENTS = {"push", "release", "merge_group"}
 #: Red on the default branch's head. A cancelled, skipped or neutral run, or one GitHub retired
 #: (stale), says nothing about the code there; action_required is waiting on an approval (pending).
 BASE_RED = {"failure", "timed_out", "startup_failure"}
@@ -210,10 +217,16 @@ class Gh:
                 raise GhError("gh api %s: %s" % (path, err.strip()[:300]))
 
     def get_rules(self, path):
-        """Rulesets for a branch: [] when the repo's plan has none (one try, no retry backoff);
-        any other failure goes through get(), so it retries and then fails closed."""
+        """Rulesets for a branch, in one call when it succeeds or answers the plan-has-no-rulesets
+        403 (read as []). Any other failure goes on through get(), which retries (rate limits
+        included) and then raises GhError: fail closed."""
         rc, out, err = self.runner(["api", path])
-        if rc != 0 and NO_RULESETS.search(err + out):
+        if rc == 0:
+            try:
+                return json.loads(out) if out.strip() else None
+            except ValueError:
+                pass  # a garbled reply: let get() read it again
+        elif NO_RULESETS.search(err + out):
             return []
         return self.get(path)
 
