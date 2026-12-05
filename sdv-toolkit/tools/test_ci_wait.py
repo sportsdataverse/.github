@@ -154,7 +154,7 @@ def routes(
         # workflow runs on main's head: (check suite id, event)
         "%s/actions/runs?head_sha=%s&per_page=100" % (base, MAIN_SHA): {
             "total_count": len(main_events),
-            "workflow_runs": [{"check_suite_id": c, "event": e} for c, e in main_events],
+            "workflow_runs": [{"id": 1000 + c, "check_suite_id": c, "event": e} for c, e in main_events],
         },
     }
 
@@ -1263,14 +1263,28 @@ class MainRed(unittest.TestCase):
         rc, out, _, _ = go(PY, self.ready_table(main_checks=checks(run_("pytest", "timed_out", id=90))))
         self.assertEqual(rc, 10, out)
 
-    def test_red_commit_status_on_main(self):
-        table = self.ready_table(main_status=status(("ci/legacy", "error")))
-        table["repos/%s/commits/%s/status?per_page=100" % (PY, SHA)] = status(
-            ("CodeRabbit", "success"), ("ci/legacy", "success")
-        )
+    def test_a_required_red_commit_status_on_main(self):
+        prot = {"required_status_checks": {"contexts": ["ci/legacy"], "checks": []}}
+        table = self.ready_table(main_status=status(("ci/legacy", "error")), protection=prot)
         rc, out, _, _ = go(PY, table)
         self.assertEqual(rc, 10, out)
         self.assertIn("MAIN RED: main@def456: ci/legacy", out)
+
+    def test_an_unrequired_red_deploy_status_on_main_does_not_block(self):
+        # R packages: Vercel posts a preview status on PRs and the production deploy on main. A failed
+        # production deploy clears only with a new deploy (a merge): counting it would block every PR.
+        table = routes(
+            PY,
+            checks_=checks(run_("R-CMD-check", id=1)),
+            status_=status(("CodeRabbit", "success"), ("Vercel", "success")),
+            reviews=[review(CR)],
+            main_checks=checks(run_("R-CMD-check", id=90, suite=20)),
+            main_status=status(("Vercel", "failure")),
+            main_events=[(20, "push")],
+        )
+        rc, out, _, _ = go(PY, table)
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("MAIN RED", out)
 
     def test_newest_run_wins_on_main_and_pending_is_a_note(self):
         # a failed run then an in-progress re-run of the same job: not red, but pending
@@ -1437,6 +1451,65 @@ class MainRed(unittest.TestCase):
         rc, out, _, _ = go(PY, table)
         self.assertEqual(rc, 10, out)
         self.assertIn("MAIN RED: release/v1@def456: pytest", out)
+
+    def pr_table(self, pr_checks, main, events, **kw):
+        return routes(PY, checks_=pr_checks, status_=status(("CodeRabbit", "success")), reviews=[review(CR)],
+                      main_checks=main, main_events=events, **kw)
+
+    def test_off_pr_events_do_not_block_but_release_does(self):
+        # game-on-paper-app: flag-evidence.yml runs on workflow_run with job `evidence`, like pr-evidence.yml's
+        main = checks(run_("pytest", id=90, suite=20), run_("evidence", "failure", id=91, suite=30))
+        pr_checks = checks(run_("evidence", id=1), run_("pytest", id=2))
+        for event, rc_want in (("workflow_run", 0), ("repository_dispatch", 0), ("watch", 0), ("release", 10)):
+            with self.subTest(event):
+                rc, out, _, _ = go(PY, self.pr_table(pr_checks, main, [(20, "push"), (30, event)]))
+                self.assertEqual(rc, rc_want, out)
+
+    def test_a_dispatched_green_retry_does_not_clear_a_red_push_run(self):
+        main = checks(run_("pytest", "failure", id=90, suite=20), run_("pytest", id=99, suite=30))
+        rc, out, _, _ = go(PY, self.pr_table(checks(run_("pytest", id=1)), main, [(20, "push"), (30, "workflow_dispatch")]))
+        self.assertEqual(rc, 10, out)
+
+    def test_two_push_suites_older_red(self):
+        # the key is (suite, name): a newer green run of the same job in another push suite does not hide the red
+        main = checks(run_("url-check", "failure", id=90, suite=20), run_("url-check", id=95, suite=30))
+        rc, out, _, _ = go(PY, self.pr_table(checks(run_("url-check", id=1)), main, [(20, "push"), (30, "push")]))
+        self.assertEqual(rc, 10, out)
+
+    def test_the_red_run_id_is_printed_for_a_rerun(self):
+        main = checks(run_("pytest", "failure", id=90, suite=20))
+        rc, out, _, _ = go(PY, self.pr_table(GREEN, main, [(20, "push")]))
+        self.assertEqual(rc, 10, out)
+        self.assertIn("MAIN RED: main@def456: pytest (run 1020)", out)
+        self.assertIn("gh run rerun --failed", out)
+        # not in actions/runs (another app): the id comes from details_url when it has one
+        other = {**run_("pytest", "failure", id=90, suite=40), "details_url": "https://github.com/o/r/actions/runs/555/job/1"}
+        rc, out, _, _ = go(PY, self.pr_table(GREEN, checks(other), [(20, "push")]))
+        self.assertIn("MAIN RED: main@def456: pytest (run 555)", out)
+
+    def test_workflow_runs_on_main_paginate(self):
+        # the schedule suite is on page 2: an unpaged read would keep its red run
+        table = self.pr_table(GREEN, checks(run_("pytest", id=90, suite=20), run_("pytest", "failure", id=95, suite=30)),
+                              [(100 + k, "push") for k in range(100)])
+        table["repos/%s/actions/runs?head_sha=%s&per_page=100&page=2" % (PY, MAIN_SHA)] = {
+            "total_count": 101, "workflow_runs": [{"id": 1030, "check_suite_id": 30, "event": "schedule"}]
+        }
+        rc, out, _, _ = go(PY, table)
+        self.assertEqual(rc, 0, out)
+
+    def test_an_unreadable_actions_runs_fails_closed(self):
+        table = self.ready_table()
+        table["repos/%s/actions/runs?head_sha=%s&per_page=100" % (PY, MAIN_SHA)] = (1, "", "HTTP 403: Resource not accessible")
+        rc, out, _, _ = go(PY, table)
+        self.assertEqual(rc, 6, out)
+
+    def test_the_empty_set_fallback_does_not_count_unrequired_statuses(self):
+        table = routes(PY, checks_=checks(), status_=status(("CodeRabbit", "success")), reviews=[review(CR)],
+                       main_checks=checks(run_("pytest", id=90, suite=20)), main_status=status(("codecov/project", "failure")),
+                       main_events=[(20, "push")])
+        rc, out, _, _ = go(PY, table, "--cap", "1m")
+        self.assertEqual(rc, 0, out)
+        self.assertTrue(out.rstrip().endswith("VERDICT: ready-capped"))
 
     def sha_run(self, table, sha):
         clock, out, fake = Clock(T0), io.StringIO(), FakeGh(table)
