@@ -16,13 +16,28 @@ name: orphan-scripts
 #   jobs:
 #     check:
 #       uses: sportsdataverse/.github/.github/workflows/orphan-scripts.yml@main
+#
+# Private repos, whose GitHub-hosted minutes are billed, pass the org's
+# self-hosted runner instead:
+#       with:
+#         runs-on: '["self-hosted", "sdv-droplet"]'
+#
+# The steps run under `python3`, not GitHub's `python` shell: the self-hosted
+# runner has no bare `python` on PATH.
 
 on:
-  workflow_call: {}
+  workflow_call:
+    inputs:
+      runs-on:
+        description: >-
+          Runner for the job, as JSON: a quoted label or an array of labels.
+          The default keeps public callers on GitHub-hosted ubuntu-latest.
+        type: string
+        default: '"ubuntu-latest"'
 
 jobs:
   orphan-scripts:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
     steps:
       # Shallow + sparse: the callers include -raw repos carrying 175k+ captured
       # payloads, and a full checkout there ran for over ten minutes before this.
@@ -45,7 +60,7 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Check every scripts/ and ops/ script is referenced
-        shell: python
+        shell: python3 {0}
         run: |
           import sys
           from pathlib import Path
@@ -101,7 +116,7 @@ jobs:
       # and three repos' copilot-instructions.md -- which the agent harness injects
       # as a standing rule -- naming pipelines that had been removed.
       - name: Check every referenced script exists
-        shell: python
+        shell: python3 {0}
         run: |
           import re
           import subprocess
