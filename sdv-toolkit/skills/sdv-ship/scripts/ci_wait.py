@@ -21,6 +21,40 @@ Owner rules:
      -- or when Copilot already answered this PR with a quota refusal -- stop with
      verdict `self-review`: run a fresh-context self-review and push its fixes.
 
+  4. Never merge onto a red default branch. Before `ready` / `ready-capped` on a PR
+     whose base is the default branch (or under --sha), read only that branch's head
+     commit. A stacked PR (its base is another branch) is not checked.
+     - Dropped: workflow runs whose event never gates a PR, by check suite (from
+       actions/runs?head_sha=, every page): schedule, workflow_dispatch, workflow_run,
+       repository_dispatch, watch. `release` runs stay: they build and ship this very
+       commit, so their failure is about the branch. Non-Actions suites stay.
+     - Per check: in each remaining suite, the newest run of each job (a re-run of the
+       same workflow run replaces the earlier attempt, whatever its status). The same
+       job name in two suites is two checks, and either one can be red.
+     - Red: a check run concluded `failure` or `timed_out`, or a commit status in
+       `failure` or `error`. Not red: `cancelled`, `skipped`, `neutral`,
+       `action_required` (waiting on an approval), `stale` (retired by GitHub).
+     - Gating: let R be the required checks (branch protection `contexts` and
+       `checks`, ruleset `required_status_checks`). A check run counts when its name
+       is in R or on this PR's head with a conclusion other than `skipped`; when that
+       gives no name at all (a fully path-filtered PR), every remaining check run
+       counts. A commit status counts only when it is in R: an unrequired deploy
+       status (Vercel's production deploy on main) clears only with a new deploy,
+       which needs a merge, so counting it would block every PR.
+     - A red one ends in verdict `main-red` (exit 10). It does not wait: rerun once the
+       branch is green. A flaky red run is cleared by `gh run rerun --failed <run id>`
+       (same suite, so it replaces the red run; the ids are printed); dispatching the
+       workflow again adds a new suite and leaves the red one. A pending one is a
+       `MAIN PENDING:` note on `ready`. A PR that fixes the red branch passes
+       --fixes-main: the verdict stays `ready` / `ready-capped`, with the red checks
+       listed as notes.
+     - An unreadable actions/runs (a token without actions:read) ends in `error`:
+       fail closed.
+     - Known limits (fail open): only the head commit is read, so a `[skip ci]` or
+       path-filtered head with no checks hides a red parent; a job renamed in the PR
+       (a matrix bump) drops the old name; statuses and check runs share one name
+       space; a ruleset's `integration_id` is ignored.
+
 REST only (`gh api`), except this one call, made at most once per head:
 `gh pr edit --add-reviewer @copilot` (GraphQL), when the REST Copilot request did
 not take. `gh pr checks` / `gh pr view` would burn the shared GraphQL quota.
@@ -29,6 +63,7 @@ Usage:
     python3 ci_wait.py owner/repo (--pr N | --sha SHA) [--interval 60s] [--cap 15m]
         [--timeout 60m] [--bots-limited-after 5m] [--bots-grace 5m]
         [--self-reviewed SHA] [--copilot auto|ask|never] [--package | --no-package]
+        [--fixes-main]
 
 A push restarts --cap and --bots-grace (CodeRabbit/Sourcery with no review of the
 current head count as pending for --bots-grace); --timeout never restarts.
@@ -38,7 +73,9 @@ Exit: 0 ready / ready-capped / merged, 1 failed, 2 conflict, 3 timeout, 4 ask-us
       8 self-review (--copilot auto|ask, but Copilot can't review: run a self-review
         and push its fixes; to wait for CI only, rerun with --copilot never),
       9 self-review-first (run the two self-review rounds, push, rerun with
-        --self-reviewed <head SHA>; Copilot is not requested).
+        --self-reviewed <head SHA>; Copilot is not requested),
+      10 main-red (the PR is otherwise ready, but the default branch's head is red;
+        don't merge: rerun once it is green, or with --fixes-main if this PR fixes it).
 """
 
 from __future__ import annotations
@@ -52,6 +89,7 @@ import subprocess
 import sys
 import time
 from collections import Counter
+from urllib.parse import quote
 
 OWNER = "saiemgilani"
 COPILOT_REVIEWER = "copilot-pull-request-reviewer[bot]"
@@ -88,6 +126,12 @@ FAILED = {
     "startup_failure",
     "stale",
 }
+#: Workflow-run events whose suites on the default branch's head never gate a PR.
+#: `release` is not here: a release run builds and ships the head commit itself.
+OFF_PR_EVENTS = {"schedule", "workflow_dispatch", "workflow_run", "repository_dispatch", "watch"}
+#: Red on the default branch's head. A cancelled, skipped or neutral run, one waiting on an
+#: approval (action_required) or one GitHub retired (stale) says nothing about the code there.
+BASE_RED = {"failure", "timed_out"}
 EXIT = {
     "ready": 0,
     "ready-capped": 0,
@@ -101,6 +145,7 @@ EXIT = {
     "closed": 7,
     "self-review": 8,
     "self-review-first": 9,
+    "main-red": 10,
 }
 
 
@@ -152,6 +197,14 @@ class Gh:
             else:
                 raise GhError("gh api %s: %s" % (path, err.strip()[:300]))
 
+    def get_soft(self, path):
+        """One try, None on any failure: for optional reads (rulesets 403/404 on some plans)."""
+        rc, out, _ = self.runner(["api", path])
+        try:
+            return json.loads(out) if rc == 0 and out.strip() else None
+        except ValueError:
+            return None
+
     def _reset_wait(self):
         rc, out, _ = self.runner(["api", "rate_limit"])
         try:
@@ -167,7 +220,7 @@ class Gh:
         while True:
             chunk = self.get(path if page == 1 else "%s&page=%d" % (path, page))
             if isinstance(chunk, dict):  # check-runs / combined status wrap the list
-                rows = chunk.get("check_runs", chunk.get("statuses")) or []
+                rows = chunk.get("check_runs", chunk.get("statuses", chunk.get("workflow_runs"))) or []
             else:
                 rows = chunk or []
             items.extend(rows)
@@ -279,6 +332,87 @@ def is_bot(name):
     return name.endswith("[bot]") or name == "Copilot"
 
 
+def latest_runs(runs):
+    latest = {}  # a re-run supersedes the earlier run of the same job
+    for r in runs:
+        key = ((r.get("check_suite") or {}).get("id"), r["name"])
+        if key not in latest or r["id"] > latest[key]["id"]:
+            latest[key] = r
+    return sorted(latest.values(), key=lambda r: r["name"])
+
+
+def red_checks(runs, statuses):
+    """Names of failed completed check runs and failed commit statuses (CodeRabbit's excluded)."""
+    failed = [
+        r["name"]
+        for r in runs
+        if r["status"] == "completed" and r.get("conclusion") in FAILED
+    ]
+    failed += [
+        s["context"]
+        for s in statuses
+        if s["context"] != "CodeRabbit" and s["state"] in ("failure", "error")
+    ]
+    return failed
+
+
+def base_state(gh, repo, snap):
+    """(branch, head SHA, [red], [pending]) for the default branch's head, over the checks that
+    gate a PR (rule 4); None when there is nothing separate to check: a stacked PR, or the
+    waited-on SHA is that head."""
+    base = (snap.get("pr") or {}).get("base") or {}
+    default = (base.get("repo") or {}).get("default_branch")
+    if not default:  # --sha has no PR payload to read it from
+        default = (gh.get("repos/%s" % repo) or {}).get("default_branch") or "main"
+    ref = base.get("ref") or default
+    if ref != default:
+        return None
+    path = quote(ref, safe="")
+    branch = gh.get("repos/%s/branches/%s" % (repo, path))
+    head = branch["commit"]["sha"]
+    if head == snap["sha"]:
+        return None
+    checks = (branch.get("protection") or {}).get("required_status_checks") or {}
+    gating = set(checks.get("contexts") or [])
+    gating |= {c.get("context") for c in checks.get("checks") or []}
+    rules = gh.get_soft("repos/%s/rules/branches/%s?per_page=100" % (repo, path))
+    for rule in rules if isinstance(rules, list) else []:
+        if isinstance(rule, dict) and rule.get("type") == "required_status_checks":
+            params = rule.get("parameters") or {}
+            gating |= {c.get("context") for c in params.get("required_status_checks") or []}
+    required = gating - {None}
+    # check runs also gate by the PR head's own names: required checks are often PR-only jobs
+    names = required | {r["name"] for r in snap["runs"] if r.get("conclusion") != "skipped"}
+    wf_runs = gh.get_list("repos/%s/actions/runs?head_sha=%s&per_page=100" % (repo, head))
+    run_of = {w.get("check_suite_id"): w.get("id") for w in wf_runs}  # suite -> workflow run id
+    off_pr = {w.get("check_suite_id") for w in wf_runs if w.get("event") in OFF_PR_EVENTS}
+    runs = [
+        r
+        for r in latest_runs(
+            gh.get_list("repos/%s/commits/%s/check-runs?per_page=100" % (repo, head))
+        )
+        if (r.get("check_suite") or {}).get("id") not in off_pr
+    ]
+    if names:  # no name at all: every workflow of the PR was path-filtered, so every run counts
+        runs = [r for r in runs if r["name"] in names]
+    statuses = [  # only required statuses: an unrequired deploy status can't be cleared by a rerun
+        s
+        for s in gh.get_list("repos/%s/commits/%s/status?per_page=100" % (repo, head))
+        if s["context"] in required - {"CodeRabbit"}
+    ]
+
+    def label(r):
+        m = re.search(r"/actions/runs/(\d+)", r.get("details_url") or "")
+        rid = run_of.get((r.get("check_suite") or {}).get("id")) or (m and m.group(1))
+        return "%s (run %s)" % (r["name"], rid) if rid else r["name"]
+
+    red = [label(r) for r in runs if r["status"] == "completed" and r.get("conclusion") in BASE_RED]
+    red += [s["context"] for s in statuses if s["state"] in ("failure", "error")]
+    pending = [r["name"] for r in runs if r["status"] != "completed"]
+    pending += [s["context"] for s in statuses if s["state"] == "pending"]
+    return ref, head, list(dict.fromkeys(red)), list(dict.fromkeys(pending))
+
+
 def snapshot(gh, repo, n, sha):
     snap = {"pr": None, "comments": [], "inline": [], "reviews": []}
     if n:
@@ -289,13 +423,9 @@ def snapshot(gh, repo, n, sha):
         snap["inline"] = gh.get_list(base + "pulls/%d/comments?per_page=100" % n)
         snap["reviews"] = gh.get_list(base + "pulls/%d/reviews?per_page=100" % n)
     snap["sha"] = sha
-    runs = gh.get_list("repos/%s/commits/%s/check-runs?per_page=100" % (repo, sha))
-    latest = {}  # a re-run supersedes the earlier run of the same job
-    for r in runs:
-        key = ((r.get("check_suite") or {}).get("id"), r["name"])
-        if key not in latest or r["id"] > latest[key]["id"]:
-            latest[key] = r
-    snap["runs"] = sorted(latest.values(), key=lambda r: r["name"])
+    snap["runs"] = latest_runs(
+        gh.get_list("repos/%s/commits/%s/check-runs?per_page=100" % (repo, sha))
+    )
     # combined status: latest per context, but `statuses` is paged (30 by default)
     snap["statuses"] = gh.get_list(
         "repos/%s/commits/%s/status?per_page=100" % (repo, sha)
@@ -406,6 +536,8 @@ def parse_args(argv):
     p.add_argument("--package", dest="package", action="store_true")
     p.add_argument("--no-package", dest="package", action="store_false")
     p.set_defaults(package=None)
+    # this PR fixes the red base branch: a red base is reported, not a `main-red` stop
+    p.add_argument("--fixes-main", action="store_true")
     return p.parse_args(argv)
 
 
@@ -469,6 +601,30 @@ def run(
         say("VERDICT: " + verdict)
         return EXIT[verdict]
 
+    def mergeable(verdict, notes, threads=()):
+        """`ready` / `ready-capped`, unless the default branch's head is red (owner rule 4)."""
+        state = base_state(gh, a.repo, snap)
+        if state:
+            ref, head, red, pending = state
+            if red:
+                notes = notes + ["MAIN RED: %s@%s: %s" % (ref, head[:7], n) for n in red]
+                if not a.fixes_main:
+                    return finish(
+                        "main-red",
+                        snap,
+                        notes
+                        + [
+                            "ACTION: don't merge onto a red %s. This verdict does not wait: once %s is green "
+                            "(or fixed first), rerun ci_wait.py. A flaky red run: `gh run rerun --failed <run id>` "
+                            "(same suite, so it replaces the red run); dispatching the workflow again does not. "
+                            "If this PR is the fix, rerun with --fixes-main" % (ref, ref)
+                        ],
+                        threads,
+                    )
+                notes.append("--fixes-main: this PR fixes the red %s" % ref)
+            notes = notes + ["MAIN PENDING: %s@%s: %s" % (ref, head[:7], n) for n in pending]
+        return finish(verdict, snap, notes, threads)
+
     t0 = now()  # --timeout clock: never restarts
     cap_start = head_seen = t0  # --cap and bot-grace clocks: restart on a push
     head_moved_at = last_sha = both_since = actor = copilot_asked_at = snap = None
@@ -501,12 +657,7 @@ def run(
                 )
             runs = snap["runs"]
             ci = [s for s in snap["statuses"] if s["context"] != "CodeRabbit"]
-            failed = [
-                r["name"]
-                for r in runs
-                if r["status"] == "completed" and r.get("conclusion") in FAILED
-            ]
-            failed += [s["context"] for s in ci if s["state"] in ("failure", "error")]
+            failed = red_checks(runs, ci)
             pending = [r["name"] for r in runs if r["status"] != "completed"]
             pending += [s["context"] for s in ci if s["state"] == "pending"]
             if not runs and not ci:  # just pushed: checks not registered yet
@@ -679,9 +830,9 @@ def run(
                         ],
                         threads,
                     )
-                return finish("ready", snap, [], threads)
+                return mergeable("ready", [], threads)
             if not waiting and not threads and now() - cap_start >= a.cap:
-                return finish("ready-capped", snap, ["PENDING: " + n for n in pending])
+                return mergeable("ready-capped", ["PENDING: " + n for n in pending])
             if elapsed >= a.timeout:
                 return finish(
                     "timeout",
