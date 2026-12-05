@@ -1248,13 +1248,14 @@ class MainRed(unittest.TestCase):
         self.assertIn(self.MAIN_RUNS, fake.gets)
 
     def test_a_red_cron_only_check_on_main_does_not_block(self):
-        # sdv-py: no required checks; `live-tests-cron` and the nightly mutation shards never run on a PR
+        # sdv-py: no required checks. The cron suite's red `pytest` shares its name with a PR check
+        # (GREEN), so only the event filter keeps it out, not the name filter.
         cron = checks(
-            run_("pytest --live (ubuntu / py3.13.2)", "failure", id=90),
-            run_("mutation registry (3/12)", "failure", id=91),
-            run_("pytest", id=92),
+            run_("pytest", id=92, suite=20),
+            run_("pytest", "failure", id=90, suite=30),
+            run_("pytest --live (ubuntu / py3.13.2)", "failure", id=91, suite=30),
         )
-        rc, out, _, _ = go(PY, self.ready_table(main_checks=cron))
+        rc, out, _, _ = go(PY, self.ready_table(main_checks=cron, main_events=[(20, "push"), (30, "schedule")]))
         self.assertEqual(rc, 0, out)
         self.assertNotIn("MAIN RED", out)
         self.assertTrue(out.rstrip().endswith("VERDICT: ready"))
@@ -1265,6 +1266,18 @@ class MainRed(unittest.TestCase):
                 main = checks(run_("pytest", conclusion, id=90))
                 rc, out, _, _ = go(PY, self.ready_table(main_checks=main))
                 self.assertEqual(rc, 0, out)
+
+    def test_startup_failure_on_main_is_red(self):
+        rc, out, _, _ = go(PY, self.ready_table(main_checks=checks(run_("pytest", "startup_failure", id=90))))
+        self.assertEqual(rc, 10, out)
+        self.assertIn("MAIN RED: main@def456: pytest", out)
+
+    def test_a_completed_action_required_run_on_main_is_pending(self):
+        # waiting on an approval: not red, but it must not vanish either
+        rc, out, _, _ = go(PY, self.ready_table(main_checks=checks(run_("pytest", "action_required", id=90))))
+        self.assertEqual(rc, 0, out)
+        self.assertIn("MAIN PENDING: main@def456: pytest", out)
+        self.assertTrue(out.rstrip().endswith("VERDICT: ready"))
 
     def test_timed_out_on_main_is_red(self):
         rc, out, _, _ = go(PY, self.ready_table(main_checks=checks(run_("pytest", "timed_out", id=90))))
@@ -1399,7 +1412,7 @@ class MainRed(unittest.TestCase):
             run_("ruff + mypy", id=90, suite=20),
             run_("coverage delta (offline suite)", "skipped", id=91, suite=20),
             run_("pytest (offline, parallel)", id=92, suite=21),
-            run_("ruff + mypy", id=95, suite=30),
+            run_("ruff + mypy", "failure", id=95, suite=30),  # a PR check's name: only the event filter drops it
             run_("coverage delta (offline suite)", "failure", id=96, suite=30),
         )
         events = [(20, "push"), (21, "push"), (30, "schedule")]
@@ -1467,10 +1480,31 @@ class MainRed(unittest.TestCase):
         # game-on-paper-app: flag-evidence.yml runs on workflow_run with job `evidence`, like pr-evidence.yml's
         main = checks(run_("pytest", id=90, suite=20), run_("evidence", "failure", id=91, suite=30))
         pr_checks = checks(run_("evidence", id=1), run_("pytest", id=2))
-        for event, rc_want in (("workflow_run", 0), ("repository_dispatch", 0), ("watch", 0), ("release", 10)):
+        events = ("schedule", "workflow_dispatch", "workflow_run", "repository_dispatch", "watch", "dynamic")
+        events += ("pull_request_target", "issues", "issue_comment", "label", "pull_request_review")
+        for event, rc_want in [(e, 0) for e in events] + [("release", 10), ("push", 10)]:
             with self.subTest(event):
                 rc, out, _, _ = go(PY, self.pr_table(pr_checks, main, [(20, "push"), (30, event)]))
                 self.assertEqual(rc, rc_want, out)
+
+    def test_runs_about_another_pr_or_issue_do_not_block(self):
+        # pull_request_target / issue_comment runs carry the default branch's head SHA, but their
+        # failures are about another PR or issue; a PR check of the same name must not pull them in
+        main = checks(run_("pytest", id=90, suite=20), run_("pytest", "failure", id=91, suite=30))
+        for event in ("pull_request_target", "issue_comment"):
+            with self.subTest(event):
+                rc, out, _, _ = go(PY, self.pr_table(GREEN, main, [(20, "push"), (30, event)]))
+                self.assertEqual(rc, 0, out)
+        rc, out, _, _ = go(PY, self.pr_table(GREEN, main, [(20, "push"), (30, "release")]))
+        self.assertEqual(rc, 10, out)
+
+    def test_a_failed_rulesets_read_fails_closed(self):
+        # only the no-rulesets-on-this-plan 403 reads as "none"; anything else is an error
+        table = self.ready_table()
+        table[self.RULES] = (1, "", "HTTP 502: Bad Gateway")
+        rc, out, _, _ = go(PY, table)
+        self.assertEqual(rc, 6, out)
+        self.assertTrue(out.rstrip().endswith("VERDICT: error"))
 
     def test_a_dispatched_green_retry_does_not_clear_a_red_push_run(self):
         main = checks(run_("pytest", "failure", id=90, suite=20), run_("pytest", id=99, suite=30))

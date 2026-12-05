@@ -24,18 +24,25 @@ Owner rules:
   4. Never merge onto a red default branch. Before `ready` / `ready-capped` on a PR
      whose base is the default branch (or under --sha), read only that branch's head
      commit. A stacked PR (its base is another branch) is not checked.
-     - Dropped: workflow runs whose event never gates a PR, by check suite (from
-       actions/runs?head_sha=, every page): schedule, workflow_dispatch, workflow_run,
-       repository_dispatch, watch. `release` runs stay: they build and ship this very
-       commit, so their failure is about the branch. Non-Actions suites stay.
+     - Counted Actions suites: only those whose workflow run's event is `push` or
+       `release` (from actions/runs?head_sha=, every page); a release run builds and
+       ships this very commit. Every other event is dropped: `schedule`,
+       `workflow_dispatch`, `workflow_run`, `repository_dispatch`, and the events whose
+       runs land on the default branch's head while being about another PR or issue
+       (`pull_request_target`, `issues`, `issue_comment`, `label`,
+       `pull_request_review`, ...). That also drops CodeQL default setup (`dynamic`).
+       Non-Actions suites (no actions/runs entry) stay.
      - Per check: in each remaining suite, the newest run of each job (a re-run of the
        same workflow run replaces the earlier attempt, whatever its status). The same
        job name in two suites is two checks, and either one can be red.
-     - Red: a check run concluded `failure` or `timed_out`, or a commit status in
-       `failure` or `error`. Not red: `cancelled`, `skipped`, `neutral`,
-       `action_required` (waiting on an approval), `stale` (retired by GitHub).
+     - Red: a check run concluded `failure`, `timed_out` or `startup_failure`, or a
+       commit status in `failure` or `error`. Pending: a run not completed, or one
+       completed as `action_required` (waiting on an approval). Neither: `cancelled`,
+       `skipped`, `neutral`, `stale` (retired by GitHub).
      - Gating: let R be the required checks (branch protection `contexts` and
-       `checks`, ruleset `required_status_checks`). A check run counts when its name
+       `checks`, ruleset `required_status_checks`; a repo whose plan has no rulesets
+       answers 403 "Upgrade to GitHub Pro", read as none, and any other failed
+       rulesets read ends in `error`). A check run counts when its name
        is in R or on this PR's head with a conclusion other than `skipped`; when that
        gives no name at all (a fully path-filtered PR), every remaining check run
        counts. A commit status counts only when it is in R: an unrequired deploy
@@ -48,12 +55,14 @@ Owner rules:
        `MAIN PENDING:` note on `ready`. A PR that fixes the red branch passes
        --fixes-main: the verdict stays `ready` / `ready-capped`, with the red checks
        listed as notes.
-     - An unreadable actions/runs (a token without actions:read) ends in `error`:
-       fail closed.
+     - An unreadable actions/runs (a token without actions:read) or rulesets read
+       ends in `error`: fail closed.
      - Known limits (fail open): only the head commit is read, so a `[skip ci]` or
        path-filtered head with no checks hides a red parent; a job renamed in the PR
        (a matrix bump) drops the old name; statuses and check runs share one name
-       space; a ruleset's `integration_id` is ignored.
+       space; a ruleset's `integration_id` is ignored; a red CodeQL default-setup
+       (`dynamic`) run on the default branch is dropped with the other non-push
+       events.
 
 REST only (`gh api`), except this one call, made at most once per head:
 `gh pr edit --add-reviewer @copilot` (GraphQL), when the REST Copilot request did
@@ -126,12 +135,15 @@ FAILED = {
     "startup_failure",
     "stale",
 }
-#: Workflow-run events whose suites on the default branch's head never gate a PR.
-#: `release` is not here: a release run builds and ships the head commit itself.
-OFF_PR_EVENTS = {"schedule", "workflow_dispatch", "workflow_run", "repository_dispatch", "watch"}
-#: Red on the default branch's head. A cancelled, skipped or neutral run, one waiting on an
-#: approval (action_required) or one GitHub retired (stale) says nothing about the code there.
-BASE_RED = {"failure", "timed_out"}
+#: Workflow-run events whose suites on the default branch's head are about that commit: a push,
+#: or a release that builds and ships it. Any other event's run (a cron, a dispatch, and
+#: pull_request_target / issue_comment / label / ... runs about another PR or issue) is dropped.
+BASE_EVENTS = {"push", "release"}
+#: Red on the default branch's head. A cancelled, skipped or neutral run, or one GitHub retired
+#: (stale), says nothing about the code there; action_required is waiting on an approval (pending).
+BASE_RED = {"failure", "timed_out", "startup_failure"}
+#: A ruleset read on a plan without rulesets (a private repo on a free plan): there are none.
+NO_RULESETS = re.compile(r"Upgrade to GitHub Pro|make this repository public", re.I)
 EXIT = {
     "ready": 0,
     "ready-capped": 0,
@@ -197,13 +209,13 @@ class Gh:
             else:
                 raise GhError("gh api %s: %s" % (path, err.strip()[:300]))
 
-    def get_soft(self, path):
-        """One try, None on any failure: for optional reads (rulesets 403/404 on some plans)."""
-        rc, out, _ = self.runner(["api", path])
-        try:
-            return json.loads(out) if rc == 0 and out.strip() else None
-        except ValueError:
-            return None
+    def get_rules(self, path):
+        """Rulesets for a branch: [] when the repo's plan has none (one try, no retry backoff);
+        any other failure goes through get(), so it retries and then fails closed."""
+        rc, out, err = self.runner(["api", path])
+        if rc != 0 and NO_RULESETS.search(err + out):
+            return []
+        return self.get(path)
 
     def _reset_wait(self):
         rc, out, _ = self.runner(["api", "rate_limit"])
@@ -375,7 +387,7 @@ def base_state(gh, repo, snap):
     checks = (branch.get("protection") or {}).get("required_status_checks") or {}
     gating = set(checks.get("contexts") or [])
     gating |= {c.get("context") for c in checks.get("checks") or []}
-    rules = gh.get_soft("repos/%s/rules/branches/%s?per_page=100" % (repo, path))
+    rules = gh.get_rules("repos/%s/rules/branches/%s?per_page=100" % (repo, path))
     for rule in rules if isinstance(rules, list) else []:
         if isinstance(rule, dict) and rule.get("type") == "required_status_checks":
             params = rule.get("parameters") or {}
@@ -385,7 +397,7 @@ def base_state(gh, repo, snap):
     names = required | {r["name"] for r in snap["runs"] if r.get("conclusion") != "skipped"}
     wf_runs = gh.get_list("repos/%s/actions/runs?head_sha=%s&per_page=100" % (repo, head))
     run_of = {w.get("check_suite_id"): w.get("id") for w in wf_runs}  # suite -> workflow run id
-    off_pr = {w.get("check_suite_id") for w in wf_runs if w.get("event") in OFF_PR_EVENTS}
+    off_pr = {w.get("check_suite_id") for w in wf_runs if w.get("event") not in BASE_EVENTS}
     runs = [
         r
         for r in latest_runs(
@@ -408,7 +420,9 @@ def base_state(gh, repo, snap):
 
     red = [label(r) for r in runs if r["status"] == "completed" and r.get("conclusion") in BASE_RED]
     red += [s["context"] for s in statuses if s["state"] in ("failure", "error")]
-    pending = [r["name"] for r in runs if r["status"] != "completed"]
+    pending = [
+        r["name"] for r in runs if r["status"] != "completed" or r.get("conclusion") == "action_required"
+    ]
     pending += [s["context"] for s in statuses if s["state"] == "pending"]
     return ref, head, list(dict.fromkeys(red)), list(dict.fromkeys(pending))
 
