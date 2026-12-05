@@ -21,6 +21,13 @@ Owner rules:
      -- or when Copilot already answered this PR with a quota refusal -- stop with
      verdict `self-review`: run a fresh-context self-review and push its fixes.
 
+  4. Never merge onto a red base. Before `ready` / `ready-capped`, read the base
+     branch's head commit (the PR's base; under --sha the default branch): its latest
+     completed check runs and commit statuses -- only the required ones when branch
+     protection or a ruleset lists any. A failure there ends in verdict `main-red`.
+     A PR that fixes the red base passes --fixes-main: the verdict stays
+     `ready` / `ready-capped` and the red checks are listed as notes.
+
 REST only (`gh api`), except this one call, made at most once per head:
 `gh pr edit --add-reviewer @copilot` (GraphQL), when the REST Copilot request did
 not take. `gh pr checks` / `gh pr view` would burn the shared GraphQL quota.
@@ -29,6 +36,7 @@ Usage:
     python3 ci_wait.py owner/repo (--pr N | --sha SHA) [--interval 60s] [--cap 15m]
         [--timeout 60m] [--bots-limited-after 5m] [--bots-grace 5m]
         [--self-reviewed SHA] [--copilot auto|ask|never] [--package | --no-package]
+        [--fixes-main]
 
 A push restarts --cap and --bots-grace (CodeRabbit/Sourcery with no review of the
 current head count as pending for --bots-grace); --timeout never restarts.
@@ -38,7 +46,9 @@ Exit: 0 ready / ready-capped / merged, 1 failed, 2 conflict, 3 timeout, 4 ask-us
       8 self-review (--copilot auto|ask, but Copilot can't review: run a self-review
         and push its fixes; to wait for CI only, rerun with --copilot never),
       9 self-review-first (run the two self-review rounds, push, rerun with
-        --self-reviewed <head SHA>; Copilot is not requested).
+        --self-reviewed <head SHA>; Copilot is not requested),
+      10 main-red (the PR is otherwise ready, but the base branch's head is red;
+        don't merge unless this PR fixes it: then rerun with --fixes-main).
 """
 
 from __future__ import annotations
@@ -52,6 +62,7 @@ import subprocess
 import sys
 import time
 from collections import Counter
+from urllib.parse import quote
 
 OWNER = "saiemgilani"
 COPILOT_REVIEWER = "copilot-pull-request-reviewer[bot]"
@@ -101,6 +112,7 @@ EXIT = {
     "closed": 7,
     "self-review": 8,
     "self-review-first": 9,
+    "main-red": 10,
 }
 
 
@@ -151,6 +163,14 @@ class Gh:
                 self.sleep(5 * failures)
             else:
                 raise GhError("gh api %s: %s" % (path, err.strip()[:300]))
+
+    def get_soft(self, path):
+        """One try, None on any failure: for optional reads (rulesets 403/404 on some plans)."""
+        rc, out, _ = self.runner(["api", path])
+        try:
+            return json.loads(out) if rc == 0 and out.strip() else None
+        except ValueError:
+            return None
 
     def _reset_wait(self):
         rc, out, _ = self.runner(["api", "rate_limit"])
@@ -279,6 +299,58 @@ def is_bot(name):
     return name.endswith("[bot]") or name == "Copilot"
 
 
+def latest_runs(runs):
+    latest = {}  # a re-run supersedes the earlier run of the same job
+    for r in runs:
+        key = ((r.get("check_suite") or {}).get("id"), r["name"])
+        if key not in latest or r["id"] > latest[key]["id"]:
+            latest[key] = r
+    return sorted(latest.values(), key=lambda r: r["name"])
+
+
+def red_checks(runs, statuses):
+    """Names of failed completed check runs and failed commit statuses (CodeRabbit's excluded)."""
+    failed = [
+        r["name"]
+        for r in runs
+        if r["status"] == "completed" and r.get("conclusion") in FAILED
+    ]
+    failed += [
+        s["context"]
+        for s in statuses
+        if s["context"] != "CodeRabbit" and s["state"] in ("failure", "error")
+    ]
+    return failed
+
+
+def base_state(gh, repo, pr, sha):
+    """(base branch, its head SHA, [red check names]) from the base head's latest completed
+    runs and statuses; only required checks count when protection or a ruleset lists any.
+    The head SHA is None when `sha` is the base head itself (nothing separate to check)."""
+    ref = ((pr or {}).get("base") or {}).get("ref")
+    if not ref:  # --sha: no PR, so the base is the default branch
+        ref = (gh.get("repos/%s" % repo) or {}).get("default_branch") or "main"
+    path = quote(ref, safe="")
+    branch = gh.get("repos/%s/branches/%s" % (repo, path))
+    head = branch["commit"]["sha"]
+    if head == sha:
+        return ref, None, []
+    checks = (branch.get("protection") or {}).get("required_status_checks") or {}
+    required = set(checks.get("contexts") or [])
+    required |= {c.get("context") for c in checks.get("checks") or []}
+    for rule in gh.get_soft("repos/%s/rules/branches/%s" % (repo, path)) or []:
+        if isinstance(rule, dict) and rule.get("type") == "required_status_checks":
+            params = rule.get("parameters") or {}
+            required |= {c.get("context") for c in params.get("required_status_checks") or []}
+    required.discard(None)
+    runs = latest_runs(
+        gh.get_list("repos/%s/commits/%s/check-runs?per_page=100" % (repo, head))
+    )
+    statuses = gh.get_list("repos/%s/commits/%s/status?per_page=100" % (repo, head))
+    red = red_checks(runs, statuses)
+    return ref, head, [n for n in red if n in required] if required else red
+
+
 def snapshot(gh, repo, n, sha):
     snap = {"pr": None, "comments": [], "inline": [], "reviews": []}
     if n:
@@ -289,13 +361,9 @@ def snapshot(gh, repo, n, sha):
         snap["inline"] = gh.get_list(base + "pulls/%d/comments?per_page=100" % n)
         snap["reviews"] = gh.get_list(base + "pulls/%d/reviews?per_page=100" % n)
     snap["sha"] = sha
-    runs = gh.get_list("repos/%s/commits/%s/check-runs?per_page=100" % (repo, sha))
-    latest = {}  # a re-run supersedes the earlier run of the same job
-    for r in runs:
-        key = ((r.get("check_suite") or {}).get("id"), r["name"])
-        if key not in latest or r["id"] > latest[key]["id"]:
-            latest[key] = r
-    snap["runs"] = sorted(latest.values(), key=lambda r: r["name"])
+    snap["runs"] = latest_runs(
+        gh.get_list("repos/%s/commits/%s/check-runs?per_page=100" % (repo, sha))
+    )
     # combined status: latest per context, but `statuses` is paged (30 by default)
     snap["statuses"] = gh.get_list(
         "repos/%s/commits/%s/status?per_page=100" % (repo, sha)
@@ -406,6 +474,8 @@ def parse_args(argv):
     p.add_argument("--package", dest="package", action="store_true")
     p.add_argument("--no-package", dest="package", action="store_false")
     p.set_defaults(package=None)
+    # this PR fixes the red base branch: a red base is reported, not a `main-red` stop
+    p.add_argument("--fixes-main", action="store_true")
     return p.parse_args(argv)
 
 
@@ -469,6 +539,25 @@ def run(
         say("VERDICT: " + verdict)
         return EXIT[verdict]
 
+    def mergeable(verdict, notes, threads=()):
+        """`ready` / `ready-capped`, unless the base head is red (owner rule 4)."""
+        ref, head, red = base_state(gh, a.repo, snap["pr"], snap["sha"])
+        if red:
+            notes = notes + ["MAIN RED: %s@%s: %s" % (ref, head[:7], n) for n in red]
+            if not a.fixes_main:
+                return finish(
+                    "main-red",
+                    snap,
+                    notes
+                    + [
+                        "ACTION: don't merge onto a red %s; wait for it to go green, or fix it first. "
+                        "If this PR is the fix, rerun with --fixes-main" % ref
+                    ],
+                    threads,
+                )
+            notes.append("--fixes-main: this PR fixes the red %s" % ref)
+        return finish(verdict, snap, notes, threads)
+
     t0 = now()  # --timeout clock: never restarts
     cap_start = head_seen = t0  # --cap and bot-grace clocks: restart on a push
     head_moved_at = last_sha = both_since = actor = copilot_asked_at = snap = None
@@ -501,12 +590,7 @@ def run(
                 )
             runs = snap["runs"]
             ci = [s for s in snap["statuses"] if s["context"] != "CodeRabbit"]
-            failed = [
-                r["name"]
-                for r in runs
-                if r["status"] == "completed" and r.get("conclusion") in FAILED
-            ]
-            failed += [s["context"] for s in ci if s["state"] in ("failure", "error")]
+            failed = red_checks(runs, ci)
             pending = [r["name"] for r in runs if r["status"] != "completed"]
             pending += [s["context"] for s in ci if s["state"] == "pending"]
             if not runs and not ci:  # just pushed: checks not registered yet
@@ -679,9 +763,9 @@ def run(
                         ],
                         threads,
                     )
-                return finish("ready", snap, [], threads)
+                return mergeable("ready", [], threads)
             if not waiting and not threads and now() - cap_start >= a.cap:
-                return finish("ready-capped", snap, ["PENDING: " + n for n in pending])
+                return mergeable("ready-capped", ["PENDING: " + n for n in pending])
             if elapsed >= a.timeout:
                 return finish(
                     "timeout",

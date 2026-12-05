@@ -27,6 +27,7 @@ sys.path.insert(
 import ci_wait as cw  # noqa: E402
 
 SHA = "abc123"
+MAIN_SHA = "def456"  # the base branch's head
 T0_ISO = "2026-10-09T08:00:00Z"
 T0 = calendar.timegm((2026, 10, 9, 8, 0, 0))
 CR = "coderabbitai[bot]"
@@ -54,6 +55,7 @@ def iso(epoch):
 def pr(state="clean", sha=SHA, requested=()):
     return {
         "head": {"sha": sha},
+        "base": {"ref": "main"},
         "mergeable": None if state == "unknown" else state != "dirty",
         "mergeable_state": state,
         "user": {"login": "saiemgilani"},
@@ -121,6 +123,10 @@ def routes(
     reviews=(),
     user="saiemgilani",
     reset=None,
+    main_checks=None,
+    main_status=None,
+    protection=None,
+    rules=(),
 ):
     """Map each REST path to a fixture; a list value is served one item per call."""
     base = "repos/%s" % repo
@@ -134,6 +140,16 @@ def routes(
         "%s/issues/%d/timeline?per_page=100" % (base, n): [],
         "user": {"login": user},
         "rate_limit": {"resources": {"core": {"reset": reset or 0}}},
+        # the base branch (main): green unless a test says otherwise
+        base: {"default_branch": "main"},
+        "%s/branches/main" % base: {
+            "commit": {"sha": MAIN_SHA},
+            **({"protection": protection} if protection else {}),
+        },
+        "%s/rules/branches/main" % base: list(rules),
+        "%s/commits/%s/check-runs?per_page=100" % (base, MAIN_SHA): main_checks
+        or checks(run_("tests", id=90)),
+        "%s/commits/%s/status?per_page=100" % (base, MAIN_SHA): main_status or status(),
     }
 
 
@@ -1184,6 +1200,98 @@ class CatchUpMergeRule(unittest.TestCase):
             self.assertIn(needle, body)
         # step 4 no longer re-runs the full suite after a rebase
         self.assertNotIn("uv run pytest", sk[sk.index("\n### 4. Re-verify") : rule])
+
+
+class MainRed(unittest.TestCase):
+    """Owner rule 4: never merge onto a red base branch, unless the PR fixes it (--fixes-main)."""
+
+    RED = checks(run_("tests", "failure", id=90), run_("lint", id=91))
+
+    def ready_table(self, **kw):
+        return routes(PY, checks_=GREEN, status_=status(("CodeRabbit", "success")), reviews=[review(CR)], **kw)
+
+    def test_red_main_stops_with_main_red(self):
+        rc, out, _, _ = go(PY, self.ready_table(main_checks=self.RED))
+        self.assertEqual(rc, 10, out)
+        self.assertIn("MAIN RED: main@def456: tests", out)
+        self.assertNotIn("MAIN RED: main@def456: lint", out)
+        self.assertIn("--fixes-main", out)
+        self.assertTrue(out.rstrip().endswith("VERDICT: main-red"))
+
+    def test_fixes_main_keeps_ready_and_lists_the_red_checks(self):
+        rc, out, _, _ = go(PY, self.ready_table(main_checks=self.RED), "--fixes-main")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("MAIN RED: main@def456: tests", out)
+        self.assertTrue(out.rstrip().endswith("VERDICT: ready"))
+
+    def test_green_main_is_ready_and_reads_the_base_head(self):
+        rc, out, fake, _ = go(PY, self.ready_table())
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("MAIN RED", out)
+        self.assertIn("repos/%s/commits/%s/check-runs?per_page=100" % (PY, MAIN_SHA), fake.gets)
+
+    def test_red_commit_status_on_main(self):
+        rc, out, _, _ = go(PY, self.ready_table(main_status=status(("ci/legacy", "error"))))
+        self.assertEqual(rc, 10, out)
+        self.assertIn("MAIN RED: main@def456: ci/legacy", out)
+
+    def test_in_progress_and_rerun_runs_on_main_are_not_red(self):
+        main = checks(
+            run_("tests", "failure", id=90), run_("tests", "success", id=92), run_("deploy", status="in_progress", id=93)
+        )
+        rc, out, _, _ = go(PY, self.ready_table(main_checks=main))
+        self.assertEqual(rc, 0, out)
+
+    def test_only_required_checks_count_when_protection_lists_them(self):
+        prot = {"required_status_checks": {"contexts": ["lint"], "checks": [{"context": "lint"}]}}
+        rc, out, _, _ = go(PY, self.ready_table(main_checks=self.RED, protection=prot))
+        self.assertEqual(rc, 0, out)  # `tests` is red but not required
+        red_lint = checks(run_("tests", id=90), run_("lint", "failure", id=91))
+        rc, out, _, _ = go(PY, self.ready_table(main_checks=red_lint, protection=prot))
+        self.assertEqual(rc, 10, out)
+
+    def test_ruleset_required_checks_count(self):
+        rules = [{"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "lint"}]}}]
+        rc, out, _, _ = go(PY, self.ready_table(main_checks=self.RED, rules=rules))
+        self.assertEqual(rc, 0, out)
+
+    def test_an_unreadable_ruleset_endpoint_falls_back_to_every_check(self):
+        table = self.ready_table(main_checks=self.RED)
+        table["repos/%s/rules/branches/main" % PY] = (1, "", "HTTP 403: Upgrade to GitHub Pro")
+        rc, out, fake, _ = go(PY, table)
+        self.assertEqual(rc, 10, out)
+        self.assertEqual(fake.gets.count("repos/%s/rules/branches/main" % PY), 1)  # one try, no retry
+
+    def test_a_failing_pr_check_wins_over_main_red(self):
+        table = routes(PY, checks_=checks(run_("pytest", "failure")), main_checks=self.RED)
+        rc, out, _, _ = go(PY, table)
+        self.assertEqual(rc, 1, out)
+        self.assertNotIn("MAIN RED", out)
+
+    def test_ready_capped_is_gated_too(self):
+        table = self.ready_table(main_checks=self.RED)
+        table["repos/%s/commits/%s/check-runs?per_page=100" % (PY, SHA)] = checks(run_("slow", status="in_progress"))
+        rc, out, _, _ = go(PY, table, "--cap", "1m")
+        self.assertEqual(rc, 10, out)
+        self.assertIn("PENDING: slow", out)
+
+    def sha_run(self, table, sha):
+        clock, out, fake = Clock(T0), io.StringIO(), FakeGh(table)
+        gh = cw.Gh(fake, now=clock.now, sleep=clock.sleep)
+        rc = cw.run([PY, "--sha", sha, "--interval", "60s"], gh=gh, now=clock.now, sleep=clock.sleep, env={}, out=out)
+        return rc, out.getvalue(), fake
+
+    def test_sha_mode_checks_the_default_branch(self):
+        rc, out, fake = self.sha_run(routes(PY, checks_=GREEN, main_checks=self.RED), SHA)
+        self.assertEqual(rc, 10, out)
+        self.assertIn("repos/%s" % PY, fake.gets)  # the default branch lookup
+
+    def test_sha_mode_on_the_base_head_itself_is_not_main_red(self):
+        # waiting on main's own head: its own checks give the verdict
+        table = add_head(routes(PY), PY, MAIN_SHA, GREEN)
+        rc, out, fake = self.sha_run(table, MAIN_SHA)
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("repos/%s/rules/branches/main" % PY, fake.gets)
 
 
 if __name__ == "__main__":

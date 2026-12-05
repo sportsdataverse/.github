@@ -1,7 +1,7 @@
 ---
 name: sdv-ship
 description: >-
-  Use when landing any change in a SportsDataverse Python repo — the full ship lifecycle, enterable at any phase. Phases: (1) regenerate codegen docs, (2) preflight — ruff, the mypy ratchet, and tests scoped to changed files, (3) commit and verify it landed, (4) push, (5) triage automated review comments from CodeRabbit, Copilot, and Sourcery in parallel with CI rather than after it — starting by PROVING a review happened at all, since six distinct green bot signals (zero unresolved threads, a `pass` check that means rate-limited, a `skipping` Sourcery budget exhaustion, a review predating the head, an empty review shell, an unreviewed draft) each read as reviewed while nothing was; the surviving test is `review.commit_id == head.sha` AND a non-empty body AND zero unresolved threads, then reading the body for the Outside-diff-range findings that never became threads, (6) confirm the codegen drift gate is green — CI-green means the codegen gate only; remote test jobs are observed and reported, never waited on, (7) merge and confirm state is MERGED before any branch cleanup, (8) retarget and rebase stacked children after a squash-merge, (9) cut a release — version bump, CHANGELOG entry, docs snapshot, GitHub Release tag. Invoke for "ship this", "preflight", "quick check before commit", "lint+type+test my changes", "open the PR", "merge the PR", "land this change", "address the coderabbit comments", "resolve the bot reviews", "handle the copilot review", "merge the stack", "land these stacked PRs", "retarget after merge", "stacked PRs", "cut a release", "release 0.0.x", "ship a new version", "publish to PyPI", "bump the version and release".
+  Use when landing any change in a SportsDataverse Python repo — the full ship lifecycle, enterable at any phase. Phases: (1) regenerate codegen docs, (2) preflight — ruff, the mypy ratchet, tests scoped to changed files, and the repo's guard tests and mutation-registry dry-run when it has them, (3) commit and verify it landed, (4) push, (5) triage automated review comments from CodeRabbit, Copilot, and Sourcery in parallel with CI rather than after it — starting by PROVING a review happened at all, since six distinct green bot signals (zero unresolved threads, a `pass` check that means rate-limited, a `skipping` Sourcery budget exhaustion, a review predating the head, an empty review shell, an unreviewed draft) each read as reviewed while nothing was; the surviving test is `review.commit_id == head.sha` AND a non-empty body AND zero unresolved threads, then reading the body for the Outside-diff-range findings that never became threads, (6) confirm the codegen drift gate is green — CI-green means the codegen gate only; remote test jobs are observed and reported, never waited on, (7) merge and confirm state is MERGED before any branch cleanup, (8) retarget and rebase stacked children after a squash-merge, (9) cut a release — version bump, CHANGELOG entry, docs snapshot, GitHub Release tag. Invoke for "ship this", "preflight", "quick check before commit", "lint+type+test my changes", "open the PR", "merge the PR", "land this change", "address the coderabbit comments", "resolve the bot reviews", "handle the copilot review", "merge the stack", "land these stacked PRs", "retarget after merge", "stacked PRs", "cut a release", "release 0.0.x", "ship a new version", "publish to PyPI", "bump the version and release".
 ---
 
 # Ship a change (sdv-py)
@@ -168,7 +168,20 @@ changed.
    uv run pytest tests/test_id_conventions.py -q
    ```
 
-5. **Report** a one-line verdict per stage (ruff / mypy / tests: pass|fail) and,
+5. **Repo guards, when the repo has them.** Some repos ship the same fast checks their pre-push hook
+   and PR lint job run. Run each one that exists; skip it silently when it doesn't. In
+   sportsdataverse-py, `tools/hooks/run_guards.py` runs the `guard`-marked top-level
+   `tests/test_*.py` modules (about 30 s; extra arguments go to pytest), and
+   `tools/run_mutants.py --dry-run` checks that every mutation-registry row's snippet and test path
+   still resolve, and runs no mutant:
+
+   ```sh
+   [ -f tools/hooks/run_guards.py ] && uv run --frozen python tools/hooks/run_guards.py
+   m=$(git ls-files -- '*run_mutants.py' | head -n 1)   # tools/run_mutants.py in sdv-py
+   [ -n "$m" ] && uv run --frozen python "$m" --dry-run
+   ```
+
+6. **Report** a one-line verdict per stage (ruff / mypy / tests / guards / mutants: pass|fail|skipped) and,
    on any failure, the specific file:line. This is a sanity sweep — surface
    problems, don't auto-fix beyond ruff's own `--fix`.
 
@@ -561,6 +574,7 @@ python <toolkit>/skills/sdv-ship/scripts/ci_wait.py <owner/repo> --pr <N>    # d
 | `conflict` (2) | Merge the base branch first: a conflicting PR starts no `pull_request` workflows. |
 | `bots-unaddressed` (5) | Answer the listed bot threads (Phase 5), push, then run it again: with `--self-reviewed <new head SHA>` once the fix commits had their self-review, or with `--copilot never` just to wait for CI. Never rerun `--copilot auto` after fixing Copilot's own threads. |
 | `self-review-first` (9) | A review bot is rate-limited, the other hasn't reviewed the head, and `--self-reviewed` doesn't name the current head. Run the two self-review rounds above, push their fixes, and rerun with `--self-reviewed <that head SHA>`; Copilot is not requested, and the script waits for CI. |
+| `main-red` (10) | The PR is otherwise `ready`/`ready-capped`, but the base branch's head commit is red: a latest completed check run or commit status failed (only the required checks count when branch protection or a ruleset lists any). The red checks are listed as `MAIN RED: <base>@<sha>: <check>`. Don't merge onto it: wait for the base to go green, or fix it first. If this PR is that fix, rerun with `--fixes-main`; the verdict is then `ready`/`ready-capped`, with the red checks still listed. |
 | `self-review` (8) | Only with an explicit `--copilot auto`/`ask`: Copilot can't review (out of premium credits, or it already refused). Run the self-review above and push its fixes, then wait for CI with `--copilot never`. |
 | `ask-user` (4) | Only with an explicit `--copilot auto`/`ask`: the acting login may lack Copilot review. Ask the user whether to request a Copilot review. |
 | `timeout` (3), `error` (6) | Report it. Don't merge on it. |
@@ -577,7 +591,7 @@ retry or merge past a red gate.
 
 ## Phase 7 — Merge
 
-1. **Merge once `ci_wait.py` says `ready` or `ready-capped` (Phase 6), the bot threads (Phase 5) are
+1. **Merge once `ci_wait.py` says `ready` or `ready-capped` (Phase 6; never on `main-red`, unless the PR fixes the base and ran with `--fixes-main`), the bot threads (Phase 5) are
    answered, the two self-review rounds ran on this head, and any follow-ups the brief assigned to this PR are
    done.** Re-check unresolved threads right before the merge call. Ask the owner first for a release or
    republish, a history rewrite, a Game on Paper PR that puts a new feature live for users, or someone else's PR. GOP
