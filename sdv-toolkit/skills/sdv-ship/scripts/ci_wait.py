@@ -622,8 +622,7 @@ def run(
                         threads,
                     )
                 notes.append("--fixes-main: this PR fixes the red %s" % ref)
-            else:
-                notes = notes + ["MAIN PENDING: %s@%s: %s" % (ref, head[:7], n) for n in pending]
+            notes = notes + ["MAIN PENDING: %s@%s: %s" % (ref, head[:7], n) for n in pending]
         return finish(verdict, snap, notes, threads)
 
     t0 = now()  # --timeout clock: never restarts

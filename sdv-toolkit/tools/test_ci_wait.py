@@ -1234,6 +1234,13 @@ class MainRed(unittest.TestCase):
         self.assertIn("MAIN RED: main@def456: pytest", out)
         self.assertTrue(out.rstrip().endswith("VERDICT: ready"))
 
+    def test_fixes_main_also_lists_pending_checks(self):
+        main = checks(run_("pytest", "failure", id=90), run_("ruff + mypy", status="in_progress", id=93))
+        rc, out, _, _ = go(PY, self.ready_table(main_checks=main), "--fixes-main")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("MAIN RED: main@def456: pytest", out)
+        self.assertIn("MAIN PENDING: main@def456: ruff + mypy", out)
+
     def test_green_main_is_ready_and_reads_the_base_head(self):
         rc, out, fake, _ = go(PY, self.ready_table())
         self.assertEqual(rc, 0, out)
