@@ -21,12 +21,20 @@ Owner rules:
      -- or when Copilot already answered this PR with a quota refusal -- stop with
      verdict `self-review`: run a fresh-context self-review and push its fixes.
 
-  4. Never merge onto a red base. Before `ready` / `ready-capped`, read the base
-     branch's head commit (the PR's base; under --sha the default branch): its latest
-     completed check runs and commit statuses -- only the required ones when branch
-     protection or a ruleset lists any. A failure there ends in verdict `main-red`.
-     A PR that fixes the red base passes --fixes-main: the verdict stays
-     `ready` / `ready-capped` and the red checks are listed as notes.
+  4. Never merge onto a red default branch. Before `ready` / `ready-capped` on a PR
+     whose base is the default branch (or under --sha), read that branch's head commit:
+     the newest run of each check (a re-run replaces it, whatever its status) and the
+     commit statuses. Red there is a check run concluded `failure` or `timed_out`, or
+     a status in `failure` or `error`; `cancelled`, `skipped`, `neutral`,
+     `action_required` (waiting on an approval) and `stale` (retired by GitHub) are
+     not. Only the checks that gate a PR count: the required ones when branch
+     protection or a ruleset lists any, else those whose names this PR's head also
+     carries, so a scheduled-only job (a live-test cron, a nightly mutation run)
+     never blocks every PR. A red one ends in verdict `main-red` (exit 10, which does
+     not wait: rerun once the base is green); a pending one is a `MAIN PENDING:` note.
+     A PR that fixes the red base passes --fixes-main: the verdict stays `ready` /
+     `ready-capped` and the red checks are listed as notes. A stacked PR (its base is
+     another branch) is not checked: that base's head is the parent PR's.
 
 REST only (`gh api`), except this one call, made at most once per head:
 `gh pr edit --add-reviewer @copilot` (GraphQL), when the REST Copilot request did
@@ -47,8 +55,8 @@ Exit: 0 ready / ready-capped / merged, 1 failed, 2 conflict, 3 timeout, 4 ask-us
         and push its fixes; to wait for CI only, rerun with --copilot never),
       9 self-review-first (run the two self-review rounds, push, rerun with
         --self-reviewed <head SHA>; Copilot is not requested),
-      10 main-red (the PR is otherwise ready, but the base branch's head is red;
-        don't merge unless this PR fixes it: then rerun with --fixes-main).
+      10 main-red (the PR is otherwise ready, but the default branch's head is red;
+        don't merge: rerun once it is green, or with --fixes-main if this PR fixes it).
 """
 
 from __future__ import annotations
@@ -99,6 +107,9 @@ FAILED = {
     "startup_failure",
     "stale",
 }
+#: Red on the default branch's head. A cancelled, skipped or neutral run, one waiting on an
+#: approval (action_required) or one GitHub retired (stale) says nothing about the code there.
+BASE_RED = {"failure", "timed_out"}
 EXIT = {
     "ready": 0,
     "ready-capped": 0,
@@ -323,32 +334,51 @@ def red_checks(runs, statuses):
     return failed
 
 
-def base_state(gh, repo, pr, sha):
-    """(base branch, its head SHA, [red check names]) from the base head's latest completed
-    runs and statuses; only required checks count when protection or a ruleset lists any.
-    The head SHA is None when `sha` is the base head itself (nothing separate to check)."""
-    ref = ((pr or {}).get("base") or {}).get("ref")
-    if not ref:  # --sha: no PR, so the base is the default branch
-        ref = (gh.get("repos/%s" % repo) or {}).get("default_branch") or "main"
+def base_state(gh, repo, snap):
+    """(branch, head SHA, [red], [pending]) for the default branch's head, over the checks that
+    gate a PR (rule 4); None when there is nothing separate to check: a stacked PR, or the
+    waited-on SHA is that head."""
+    base = (snap.get("pr") or {}).get("base") or {}
+    default = (base.get("repo") or {}).get("default_branch")
+    if not default:  # --sha has no PR payload to read it from
+        default = (gh.get("repos/%s" % repo) or {}).get("default_branch") or "main"
+    ref = base.get("ref") or default
+    if ref != default:
+        return None
     path = quote(ref, safe="")
     branch = gh.get("repos/%s/branches/%s" % (repo, path))
     head = branch["commit"]["sha"]
-    if head == sha:
-        return ref, None, []
+    if head == snap["sha"]:
+        return None
     checks = (branch.get("protection") or {}).get("required_status_checks") or {}
-    required = set(checks.get("contexts") or [])
-    required |= {c.get("context") for c in checks.get("checks") or []}
-    for rule in gh.get_soft("repos/%s/rules/branches/%s" % (repo, path)) or []:
+    gating = set(checks.get("contexts") or [])
+    gating |= {c.get("context") for c in checks.get("checks") or []}
+    rules = gh.get_soft("repos/%s/rules/branches/%s?per_page=100" % (repo, path))
+    for rule in rules if isinstance(rules, list) else []:
         if isinstance(rule, dict) and rule.get("type") == "required_status_checks":
             params = rule.get("parameters") or {}
-            required |= {c.get("context") for c in params.get("required_status_checks") or []}
-    required.discard(None)
-    runs = latest_runs(
-        gh.get_list("repos/%s/commits/%s/check-runs?per_page=100" % (repo, head))
-    )
-    statuses = gh.get_list("repos/%s/commits/%s/status?per_page=100" % (repo, head))
-    red = red_checks(runs, statuses)
-    return ref, head, [n for n in red if n in required] if required else red
+            gating |= {c.get("context") for c in params.get("required_status_checks") or []}
+    gating.discard(None)
+    if not gating:  # nothing required: the checks this PR's head also runs are the ones that gate it
+        gating = {r["name"] for r in snap["runs"]} | {s["context"] for s in snap["statuses"]}
+    gating.discard("CodeRabbit")
+    runs = [
+        r
+        for r in latest_runs(
+            gh.get_list("repos/%s/commits/%s/check-runs?per_page=100" % (repo, head))
+        )
+        if r["name"] in gating
+    ]
+    statuses = [
+        s
+        for s in gh.get_list("repos/%s/commits/%s/status?per_page=100" % (repo, head))
+        if s["context"] in gating
+    ]
+    red = [r["name"] for r in runs if r["status"] == "completed" and r.get("conclusion") in BASE_RED]
+    red += [s["context"] for s in statuses if s["state"] in ("failure", "error")]
+    pending = [r["name"] for r in runs if r["status"] != "completed"]
+    pending += [s["context"] for s in statuses if s["state"] == "pending"]
+    return ref, head, list(dict.fromkeys(red)), list(dict.fromkeys(pending))
 
 
 def snapshot(gh, repo, n, sha):
@@ -540,22 +570,27 @@ def run(
         return EXIT[verdict]
 
     def mergeable(verdict, notes, threads=()):
-        """`ready` / `ready-capped`, unless the base head is red (owner rule 4)."""
-        ref, head, red = base_state(gh, a.repo, snap["pr"], snap["sha"])
-        if red:
-            notes = notes + ["MAIN RED: %s@%s: %s" % (ref, head[:7], n) for n in red]
-            if not a.fixes_main:
-                return finish(
-                    "main-red",
-                    snap,
-                    notes
-                    + [
-                        "ACTION: don't merge onto a red %s; wait for it to go green, or fix it first. "
-                        "If this PR is the fix, rerun with --fixes-main" % ref
-                    ],
-                    threads,
-                )
-            notes.append("--fixes-main: this PR fixes the red %s" % ref)
+        """`ready` / `ready-capped`, unless the default branch's head is red (owner rule 4)."""
+        state = base_state(gh, a.repo, snap)
+        if state:
+            ref, head, red, pending = state
+            if red:
+                notes = notes + ["MAIN RED: %s@%s: %s" % (ref, head[:7], n) for n in red]
+                if not a.fixes_main:
+                    return finish(
+                        "main-red",
+                        snap,
+                        notes
+                        + [
+                            "ACTION: don't merge onto a red %s. This verdict does not wait: once %s is green "
+                            "(or fixed first), rerun ci_wait.py. If this PR is the fix, rerun with --fixes-main"
+                            % (ref, ref)
+                        ],
+                        threads,
+                    )
+                notes.append("--fixes-main: this PR fixes the red %s" % ref)
+            else:
+                notes = notes + ["MAIN PENDING: %s@%s: %s" % (ref, head[:7], n) for n in pending]
         return finish(verdict, snap, notes, threads)
 
     t0 = now()  # --timeout clock: never restarts

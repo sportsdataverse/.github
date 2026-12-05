@@ -146,7 +146,7 @@ def routes(
             "commit": {"sha": MAIN_SHA},
             **({"protection": protection} if protection else {}),
         },
-        "%s/rules/branches/main" % base: list(rules),
+        "%s/rules/branches/main?per_page=100" % base: list(rules),
         "%s/commits/%s/check-runs?per_page=100" % (base, MAIN_SHA): main_checks
         or checks(run_("tests", id=90)),
         "%s/commits/%s/status?per_page=100" % (base, MAIN_SHA): main_status or status(),
@@ -1203,9 +1203,12 @@ class CatchUpMergeRule(unittest.TestCase):
 
 
 class MainRed(unittest.TestCase):
-    """Owner rule 4: never merge onto a red base branch, unless the PR fixes it (--fixes-main)."""
+    """Owner rule 4: never merge onto a red default branch, unless the PR fixes it (--fixes-main)."""
 
-    RED = checks(run_("tests", "failure", id=90), run_("lint", id=91))
+    RULES = "repos/%s/rules/branches/main?per_page=100" % PY
+    MAIN_RUNS = "repos/%s/commits/%s/check-runs?per_page=100" % (PY, MAIN_SHA)
+    # `pytest` also runs on the PR (GREEN), so it gates it; `lint` does not
+    RED = checks(run_("pytest", "failure", id=90), run_("lint", id=91))
 
     def ready_table(self, **kw):
         return routes(PY, checks_=GREEN, status_=status(("CodeRabbit", "success")), reviews=[review(CR)], **kw)
@@ -1213,54 +1216,107 @@ class MainRed(unittest.TestCase):
     def test_red_main_stops_with_main_red(self):
         rc, out, _, _ = go(PY, self.ready_table(main_checks=self.RED))
         self.assertEqual(rc, 10, out)
-        self.assertIn("MAIN RED: main@def456: tests", out)
+        self.assertIn("MAIN RED: main@def456: pytest", out)
         self.assertNotIn("MAIN RED: main@def456: lint", out)
+        self.assertIn("rerun ci_wait.py", out)
         self.assertIn("--fixes-main", out)
         self.assertTrue(out.rstrip().endswith("VERDICT: main-red"))
 
     def test_fixes_main_keeps_ready_and_lists_the_red_checks(self):
         rc, out, _, _ = go(PY, self.ready_table(main_checks=self.RED), "--fixes-main")
         self.assertEqual(rc, 0, out)
-        self.assertIn("MAIN RED: main@def456: tests", out)
+        self.assertIn("MAIN RED: main@def456: pytest", out)
         self.assertTrue(out.rstrip().endswith("VERDICT: ready"))
 
     def test_green_main_is_ready_and_reads_the_base_head(self):
         rc, out, fake, _ = go(PY, self.ready_table())
         self.assertEqual(rc, 0, out)
         self.assertNotIn("MAIN RED", out)
-        self.assertIn("repos/%s/commits/%s/check-runs?per_page=100" % (PY, MAIN_SHA), fake.gets)
+        self.assertIn(self.MAIN_RUNS, fake.gets)
+
+    def test_a_red_cron_only_check_on_main_does_not_block(self):
+        # sdv-py: no required checks; `live-tests-cron` and the nightly mutation shards never run on a PR
+        cron = checks(
+            run_("pytest --live (ubuntu / py3.13.2)", "failure", id=90),
+            run_("mutation registry (3/12)", "failure", id=91),
+            run_("pytest", id=92),
+        )
+        rc, out, _, _ = go(PY, self.ready_table(main_checks=cron))
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("MAIN RED", out)
+        self.assertTrue(out.rstrip().endswith("VERDICT: ready"))
+
+    def test_cancelled_skipped_neutral_action_required_stale_on_main_are_not_red(self):
+        for conclusion in ("cancelled", "skipped", "neutral", "action_required", "stale"):
+            with self.subTest(conclusion):
+                main = checks(run_("pytest", conclusion, id=90))
+                rc, out, _, _ = go(PY, self.ready_table(main_checks=main))
+                self.assertEqual(rc, 0, out)
+
+    def test_timed_out_on_main_is_red(self):
+        rc, out, _, _ = go(PY, self.ready_table(main_checks=checks(run_("pytest", "timed_out", id=90))))
+        self.assertEqual(rc, 10, out)
 
     def test_red_commit_status_on_main(self):
-        rc, out, _, _ = go(PY, self.ready_table(main_status=status(("ci/legacy", "error"))))
+        table = self.ready_table(main_status=status(("ci/legacy", "error")))
+        table["repos/%s/commits/%s/status?per_page=100" % (PY, SHA)] = status(
+            ("CodeRabbit", "success"), ("ci/legacy", "success")
+        )
+        rc, out, _, _ = go(PY, table)
         self.assertEqual(rc, 10, out)
         self.assertIn("MAIN RED: main@def456: ci/legacy", out)
 
-    def test_in_progress_and_rerun_runs_on_main_are_not_red(self):
-        main = checks(
-            run_("tests", "failure", id=90), run_("tests", "success", id=92), run_("deploy", status="in_progress", id=93)
-        )
+    def test_newest_run_wins_on_main_and_pending_is_a_note(self):
+        # a failed run then an in-progress re-run of the same job: not red, but pending
+        main = checks(run_("pytest", "failure", id=90), run_("pytest", status="in_progress", id=92))
         rc, out, _, _ = go(PY, self.ready_table(main_checks=main))
         self.assertEqual(rc, 0, out)
+        self.assertIn("MAIN PENDING: main@def456: pytest", out)
+        self.assertTrue(out.rstrip().endswith("VERDICT: ready"))
+        rerun = checks(run_("pytest", status="in_progress", id=90), run_("pytest", "failure", id=92))
+        rc, out, _, _ = go(PY, self.ready_table(main_checks=rerun))
+        self.assertEqual(rc, 10, out)
+
+    def test_red_names_are_listed_once(self):
+        main = checks(run_("pytest", "failure", id=90, suite=1), run_("pytest", "failure", id=91, suite=2))
+        rc, out, _, _ = go(PY, self.ready_table(main_checks=main))
+        self.assertEqual(rc, 10, out)
+        self.assertEqual(out.count("MAIN RED: main@def456: pytest"), 1)
 
     def test_only_required_checks_count_when_protection_lists_them(self):
         prot = {"required_status_checks": {"contexts": ["lint"], "checks": [{"context": "lint"}]}}
         rc, out, _, _ = go(PY, self.ready_table(main_checks=self.RED, protection=prot))
-        self.assertEqual(rc, 0, out)  # `tests` is red but not required
-        red_lint = checks(run_("tests", id=90), run_("lint", "failure", id=91))
+        self.assertEqual(rc, 0, out)  # `pytest` is red but not required
+        red_lint = checks(run_("pytest", id=90), run_("lint", "failure", id=91))
         rc, out, _, _ = go(PY, self.ready_table(main_checks=red_lint, protection=prot))
-        self.assertEqual(rc, 10, out)
+        self.assertEqual(rc, 10, out)  # required, even though the PR itself never ran `lint`
 
     def test_ruleset_required_checks_count(self):
         rules = [{"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "lint"}]}}]
         rc, out, _, _ = go(PY, self.ready_table(main_checks=self.RED, rules=rules))
         self.assertEqual(rc, 0, out)
 
-    def test_an_unreadable_ruleset_endpoint_falls_back_to_every_check(self):
+    def test_an_unreadable_ruleset_endpoint_falls_back_to_the_pr_checks(self):
         table = self.ready_table(main_checks=self.RED)
-        table["repos/%s/rules/branches/main" % PY] = (1, "", "HTTP 403: Upgrade to GitHub Pro")
+        table[self.RULES] = (1, "", "HTTP 403: Upgrade to GitHub Pro")
         rc, out, fake, _ = go(PY, table)
         self.assertEqual(rc, 10, out)
-        self.assertEqual(fake.gets.count("repos/%s/rules/branches/main" % PY), 1)  # one try, no retry
+        self.assertEqual(fake.gets.count(self.RULES), 1)  # one try, no retry
+
+    def test_a_failed_branch_read_is_an_error(self):
+        table = self.ready_table()
+        table["repos/%s/branches/main" % PY] = (1, "", "HTTP 404: Branch not found")
+        rc, out, _, _ = go(PY, table)
+        self.assertEqual(rc, 6, out)
+        self.assertTrue(out.rstrip().endswith("VERDICT: error"))
+
+    def test_more_than_100_check_runs_on_main_paginate(self):
+        page1 = checks(*[run_("job-%03d" % k, id=100 + k) for k in range(100)])
+        table = self.ready_table(main_checks=page1)
+        table[self.MAIN_RUNS + "&page=2"] = checks(run_("pytest", "failure", id=500))
+        rc, out, _, _ = go(PY, table)
+        self.assertEqual(rc, 10, out)
+        self.assertIn("MAIN RED: main@def456: pytest", out)
 
     def test_a_failing_pr_check_wins_over_main_red(self):
         table = routes(PY, checks_=checks(run_("pytest", "failure")), main_checks=self.RED)
@@ -1270,10 +1326,25 @@ class MainRed(unittest.TestCase):
 
     def test_ready_capped_is_gated_too(self):
         table = self.ready_table(main_checks=self.RED)
-        table["repos/%s/commits/%s/check-runs?per_page=100" % (PY, SHA)] = checks(run_("slow", status="in_progress"))
+        table["repos/%s/commits/%s/check-runs?per_page=100" % (PY, SHA)] = checks(
+            run_("pytest", status="in_progress")
+        )
         rc, out, _, _ = go(PY, table, "--cap", "1m")
         self.assertEqual(rc, 10, out)
-        self.assertIn("PENDING: slow", out)
+        self.assertIn("PENDING: pytest", out)
+
+    def test_a_stacked_pr_is_not_checked(self):
+        # a child PR on a feature branch: that branch's head is the parent PR's, failures and all
+        stacked = {**pr(), "base": {"ref": "feat/parent", "repo": {"default_branch": "main"}}}
+        rc, out, fake, _ = go(PY, self.ready_table(pr_=stacked, main_checks=self.RED))
+        self.assertEqual(rc, 0, out)
+        self.assertFalse([g for g in fake.gets if "/branches/" in g])
+
+    def test_the_default_branch_comes_from_the_pr_payload(self):
+        pr_ = {**pr(), "base": {"ref": "main", "repo": {"default_branch": "main"}}}
+        rc, out, fake, _ = go(PY, self.ready_table(pr_=pr_, main_checks=self.RED))
+        self.assertEqual(rc, 10, out)
+        self.assertNotIn("repos/%s" % PY, fake.gets)  # no extra repo read
 
     def sha_run(self, table, sha):
         clock, out, fake = Clock(T0), io.StringIO(), FakeGh(table)
@@ -1291,7 +1362,7 @@ class MainRed(unittest.TestCase):
         table = add_head(routes(PY), PY, MAIN_SHA, GREEN)
         rc, out, fake = self.sha_run(table, MAIN_SHA)
         self.assertEqual(rc, 0, out)
-        self.assertNotIn("repos/%s/rules/branches/main" % PY, fake.gets)
+        self.assertNotIn(self.RULES, fake.gets)
 
 
 if __name__ == "__main__":

@@ -176,10 +176,12 @@ changed.
    still resolve, and runs no mutant:
 
    ```sh
-   [ -f tools/hooks/run_guards.py ] && uv run --frozen python tools/hooks/run_guards.py
-   m=$(git ls-files -- '*run_mutants.py' | head -n 1)   # tools/run_mutants.py in sdv-py
-   [ -n "$m" ] && uv run --frozen python "$m" --dry-run
+   if [ -f tools/hooks/run_guards.py ]; then uv run --frozen python tools/hooks/run_guards.py; fi
+   if [ -f tools/run_mutants.py ]; then uv run --frozen python tools/run_mutants.py --dry-run; fi
    ```
+
+   Name the paths exactly: a glob such as `*run_mutants.py` also matches
+   `tests/tools/test_run_mutants.py`, which has no `__main__`, exits 0 and always reads as a pass.
 
 6. **Report** a one-line verdict per stage (ruff / mypy / tests / guards / mutants: pass|fail|skipped) and,
    on any failure, the specific file:line. This is a sanity sweep — surface
@@ -572,9 +574,9 @@ python <toolkit>/skills/sdv-ship/scripts/ci_wait.py <owner/repo> --pr <N>    # d
 | `ready-capped` (0) | Nothing failed and every bot thread is answered, but some checks are still running 15 minutes after `ci_wait` first saw the current head. That is the owner's cap: merge without waiting longer. A push restarts the clock, and the cap only fires once the bot threads are answered. The still-pending jobs are listed. |
 | `failed` (1) | Read the named job, fix it and loop back to Phase 1. Never merge past a failure. |
 | `conflict` (2) | Merge the base branch first: a conflicting PR starts no `pull_request` workflows. |
+| `main-red` (10) | The PR is otherwise `ready`/`ready-capped`, but the default branch's head commit is red. Red is a check whose newest run (a re-run replaces it, whatever its status) concluded `failure` or `timed_out`, or a commit status in `failure` or `error`; `cancelled`, `skipped`, `neutral`, `action_required` and `stale` are not. Only checks that gate a PR count: the required ones when branch protection or a ruleset lists any, otherwise those this PR's head also runs, so a scheduled-only job (a live-test cron, a nightly mutation shard) never blocks. The red checks are listed as `MAIN RED: <branch>@<sha>: <check>`. Don't merge. **Exit 10 does not wait:** once the default branch is green (or you fixed it first), run `ci_wait.py` again. If this PR is the fix, rerun with `--fixes-main`; the verdict is then `ready`/`ready-capped`, with the red checks still listed. A pending gating check on the default branch is only a `MAIN PENDING:` note on `ready`. A stacked PR (base is not the default branch) is not checked. |
 | `bots-unaddressed` (5) | Answer the listed bot threads (Phase 5), push, then run it again: with `--self-reviewed <new head SHA>` once the fix commits had their self-review, or with `--copilot never` just to wait for CI. Never rerun `--copilot auto` after fixing Copilot's own threads. |
 | `self-review-first` (9) | A review bot is rate-limited, the other hasn't reviewed the head, and `--self-reviewed` doesn't name the current head. Run the two self-review rounds above, push their fixes, and rerun with `--self-reviewed <that head SHA>`; Copilot is not requested, and the script waits for CI. |
-| `main-red` (10) | The PR is otherwise `ready`/`ready-capped`, but the base branch's head commit is red: a latest completed check run or commit status failed (only the required checks count when branch protection or a ruleset lists any). The red checks are listed as `MAIN RED: <base>@<sha>: <check>`. Don't merge onto it: wait for the base to go green, or fix it first. If this PR is that fix, rerun with `--fixes-main`; the verdict is then `ready`/`ready-capped`, with the red checks still listed. |
 | `self-review` (8) | Only with an explicit `--copilot auto`/`ask`: Copilot can't review (out of premium credits, or it already refused). Run the self-review above and push its fixes, then wait for CI with `--copilot never`. |
 | `ask-user` (4) | Only with an explicit `--copilot auto`/`ask`: the acting login may lack Copilot review. Ask the user whether to request a Copilot review. |
 | `timeout` (3), `error` (6) | Report it. Don't merge on it. |
