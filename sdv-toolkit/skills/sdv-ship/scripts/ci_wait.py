@@ -22,19 +22,26 @@ Owner rules:
      verdict `self-review`: run a fresh-context self-review and push its fixes.
 
   4. Never merge onto a red default branch. Before `ready` / `ready-capped` on a PR
-     whose base is the default branch (or under --sha), read that branch's head commit:
-     the newest run of each check (a re-run replaces it, whatever its status) and the
-     commit statuses. Red there is a check run concluded `failure` or `timed_out`, or
-     a status in `failure` or `error`; `cancelled`, `skipped`, `neutral`,
+     whose base is the default branch (or under --sha), read that branch's head commit.
+     Workflow runs triggered by `schedule` or `workflow_dispatch` are dropped (their
+     check suites, found through actions/runs?head_sha=); suites of non-Actions apps
+     stay. In each remaining check suite the newest run of each job counts (a re-run
+     replaces the earlier attempt, whatever its status); the same job name in two
+     suites (two push workflows) is two checks, and either one can be red. Commit
+     statuses count too. Red is a check run concluded `failure` or `timed_out`, or a
+     status in `failure` or `error`; `cancelled`, `skipped`, `neutral`,
      `action_required` (waiting on an approval) and `stale` (retired by GitHub) are
-     not. Only the checks that gate a PR count: the required ones when branch
-     protection or a ruleset lists any, else those whose names this PR's head also
-     carries, so a scheduled-only job (a live-test cron, a nightly mutation run)
-     never blocks every PR. A red one ends in verdict `main-red` (exit 10, which does
-     not wait: rerun once the base is green); a pending one is a `MAIN PENDING:` note.
-     A PR that fixes the red base passes --fixes-main: the verdict stays `ready` /
-     `ready-capped` and the red checks are listed as notes. A stacked PR (its base is
-     another branch) is not checked: that base's head is the parent PR's.
+     not. Only checks that gate a PR count: the required ones (branch protection
+     `contexts` and `checks`, ruleset `required_status_checks`) plus the names this
+     PR's head carries that did not conclude `skipped`. When that set is empty (a PR
+     whose workflows were all path-filtered), every remaining check counts. A red one
+     ends in verdict `main-red` (exit 10, which does not wait: rerun once the branch
+     is green); a pending one is a `MAIN PENDING:` note. A PR that fixes the red
+     branch passes --fixes-main: the verdict stays `ready` / `ready-capped` and the
+     red checks are listed as notes. A stacked PR (its base is another branch) is not
+     checked: that base's head is the parent PR's. Known limits: a job renamed in the
+     PR (a matrix bump) drops the old name from the set; statuses and check runs share
+     one name space; a ruleset's `integration_id` is ignored.
 
 REST only (`gh api`), except this one call, made at most once per head:
 `gh pr edit --add-reviewer @copilot` (GraphQL), when the REST Copilot request did
@@ -107,6 +114,8 @@ FAILED = {
     "startup_failure",
     "stale",
 }
+#: Workflow-run events whose suites on the default branch's head never gate a PR.
+OFF_PR_EVENTS = {"schedule", "workflow_dispatch"}
 #: Red on the default branch's head. A cancelled, skipped or neutral run, one waiting on an
 #: approval (action_required) or one GitHub retired (stale) says nothing about the code there.
 BASE_RED = {"failure", "timed_out"}
@@ -198,7 +207,7 @@ class Gh:
         while True:
             chunk = self.get(path if page == 1 else "%s&page=%d" % (path, page))
             if isinstance(chunk, dict):  # check-runs / combined status wrap the list
-                rows = chunk.get("check_runs", chunk.get("statuses")) or []
+                rows = chunk.get("check_runs", chunk.get("statuses", chunk.get("workflow_runs"))) or []
             else:
                 rows = chunk or []
             items.extend(rows)
@@ -358,22 +367,30 @@ def base_state(gh, repo, snap):
         if isinstance(rule, dict) and rule.get("type") == "required_status_checks":
             params = rule.get("parameters") or {}
             gating |= {c.get("context") for c in params.get("required_status_checks") or []}
-    gating.discard(None)
-    if not gating:  # nothing required: the checks this PR's head also runs are the ones that gate it
-        gating = {r["name"] for r in snap["runs"]} | {s["context"] for s in snap["statuses"]}
-    gating.discard("CodeRabbit")
+    # plus what this PR's head runs: required checks are often PR-only jobs
+    gating |= {r["name"] for r in snap["runs"] if r.get("conclusion") != "skipped"}
+    gating |= {s["context"] for s in snap["statuses"]}
+    gating -= {None, "CodeRabbit"}
+    off_pr = {  # check suites of scheduled / manually dispatched workflow runs
+        w.get("check_suite_id")
+        for w in gh.get_list("repos/%s/actions/runs?head_sha=%s&per_page=100" % (repo, head))
+        if w.get("event") in OFF_PR_EVENTS
+    }
     runs = [
         r
         for r in latest_runs(
             gh.get_list("repos/%s/commits/%s/check-runs?per_page=100" % (repo, head))
         )
-        if r["name"] in gating
+        if (r.get("check_suite") or {}).get("id") not in off_pr
     ]
     statuses = [
         s
         for s in gh.get_list("repos/%s/commits/%s/status?per_page=100" % (repo, head))
-        if s["context"] in gating
+        if s["context"] != "CodeRabbit"
     ]
+    if gating:  # empty: every workflow of the PR was path-filtered, so every remaining check counts
+        runs = [r for r in runs if r["name"] in gating]
+        statuses = [s for s in statuses if s["context"] in gating]
     red = [r["name"] for r in runs if r["status"] == "completed" and r.get("conclusion") in BASE_RED]
     red += [s["context"] for s in statuses if s["state"] in ("failure", "error")]
     pending = [r["name"] for r in runs if r["status"] != "completed"]
