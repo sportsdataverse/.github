@@ -176,10 +176,11 @@ changed.
    still resolve, and runs no mutant:
 
    ```sh
-   if [ -f tools/hooks/run_guards.py ]; then uv run --frozen python tools/hooks/run_guards.py; fi
-   if [ -f tools/run_mutants.py ]; then uv run --frozen python tools/run_mutants.py --dry-run; fi
+   if git ls-files --error-unmatch tools/hooks/run_guards.py >/dev/null 2>&1; then uv run --frozen python tools/hooks/run_guards.py; fi
+   if git ls-files --error-unmatch tools/run_mutants.py >/dev/null 2>&1; then uv run --frozen python tools/run_mutants.py --dry-run; fi
    ```
 
+   Only a tracked script runs (`git ls-files --error-unmatch`), so a stray untracked copy is never executed.
    Name the paths exactly: a glob such as `*run_mutants.py` also matches
    `tests/tools/test_run_mutants.py`, which has no `__main__`, exits 0 and always reads as a pass.
 
