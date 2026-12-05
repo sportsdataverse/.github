@@ -1510,6 +1510,16 @@ class MainRed(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertEqual(fake.gets.count(self.RULES), 1)
 
+    def test_a_garbled_rulesets_reply_is_read_again_not_dropped(self):
+        # a 200 with a garbled body must not read as "no rulesets" (fail open): get() reads it again
+        rules = [{"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "lint"}]}}]
+        table = self.ready_table(main_checks=self.RED_LINT)
+        table[self.RULES] = Seq((0, "{not json", ""), (0, json.dumps(rules), ""))
+        rc, out, fake, _ = go(PY, table)
+        self.assertEqual(rc, 10, out)
+        self.assertIn("MAIN RED: main@def456: lint", out)
+        self.assertEqual(fake.gets.count(self.RULES), 2)
+
     def test_a_failed_rulesets_read_fails_closed(self):
         # only the no-rulesets-on-this-plan 403 reads as "none"; anything else is an error
         table = self.ready_table()

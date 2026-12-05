@@ -66,9 +66,11 @@ Owner rules:
        are not `push`, `release` or `merge_group`, and so are a `pull_request` suite
        whose commit reached the default branch by a fast-forward push and
        `deployment_status`, `check_run` and `status` runs.
-     - Known limit (blocks): a `release` run that failed for a reason other than the
-       code (the version already exists on PyPI) is not cleared by a rerun; it blocks
-       until a new push to the default branch, or the PR passes --fixes-main.
+     - Known limit (blocks): a `release` or tag-`push` publish run that failed for a
+       reason other than the code (the version already exists on PyPI), when its job
+       name gates (it is required, it is on the PR's head, or the PR is fully
+       path-filtered), is not cleared by a rerun; it blocks until a new push to the
+       default branch, or the PR passes --fixes-main.
 
 REST only (`gh api`), except this one call, made at most once per head:
 `gh pr edit --add-reviewer @copilot` (GraphQL), when the REST Copilot request did
