@@ -38,6 +38,11 @@ on:
 jobs:
   orphan-scripts:
     runs-on: ${{ fromJSON(inputs.runs-on) }}
+    # Read-only token, and a cap so a hung run cannot hold a self-hosted runner
+    # for the 6-hour default.
+    permissions:
+      contents: read
+    timeout-minutes: 15
     steps:
       # Shallow + sparse: the callers include -raw repos carrying 175k+ captured
       # payloads, and a full checkout there ran for over ten minutes before this.
