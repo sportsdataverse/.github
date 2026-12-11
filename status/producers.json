@@ -257,10 +257,10 @@
    "sport": "baseball",
    "packages": ["baseballr", "sportsdataverse-py"],
    "raw_repo": null,
-   "schedule": "MLB models daily Apr-Oct; college baseball dispatched in season (Feb-Jun)",
+   "schedule": "MLB models daily Apr-Oct; college baseball from the Python stage 07 producer (sdv-orch); the R daily_ncaa_baseball.yml is disabled, kept as a manual fallback",
    "season": {"start": "02-13", "end": "11-02"},
    "stale_after_days": 7,
-   "update_workflows": ["mlb_models_cron.yml", "daily_ncaa_baseball.yml"],
+   "update_workflows": ["mlb_models_cron.yml"],
    "through_tags": ["mlb_pbp", "ncaa_baseball_pbp"]
   },
   {
