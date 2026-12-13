@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-12T02:42:38.389012+00:00",
+ "generated_at": "2026-12-13T01:24:05.624037+00:00",
  "packages": [
   {
    "badge_dir": "cfbfastR",
@@ -9,47 +9,47 @@
    "workflows": [
     {
      "badge": "cfbfastR/wf-R-CMD-check.json",
-     "completed_at": "2026-12-05T19:38:30Z",
+     "completed_at": "2026-12-12T13:15:29Z",
      "conclusion": "success",
-     "created_at": "2026-12-05T19:13:39Z",
+     "created_at": "2026-12-12T12:50:20Z",
      "event": "push",
      "file": ".github/workflows/R-CMD-check.yaml",
      "name": "R-CMD-check",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfbfastR/actions/runs/47558352942"
+     "url": "https://github.com/sportsdataverse/cfbfastR/actions/runs/48976281230"
     },
     {
      "badge": "cfbfastR/wf-api-sync.json",
-     "completed_at": "2026-12-11T04:07:45Z",
+     "completed_at": "2026-12-12T12:50:36Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T04:07:30Z",
-     "event": "schedule",
+     "created_at": "2026-12-12T12:50:20Z",
+     "event": "push",
      "file": ".github/workflows/api-sync.yaml",
      "name": "api-sync",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfbfastR/actions/runs/48710866640"
+     "url": "https://github.com/sportsdataverse/cfbfastR/actions/runs/48976281560"
     },
     {
      "badge": "cfbfastR/wf-pkgdown.json",
-     "completed_at": "2026-12-05T19:39:29Z",
+     "completed_at": "2026-12-12T13:14:48Z",
      "conclusion": "success",
-     "created_at": "2026-12-05T19:13:39Z",
+     "created_at": "2026-12-12T12:50:20Z",
      "event": "push",
      "file": ".github/workflows/pkgdown.yaml",
      "name": "pkgdown",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfbfastR/actions/runs/47558352848"
+     "url": "https://github.com/sportsdataverse/cfbfastR/actions/runs/48976281155"
     },
     {
      "badge": "cfbfastR/wf-rhub.json",
-     "completed_at": "2026-11-30T07:08:44Z",
-     "conclusion": "failure",
-     "created_at": "2026-11-30T04:50:54Z",
+     "completed_at": "2026-12-12T05:06:49Z",
+     "conclusion": "cancelled",
+     "created_at": "2026-12-12T03:45:40Z",
      "event": "workflow_dispatch",
      "file": ".github/workflows/rhub.yaml",
      "name": "R-hub",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfbfastR/actions/runs/46355814912"
+     "url": "https://github.com/sportsdataverse/cfbfastR/actions/runs/48926919845"
     },
     {
      "badge": "cfbfastR/wf-star-history-test.json",
@@ -64,36 +64,36 @@
     },
     {
      "badge": "cfbfastR/wf-star-history.json",
-     "completed_at": "2026-12-11T23:36:03Z",
+     "completed_at": "2026-12-12T22:16:12Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T23:35:47Z",
+     "created_at": "2026-12-12T22:15:57Z",
      "event": "schedule",
      "file": ".github/workflows/star-history.yml",
      "name": "Star history",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfbfastR/actions/runs/48899161584"
+     "url": "https://github.com/sportsdataverse/cfbfastR/actions/runs/49033245577"
     },
     {
      "badge": "cfbfastR/wf-test-coverage.json",
-     "completed_at": "2026-12-05T19:32:31Z",
+     "completed_at": "2026-12-12T13:05:04Z",
      "conclusion": "success",
-     "created_at": "2026-12-05T19:13:39Z",
+     "created_at": "2026-12-12T12:50:20Z",
      "event": "push",
      "file": ".github/workflows/test-coverage.yaml",
      "name": "test-coverage",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfbfastR/actions/runs/47558352844"
+     "url": "https://github.com/sportsdataverse/cfbfastR/actions/runs/48976281127"
     },
     {
      "badge": "cfbfastR/wf-url-check.json",
-     "completed_at": "2026-12-08T02:41:28Z",
+     "completed_at": "2026-12-12T12:51:40Z",
      "conclusion": "success",
-     "created_at": "2026-12-08T02:40:15Z",
-     "event": "schedule",
+     "created_at": "2026-12-12T12:50:19Z",
+     "event": "push",
      "file": ".github/workflows/url-check.yaml",
      "name": "url-check",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfbfastR/actions/runs/47972699005"
+     "url": "https://github.com/sportsdataverse/cfbfastR/actions/runs/48976281090"
     }
    ]
   },
@@ -105,58 +105,58 @@
    "workflows": [
     {
      "badge": "hoopR/wf-R-CMD-check.json",
-     "completed_at": "2026-12-07T17:15:38Z",
-     "conclusion": "failure",
-     "created_at": "2026-12-07T16:57:28Z",
+     "completed_at": "2026-12-12T06:50:22Z",
+     "conclusion": "success",
+     "created_at": "2026-12-12T06:32:33Z",
      "event": "push",
      "file": ".github/workflows/R-CMD-check.yaml",
      "name": "R-CMD-check",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/hoopR/actions/runs/47872808730"
+     "url": "https://github.com/sportsdataverse/hoopR/actions/runs/48942104960"
     },
     {
      "badge": "hoopR/wf-api-sync.json",
-     "completed_at": "2026-12-11T04:09:56Z",
+     "completed_at": "2026-12-12T04:11:01Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T04:09:37Z",
-     "event": "schedule",
+     "created_at": "2026-12-12T04:10:34Z",
+     "event": "push",
      "file": ".github/workflows/api-sync.yaml",
      "name": "api-sync",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/hoopR/actions/runs/48711121100"
+     "url": "https://github.com/sportsdataverse/hoopR/actions/runs/48929236082"
     },
     {
      "badge": "hoopR/wf-intl-parity.json",
-     "completed_at": "2026-12-07T17:00:33Z",
+     "completed_at": "2026-12-12T06:36:46Z",
      "conclusion": "success",
-     "created_at": "2026-12-07T16:57:28Z",
+     "created_at": "2026-12-12T06:32:33Z",
      "event": "push",
      "file": ".github/workflows/intl-parity.yaml",
      "name": "intl-parity",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/hoopR/actions/runs/47872808565"
+     "url": "https://github.com/sportsdataverse/hoopR/actions/runs/48942105157"
     },
     {
      "badge": "hoopR/wf-pkgdown.json",
-     "completed_at": "2026-12-07T17:21:02Z",
+     "completed_at": "2026-12-12T06:53:18Z",
      "conclusion": "success",
-     "created_at": "2026-12-07T16:57:28Z",
+     "created_at": "2026-12-12T06:32:33Z",
      "event": "push",
      "file": ".github/workflows/pkgdown.yaml",
      "name": "pkgdown",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/hoopR/actions/runs/47872808341"
+     "url": "https://github.com/sportsdataverse/hoopR/actions/runs/48942104933"
     },
     {
      "badge": "hoopR/wf-rhub.json",
-     "completed_at": "2026-11-30T14:12:52Z",
-     "conclusion": "cancelled",
-     "created_at": "2026-11-30T14:00:18Z",
+     "completed_at": "2026-12-12T04:54:32Z",
+     "conclusion": "success",
+     "created_at": "2026-12-12T04:36:00Z",
      "event": "workflow_dispatch",
      "file": ".github/workflows/rhub.yaml",
      "name": "R-hub",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/hoopR/actions/runs/46434183034"
+     "url": "https://github.com/sportsdataverse/hoopR/actions/runs/48931608624"
     },
     {
      "badge": "hoopR/wf-star-history-test.json",
@@ -171,36 +171,36 @@
     },
     {
      "badge": "hoopR/wf-star-history.json",
-     "completed_at": "2026-12-11T23:35:10Z",
+     "completed_at": "2026-12-12T22:15:06Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T23:34:54Z",
+     "created_at": "2026-12-12T22:14:49Z",
      "event": "schedule",
      "file": ".github/workflows/star-history.yml",
      "name": "Star history",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/hoopR/actions/runs/48899034166"
+     "url": "https://github.com/sportsdataverse/hoopR/actions/runs/49033125138"
     },
     {
      "badge": "hoopR/wf-test-coverage.json",
-     "completed_at": "2026-12-07T17:08:52Z",
+     "completed_at": "2026-12-12T06:39:10Z",
      "conclusion": "success",
-     "created_at": "2026-12-07T16:57:28Z",
+     "created_at": "2026-12-12T06:32:33Z",
      "event": "push",
      "file": ".github/workflows/test-coverage.yaml",
      "name": "test-coverage",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/hoopR/actions/runs/47872808457"
+     "url": "https://github.com/sportsdataverse/hoopR/actions/runs/48942104938"
     },
     {
      "badge": "hoopR/wf-url-check.json",
-     "completed_at": "2026-12-08T02:44:33Z",
+     "completed_at": "2026-12-12T06:34:11Z",
      "conclusion": "success",
-     "created_at": "2026-12-08T02:43:25Z",
-     "event": "schedule",
+     "created_at": "2026-12-12T06:32:33Z",
+     "event": "push",
      "file": ".github/workflows/url-check.yaml",
      "name": "url-check",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/hoopR/actions/runs/47973115698"
+     "url": "https://github.com/sportsdataverse/hoopR/actions/runs/48942105160"
     }
    ]
   },
@@ -212,36 +212,36 @@
    "workflows": [
     {
      "badge": "wehoop/wf-R-CMD-check.json",
-     "completed_at": "2026-12-07T15:33:01Z",
+     "completed_at": "2026-12-12T06:21:21Z",
      "conclusion": "success",
-     "created_at": "2026-12-07T15:17:19Z",
+     "created_at": "2026-12-12T06:06:55Z",
      "event": "push",
      "file": ".github/workflows/R-CMD-check.yaml",
      "name": "R-CMD-check",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/wehoop/actions/runs/47852201114"
+     "url": "https://github.com/sportsdataverse/wehoop/actions/runs/48939813855"
     },
     {
      "badge": "wehoop/wf-pkgdown.json",
-     "completed_at": "2026-12-07T15:32:11Z",
+     "completed_at": "2026-12-12T06:23:11Z",
      "conclusion": "success",
-     "created_at": "2026-12-07T15:17:19Z",
+     "created_at": "2026-12-12T06:06:55Z",
      "event": "push",
      "file": ".github/workflows/pkgdown.yaml",
      "name": "pkgdown",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/wehoop/actions/runs/47852201189"
+     "url": "https://github.com/sportsdataverse/wehoop/actions/runs/48939813858"
     },
     {
      "badge": "wehoop/wf-rhub.json",
-     "completed_at": "2026-11-30T15:43:22Z",
-     "conclusion": "failure",
-     "created_at": "2026-11-30T14:14:59Z",
+     "completed_at": "2026-12-12T04:47:09Z",
+     "conclusion": "success",
+     "created_at": "2026-12-12T04:36:06Z",
      "event": "workflow_dispatch",
      "file": ".github/workflows/rhub.yaml",
      "name": "R-hub",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/wehoop/actions/runs/46436840617"
+     "url": "https://github.com/sportsdataverse/wehoop/actions/runs/48931619060"
     },
     {
      "badge": "wehoop/wf-star-history-test.json",
@@ -256,25 +256,25 @@
     },
     {
      "badge": "wehoop/wf-star-history.json",
-     "completed_at": "2026-12-11T23:23:42Z",
+     "completed_at": "2026-12-12T22:05:20Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T23:23:15Z",
+     "created_at": "2026-12-12T22:04:58Z",
      "event": "schedule",
      "file": ".github/workflows/star-history.yml",
      "name": "Star history",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/wehoop/actions/runs/48897389953"
+     "url": "https://github.com/sportsdataverse/wehoop/actions/runs/49032135303"
     },
     {
      "badge": "wehoop/wf-test-coverage.json",
-     "completed_at": "2026-12-07T15:22:48Z",
+     "completed_at": "2026-12-12T06:15:53Z",
      "conclusion": "success",
-     "created_at": "2026-12-07T15:17:19Z",
+     "created_at": "2026-12-12T06:06:55Z",
      "event": "push",
      "file": ".github/workflows/test-coverage.yaml",
      "name": "test-coverage",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/wehoop/actions/runs/47852201115"
+     "url": "https://github.com/sportsdataverse/wehoop/actions/runs/48939813859"
     },
     {
      "badge": "wehoop/wf-urlchecker.json",
@@ -297,14 +297,14 @@
    "workflows": [
     {
      "badge": "fastRhockey/wf-R-CMD-check.json",
-     "completed_at": "2026-12-11T19:56:10Z",
+     "completed_at": "2026-12-12T06:12:10Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T19:30:32Z",
-     "event": "push",
+     "created_at": "2026-12-12T05:59:31Z",
+     "event": "schedule",
      "file": ".github/workflows/R-CMD-check.yaml",
      "name": "R-CMD-check",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/fastRhockey/actions/runs/48858919109"
+     "url": "https://github.com/sportsdataverse/fastRhockey/actions/runs/48939126521"
     },
     {
      "badge": "fastRhockey/wf-example-timing.json",
@@ -319,14 +319,14 @@
     },
     {
      "badge": "fastRhockey/wf-pkgdown.json",
-     "completed_at": "2026-12-11T19:45:20Z",
+     "completed_at": "2026-12-12T04:38:27Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T19:30:32Z",
+     "created_at": "2026-12-12T04:24:39Z",
      "event": "push",
      "file": ".github/workflows/pkgdown.yaml",
      "name": "pkgdown",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/fastRhockey/actions/runs/48858919209"
+     "url": "https://github.com/sportsdataverse/fastRhockey/actions/runs/48930562296"
     },
     {
      "badge": "fastRhockey/wf-rhub.json",
@@ -341,25 +341,25 @@
     },
     {
      "badge": "fastRhockey/wf-star-history.json",
-     "completed_at": "2026-12-11T23:22:33Z",
+     "completed_at": "2026-12-12T22:04:03Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T23:22:17Z",
+     "created_at": "2026-12-12T22:03:38Z",
      "event": "schedule",
      "file": ".github/workflows/star-history.yml",
      "name": "Star history",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/fastRhockey/actions/runs/48897252276"
+     "url": "https://github.com/sportsdataverse/fastRhockey/actions/runs/49032005581"
     },
     {
      "badge": "fastRhockey/wf-test-coverage.json",
-     "completed_at": "2026-12-11T19:35:03Z",
+     "completed_at": "2026-12-12T04:29:17Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T19:30:33Z",
+     "created_at": "2026-12-12T04:24:39Z",
      "event": "push",
      "file": ".github/workflows/test-coverage.yaml",
      "name": "test-coverage",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/fastRhockey/actions/runs/48858920494"
+     "url": "https://github.com/sportsdataverse/fastRhockey/actions/runs/48930562301"
     },
     {
      "badge": "fastRhockey/wf-urlchecker.json",
@@ -382,14 +382,14 @@
    "workflows": [
     {
      "badge": "baseballr/wf-R-CMD-check.json",
-     "completed_at": "2026-12-11T12:21:54Z",
-     "conclusion": "success",
-     "created_at": "2026-12-11T12:10:34Z",
-     "event": "push",
+     "completed_at": "2026-12-12T06:17:24Z",
+     "conclusion": "failure",
+     "created_at": "2026-12-12T06:01:06Z",
+     "event": "schedule",
      "file": ".github/workflows/R-CMD-check.yaml",
      "name": "R-CMD-check",
      "state": "active",
-     "url": "https://github.com/BillPetti/baseballr/actions/runs/48779881050"
+     "url": "https://github.com/BillPetti/baseballr/actions/runs/48939284884"
     },
     {
      "badge": "baseballr/wf-pkgdown.json",
@@ -434,14 +434,14 @@
    "workflows": [
     {
      "badge": "softballR/wf-star-history.json",
-     "completed_at": "2026-12-11T23:37:14Z",
+     "completed_at": "2026-12-12T22:17:24Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T23:36:56Z",
+     "created_at": "2026-12-12T22:17:03Z",
      "event": "schedule",
      "file": ".github/workflows/star-history.yml",
      "name": "Star history",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/softballR/actions/runs/48899317313"
+     "url": "https://github.com/sportsdataverse/softballR/actions/runs/49033355410"
     },
     {
      "badge": "softballR/wf-test-coverage.json",
@@ -464,25 +464,25 @@
    "workflows": [
     {
      "badge": "oddsapiR/wf-R-CMD-check.json",
-     "completed_at": "2026-12-04T21:17:45Z",
+     "completed_at": "2026-12-12T06:17:56Z",
      "conclusion": "success",
-     "created_at": "2026-12-04T21:04:48Z",
+     "created_at": "2026-12-12T06:00:03Z",
      "event": "schedule",
      "file": ".github/workflows/R-CMD-check.yaml",
      "name": "R-CMD-check",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/oddsapiR/actions/runs/47425008628"
+     "url": "https://github.com/sportsdataverse/oddsapiR/actions/runs/48939172977"
     },
     {
      "badge": "oddsapiR/wf-pkgdown.json",
-     "completed_at": "2026-11-30T14:31:50Z",
+     "completed_at": "2026-12-12T04:13:03Z",
      "conclusion": "success",
-     "created_at": "2026-11-30T14:28:26Z",
+     "created_at": "2026-12-12T04:10:27Z",
      "event": "push",
      "file": ".github/workflows/pkgdown.yaml",
      "name": "pkgdown",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/oddsapiR/actions/runs/46439331951"
+     "url": "https://github.com/sportsdataverse/oddsapiR/actions/runs/48929225052"
     },
     {
      "badge": "oddsapiR/wf-rhub.json",
@@ -497,25 +497,25 @@
     },
     {
      "badge": "oddsapiR/wf-star-history.json",
-     "completed_at": "2026-12-11T23:32:52Z",
+     "completed_at": "2026-12-12T22:12:58Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T23:32:39Z",
+     "created_at": "2026-12-12T22:12:43Z",
      "event": "schedule",
      "file": ".github/workflows/star-history.yml",
      "name": "Star history",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/oddsapiR/actions/runs/48898720867"
+     "url": "https://github.com/sportsdataverse/oddsapiR/actions/runs/49032917023"
     },
     {
      "badge": "oddsapiR/wf-test-coverage.json",
-     "completed_at": "2026-11-30T14:30:00Z",
+     "completed_at": "2026-12-12T04:11:56Z",
      "conclusion": "success",
-     "created_at": "2026-11-30T14:28:26Z",
+     "created_at": "2026-12-12T04:10:27Z",
      "event": "push",
      "file": ".github/workflows/test-coverage.yaml",
      "name": "test-coverage",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/oddsapiR/actions/runs/46439332504"
+     "url": "https://github.com/sportsdataverse/oddsapiR/actions/runs/48929224891"
     }
    ]
   },
@@ -527,14 +527,14 @@
    "workflows": [
     {
      "badge": "cfbseedR/wf-R-CMD-check.json",
-     "completed_at": "2026-12-04T21:30:29Z",
+     "completed_at": "2026-12-12T06:14:19Z",
      "conclusion": "success",
-     "created_at": "2026-12-04T21:05:19Z",
+     "created_at": "2026-12-12T06:01:01Z",
      "event": "schedule",
      "file": ".github/workflows/R-CMD-check.yaml",
      "name": "R-CMD-check",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfbseedR/actions/runs/47425093168"
+     "url": "https://github.com/sportsdataverse/cfbseedR/actions/runs/48939277311"
     },
     {
      "badge": "cfbseedR/wf-pkgdown.json",
@@ -560,14 +560,14 @@
     },
     {
      "badge": "cfbseedR/wf-star-history.json",
-     "completed_at": "2026-12-11T23:37:52Z",
+     "completed_at": "2026-12-12T22:17:48Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T23:37:31Z",
+     "created_at": "2026-12-12T22:17:33Z",
      "event": "schedule",
      "file": ".github/workflows/star-history.yml",
      "name": "Star history",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfbseedR/actions/runs/48899400366"
+     "url": "https://github.com/sportsdataverse/cfbseedR/actions/runs/49033406375"
     },
     {
      "badge": "cfbseedR/wf-test-coverage.json",
@@ -590,58 +590,58 @@
    "workflows": [
     {
      "badge": "cfb4th/wf-R-CMD-check.json",
-     "completed_at": "2026-12-04T21:19:52Z",
+     "completed_at": "2026-12-12T06:20:27Z",
      "conclusion": "success",
-     "created_at": "2026-12-04T21:04:03Z",
-     "event": "schedule",
+     "created_at": "2026-12-12T06:07:03Z",
+     "event": "push",
      "file": ".github/workflows/R-CMD-check.yaml",
      "name": "R-CMD-check",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfb4th/actions/runs/47424886790"
+     "url": "https://github.com/sportsdataverse/cfb4th/actions/runs/48939826971"
     },
     {
      "badge": "cfb4th/wf-pkgdown.json",
-     "completed_at": "2026-12-03T12:40:52Z",
+     "completed_at": "2026-12-12T06:10:08Z",
      "conclusion": "success",
-     "created_at": "2026-12-03T12:37:45Z",
+     "created_at": "2026-12-12T06:07:03Z",
      "event": "push",
      "file": ".github/workflows/pkgdown.yaml",
      "name": "pkgdown",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfb4th/actions/runs/47107497016"
+     "url": "https://github.com/sportsdataverse/cfb4th/actions/runs/48939826959"
     },
     {
      "badge": "cfb4th/wf-rhub.json",
-     "completed_at": "2026-11-06T09:09:48Z",
-     "conclusion": "success",
-     "created_at": "2026-11-06T08:19:49Z",
+     "completed_at": "2026-12-12T05:06:52Z",
+     "conclusion": "cancelled",
+     "created_at": "2026-12-12T04:23:51Z",
      "event": "workflow_dispatch",
      "file": ".github/workflows/rhub.yaml",
      "name": "R-hub",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfb4th/actions/runs/42186888605"
+     "url": "https://github.com/sportsdataverse/cfb4th/actions/runs/48930489645"
     },
     {
      "badge": "cfb4th/wf-star-history.json",
-     "completed_at": "2026-12-11T23:40:19Z",
+     "completed_at": "2026-12-12T22:21:47Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T23:40:01Z",
+     "created_at": "2026-12-12T22:21:28Z",
      "event": "schedule",
      "file": ".github/workflows/star-history.yml",
      "name": "Star history",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfb4th/actions/runs/48899739941"
+     "url": "https://github.com/sportsdataverse/cfb4th/actions/runs/49033794708"
     },
     {
      "badge": "cfb4th/wf-test-coverage.json",
-     "completed_at": "2026-12-03T12:39:43Z",
+     "completed_at": "2026-12-12T06:13:28Z",
      "conclusion": "success",
-     "created_at": "2026-12-03T12:37:45Z",
+     "created_at": "2026-12-12T06:07:03Z",
      "event": "push",
      "file": ".github/workflows/test-coverage.yaml",
      "name": "test-coverage",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfb4th/actions/runs/47107496817"
+     "url": "https://github.com/sportsdataverse/cfb4th/actions/runs/48939826979"
     }
    ]
   },
@@ -653,14 +653,14 @@
    "workflows": [
     {
      "badge": "cfbplotR/wf-R-CMD-check.json",
-     "completed_at": "2026-12-04T21:16:41Z",
+     "completed_at": "2026-12-12T06:01:54Z",
      "conclusion": "success",
-     "created_at": "2026-12-04T21:01:20Z",
+     "created_at": "2026-12-12T05:58:28Z",
      "event": "schedule",
      "file": ".github/workflows/R-CMD-check.yaml",
      "name": "R-CMD-check",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfbplotR/actions/runs/47424433090"
+     "url": "https://github.com/sportsdataverse/cfbplotR/actions/runs/48939039835"
     },
     {
      "badge": "cfbplotR/wf-pkgdown.json",
@@ -675,14 +675,14 @@
     },
     {
      "badge": "cfbplotR/wf-star-history.json",
-     "completed_at": "2026-12-11T23:30:39Z",
+     "completed_at": "2026-12-12T22:11:15Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T23:30:25Z",
+     "created_at": "2026-12-12T22:10:50Z",
      "event": "schedule",
      "file": ".github/workflows/star-history.yml",
      "name": "Star history",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfbplotR/actions/runs/48898397945"
+     "url": "https://github.com/sportsdataverse/cfbplotR/actions/runs/49032726943"
     },
     {
      "badge": "cfbplotR/wf-test-coverage.json",
@@ -727,14 +727,14 @@
     },
     {
      "badge": "recruitR/wf-star-history.json",
-     "completed_at": "2026-12-11T23:25:29Z",
+     "completed_at": "2026-12-12T22:06:44Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T23:25:15Z",
+     "created_at": "2026-12-12T22:06:18Z",
      "event": "schedule",
      "file": ".github/workflows/star-history.yml",
      "name": "Star history",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/recruitR/actions/runs/48897674347"
+     "url": "https://github.com/sportsdataverse/recruitR/actions/runs/49032273079"
     },
     {
      "badge": "recruitR/wf-test-coverage.json",
@@ -757,14 +757,14 @@
    "workflows": [
     {
      "badge": "usfootballR/wf-R-CMD-check.json",
-     "completed_at": "2026-12-04T21:05:04Z",
+     "completed_at": "2026-12-12T06:01:05Z",
      "conclusion": "success",
-     "created_at": "2026-12-04T21:02:11Z",
+     "created_at": "2026-12-12T05:58:45Z",
      "event": "schedule",
      "file": ".github/workflows/R-CMD-check.yaml",
      "name": "R-CMD-check",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/usfootballR/actions/runs/47424575291"
+     "url": "https://github.com/sportsdataverse/usfootballR/actions/runs/48939062616"
     },
     {
      "badge": "usfootballR/wf-pkgdown.json",
@@ -779,14 +779,14 @@
     },
     {
      "badge": "usfootballR/wf-star-history.json",
-     "completed_at": "2026-12-11T23:42:49Z",
+     "completed_at": "2026-12-12T22:26:20Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T23:42:21Z",
+     "created_at": "2026-12-12T22:26:06Z",
      "event": "schedule",
      "file": ".github/workflows/star-history.yml",
      "name": "Star history",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/usfootballR/actions/runs/48900058770"
+     "url": "https://github.com/sportsdataverse/usfootballR/actions/runs/49034258319"
     }
    ]
   },
@@ -798,14 +798,14 @@
    "workflows": [
     {
      "badge": "sdvplotR/wf-R-CMD-check.json",
-     "completed_at": "2026-12-04T21:25:17Z",
+     "completed_at": "2026-12-12T06:14:02Z",
      "conclusion": "success",
-     "created_at": "2026-12-04T21:03:22Z",
+     "created_at": "2026-12-12T05:59:41Z",
      "event": "schedule",
      "file": ".github/workflows/R-CMD-check.yaml",
      "name": "R-CMD-check",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/sdvplotR/actions/runs/47424774244"
+     "url": "https://github.com/sportsdataverse/sdvplotR/actions/runs/48939139184"
     },
     {
      "badge": "sdvplotR/wf-automation-example.json",
@@ -864,14 +864,14 @@
     },
     {
      "badge": "sdvplotR/wf-star-history.json",
-     "completed_at": "2026-12-11T23:38:08Z",
+     "completed_at": "2026-12-12T22:18:16Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T23:37:46Z",
+     "created_at": "2026-12-12T22:18:01Z",
      "event": "schedule",
      "file": ".github/workflows/star-history.yml",
      "name": "Star history",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/sdvplotR/actions/runs/48899434997"
+     "url": "https://github.com/sportsdataverse/sdvplotR/actions/runs/49033452196"
     },
     {
      "badge": "sdvplotR/wf-test-coverage.json",
@@ -905,14 +905,14 @@
    "workflows": [
     {
      "badge": "sportsdataverse-R/wf-R-CMD-check.json",
-     "completed_at": "2026-12-04T21:08:06Z",
+     "completed_at": "2026-12-12T06:03:33Z",
      "conclusion": "success",
-     "created_at": "2026-12-04T21:01:31Z",
+     "created_at": "2026-12-12T05:58:35Z",
      "event": "schedule",
      "file": ".github/workflows/R-CMD-check.yaml",
      "name": "R-CMD-check",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/sportsdataverse-R/actions/runs/47424464998"
+     "url": "https://github.com/sportsdataverse/sportsdataverse-R/actions/runs/48939049840"
     },
     {
      "badge": "sportsdataverse-R/wf-pkgdown.json",
@@ -927,14 +927,14 @@
     },
     {
      "badge": "sportsdataverse-R/wf-star-history.json",
-     "completed_at": "2026-12-11T23:42:46Z",
+     "completed_at": "2026-12-12T22:26:30Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T23:42:32Z",
+     "created_at": "2026-12-12T22:26:18Z",
      "event": "schedule",
      "file": ".github/workflows/star-history.yml",
      "name": "Star history",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/sportsdataverse-R/actions/runs/48900082981"
+     "url": "https://github.com/sportsdataverse/sportsdataverse-R/actions/runs/49034277964"
     },
     {
      "badge": "sportsdataverse-R/wf-test-coverage.json",
@@ -957,25 +957,25 @@
    "workflows": [
     {
      "badge": "sportsdataverse-py/wf-codegen.json",
-     "completed_at": "2026-12-11T22:39:41Z",
+     "completed_at": "2026-12-12T23:06:18Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T22:28:58Z",
+     "created_at": "2026-12-12T22:55:28Z",
      "event": "push",
      "file": ".github/workflows/codegen.yml",
      "name": "codegen",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/48889363967"
+     "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/49037111856"
     },
     {
      "badge": "sportsdataverse-py/wf-conda-build.json",
-     "completed_at": "2026-12-07T18:31:46Z",
+     "completed_at": "2026-12-12T08:17:02Z",
      "conclusion": "success",
-     "created_at": "2026-12-07T18:27:38Z",
+     "created_at": "2026-12-12T08:13:11Z",
      "event": "push",
      "file": ".github/workflows/conda-build.yml",
      "name": "conda-build",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/47890871168"
+     "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/48951051109"
     },
     {
      "badge": "sportsdataverse-py/wf-deploy-gop.json",
@@ -990,25 +990,25 @@
     },
     {
      "badge": "sportsdataverse-py/wf-docs-deploy.json",
-     "completed_at": "2026-12-11T22:51:56Z",
+     "completed_at": "2026-12-12T23:17:36Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T22:28:58Z",
+     "created_at": "2026-12-12T22:55:28Z",
      "event": "push",
      "file": ".github/workflows/docs-deploy.yml",
      "name": "docs-deploy",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/48889363868"
+     "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/49037111877"
     },
     {
      "badge": "sportsdataverse-py/wf-docs-index.json",
-     "completed_at": "2026-12-11T22:30:39Z",
-     "conclusion": "success",
-     "created_at": "2026-12-11T22:28:58Z",
+     "completed_at": "2026-12-13T01:23:01Z",
+     "conclusion": "failure",
+     "created_at": "2026-12-13T01:22:11Z",
      "event": "push",
      "file": ".github/workflows/docs-index.yml",
      "name": "docs-index",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/48889363903"
+     "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/49050705583"
     },
     {
      "badge": "sportsdataverse-py/wf-great-docs.json",
@@ -1023,14 +1023,14 @@
     },
     {
      "badge": "sportsdataverse-py/wf-live-tests-cron.json",
-     "completed_at": "2026-12-11T05:20:31Z",
-     "conclusion": "success",
-     "created_at": "2026-12-11T02:16:16Z",
+     "completed_at": "2026-12-12T04:41:15Z",
+     "conclusion": "failure",
+     "created_at": "2026-12-12T02:04:38Z",
      "event": "schedule",
      "file": ".github/workflows/live-tests-cron.yml",
      "name": "live-tests-cron",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/48696796241"
+     "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/48916909327"
     },
     {
      "badge": "sportsdataverse-py/wf-live-tests.json",
@@ -1056,36 +1056,36 @@
     },
     {
      "badge": "sportsdataverse-py/wf-quality.json",
-     "completed_at": "2026-12-12T02:12:21Z",
-     "conclusion": "cancelled",
-     "created_at": "2026-12-12T00:57:38Z",
-     "event": "schedule",
+     "completed_at": "2026-12-13T01:24:14Z",
+     "conclusion": "success",
+     "created_at": "2026-12-13T01:22:11Z",
+     "event": "push",
      "file": ".github/workflows/quality.yml",
      "name": "quality",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/48909512044"
+     "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/49050705693"
     },
     {
      "badge": "sportsdataverse-py/wf-star-history.json",
-     "completed_at": "2026-12-11T23:22:00Z",
+     "completed_at": "2026-12-12T22:02:13Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T23:21:34Z",
+     "created_at": "2026-12-12T22:01:58Z",
      "event": "schedule",
      "file": ".github/workflows/star-history.yml",
      "name": "Star history",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/48897151448"
+     "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/49031841155"
     },
     {
      "badge": "sportsdataverse-py/wf-tests.json",
-     "completed_at": "2026-12-11T22:55:17Z",
+     "completed_at": "2026-12-12T23:29:48Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T22:28:58Z",
+     "created_at": "2026-12-12T22:55:28Z",
      "event": "push",
      "file": ".github/workflows/tests.yml",
      "name": "tests",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/48889363893"
+     "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/49037111891"
     },
     {
      "badge": "sportsdataverse-py/wf-theme-drift.json",
@@ -1163,14 +1163,14 @@
     },
     {
      "badge": "sportsdataverse-js/wf-star-history.json",
-     "completed_at": "2026-12-11T23:33:56Z",
+     "completed_at": "2026-12-12T22:14:10Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T23:33:37Z",
+     "created_at": "2026-12-12T22:13:52Z",
      "event": "schedule",
      "file": ".github/workflows/star-history.yml",
      "name": "Star history",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/sportsdataverse-js/actions/runs/48898855937"
+     "url": "https://github.com/sportsdataverse/sportsdataverse-js/actions/runs/49033030535"
     },
     {
      "badge": "sportsdataverse-js/wf-vendor-sync.json",
@@ -1188,8 +1188,8 @@
  ],
  "producers": [
   {
-   "age_days": 0.7,
-   "any_updated_at": "2026-12-11T18:03:34Z",
+   "age_days": 0.2,
+   "any_updated_at": "2026-12-12T22:34:32Z",
    "badge_dir": "cfbfastR-cfb-data",
    "carried_forward": false,
    "data_state": "fresh",
@@ -1307,7 +1307,7 @@
    "through_tags": [
     "espn_cfb_pbp"
    ],
-   "updated_at": "2026-12-11T09:30:28Z",
+   "updated_at": "2026-12-12T21:06:46Z",
    "workflows": [
     {
      "badge": "cfbfastR-cfb-data/wf-daily_cfb.json",
@@ -1333,14 +1333,14 @@
     },
     {
      "badge": "cfbfastR-cfb-data/wf-cfb_fpi_weekly.json",
-     "completed_at": "2026-12-11T06:54:17Z",
+     "completed_at": "2026-12-12T06:52:12Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T06:51:01Z",
+     "created_at": "2026-12-12T06:49:05Z",
      "event": "schedule",
      "file": ".github/workflows/cfb_fpi_weekly.yml",
      "name": "CFB FPI Weekly",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfbfastR-cfb-data/actions/runs/48731538433"
+     "url": "https://github.com/sportsdataverse/cfbfastR-cfb-data/actions/runs/48943584111"
     },
     {
      "badge": "cfbfastR-cfb-data/wf-cfb_recruiting_proj_cron.json",
@@ -1366,19 +1366,19 @@
     },
     {
      "badge": "cfbfastR-cfb-data/wf-espn_daily_snapshots.json",
-     "completed_at": "2026-12-11T06:31:15Z",
+     "completed_at": "2026-12-12T06:28:07Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T06:25:29Z",
+     "created_at": "2026-12-12T06:23:12Z",
      "event": "schedule",
      "file": ".github/workflows/espn_daily_snapshots.yml",
      "name": "ESPN Daily Snapshots",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfbfastR-cfb-data/actions/runs/48728182303"
+     "url": "https://github.com/sportsdataverse/cfbfastR-cfb-data/actions/runs/48941256835"
     }
    ]
   },
   {
-   "age_days": 0.2,
+   "age_days": 1.2,
    "any_updated_at": "2026-12-11T21:34:27Z",
    "badge_dir": "cfbfastR-data",
    "carried_forward": false,
@@ -1398,7 +1398,7 @@
    },
    "sport": "football",
    "stale_after_days": 12,
-   "state": "fresh",
+   "state": "failing",
    "tag_names": [
     "cfbfastR_cfb_pbp"
    ],
@@ -1411,20 +1411,20 @@
    "workflows": [
     {
      "badge": "cfbfastR-data/wf-daily_cfb.json",
-     "completed_at": "2026-12-11T21:34:47Z",
-     "conclusion": "success",
-     "created_at": "2026-12-11T20:39:48Z",
+     "completed_at": "2026-12-12T19:52:37Z",
+     "conclusion": "failure",
+     "created_at": "2026-12-12T19:26:46Z",
      "event": "schedule",
      "file": ".github/workflows/daily_cfb.yml",
      "name": "Update CFB Data",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/cfbfastR-data/actions/runs/48871157115"
+     "url": "https://github.com/sportsdataverse/cfbfastR-data/actions/runs/49016149141"
     }
    ]
   },
   {
-   "age_days": 5.4,
-   "any_updated_at": "2026-12-11T15:42:45Z",
+   "age_days": 0.4,
+   "any_updated_at": "2026-12-12T15:48:09Z",
    "badge_dir": "ncaa-mfb-football-data",
    "carried_forward": false,
    "data_state": "fresh",
@@ -1462,24 +1462,24 @@
    "through_tags": [
     "ncaa_mfb_pbp"
    ],
-   "updated_at": "2026-12-06T15:56:29Z",
+   "updated_at": "2026-12-12T15:46:33Z",
    "workflows": [
     {
      "badge": "ncaa-mfb-football-data/wf-daily_ncaa_mfb_data.json",
-     "completed_at": "2026-12-11T15:42:52Z",
+     "completed_at": "2026-12-12T15:48:19Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T15:34:23Z",
+     "created_at": "2026-12-12T15:38:04Z",
      "event": "repository_dispatch",
      "file": ".github/workflows/daily_ncaa_mfb_data.yml",
      "name": "Update NCAA MFB Data",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/ncaa-mfb-football-data/actions/runs/48815059293"
+     "url": "https://github.com/sportsdataverse/ncaa-mfb-football-data/actions/runs/48992594055"
     }
    ]
   },
   {
-   "age_days": 0.7,
-   "any_updated_at": "2026-12-11T19:41:25Z",
+   "age_days": 0.6,
+   "any_updated_at": "2026-12-12T11:20:35Z",
    "badge_dir": "nfl-data",
    "carried_forward": false,
    "data_state": "fresh",
@@ -1569,29 +1569,29 @@
    "through_tags": [
     "espn_nfl_pbp"
    ],
-   "updated_at": "2026-12-11T10:02:40Z",
+   "updated_at": "2026-12-12T11:17:25Z",
    "workflows": [
     {
      "badge": "nfl-data/wf-espn_nfl_cron.json",
-     "completed_at": "2026-12-11T10:06:31Z",
+     "completed_at": "2026-12-12T11:20:43Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T09:55:38Z",
-     "event": "schedule",
+     "created_at": "2026-12-12T11:12:02Z",
+     "event": "workflow_dispatch",
      "file": ".github/workflows/espn_nfl_cron.yml",
      "name": "espn_nfl processed-game datasets",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/nfl-data/actions/runs/48758729524"
+     "url": "https://github.com/sportsdataverse/nfl-data/actions/runs/48967268945"
     },
     {
      "badge": "nfl-data/wf-nfl_pbp_cron.json",
-     "completed_at": "2026-12-11T10:03:22Z",
+     "completed_at": "2026-12-12T10:29:52Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T09:57:02Z",
+     "created_at": "2026-12-12T10:23:29Z",
      "event": "schedule",
      "file": ".github/workflows/nfl_pbp_cron.yml",
      "name": "NFL model_pbp build + publish",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/nfl-data/actions/runs/48758943243"
+     "url": "https://github.com/sportsdataverse/nfl-data/actions/runs/48962874316"
     },
     {
      "badge": "nfl-data/wf-nfl_ratings_weekly.json",
@@ -1606,14 +1606,14 @@
     },
     {
      "badge": "nfl-data/wf-nfl_rosters_players_cron.json",
-     "completed_at": "2026-12-11T10:30:43Z",
+     "completed_at": "2026-12-12T10:41:17Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T10:28:12Z",
+     "created_at": "2026-12-12T10:38:56Z",
      "event": "schedule",
      "file": ".github/workflows/nfl_rosters_players_cron.yml",
      "name": "NFL rosters + players + player-stats + team-stats + QBR build + publish",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/nfl-data/actions/runs/48763916427"
+     "url": "https://github.com/sportsdataverse/nfl-data/actions/runs/48964271834"
     },
     {
      "badge": "nfl-data/wf-nfl_model_pipeline.json",
@@ -1629,8 +1629,8 @@
    ]
   },
   {
-   "age_days": 0.6,
-   "any_updated_at": "2026-12-11T13:05:06Z",
+   "age_days": 0.5,
+   "any_updated_at": "2026-12-12T12:49:07Z",
    "badge_dir": "nfl-ngs-data",
    "carried_forward": false,
    "data_state": "fresh",
@@ -1670,24 +1670,24 @@
    "tags": 16,
    "through_season": 2026,
    "through_tags": null,
-   "updated_at": "2026-12-11T13:05:06Z",
+   "updated_at": "2026-12-12T12:49:07Z",
    "workflows": [
     {
      "badge": "nfl-ngs-data/wf-daily_ngs.json",
-     "completed_at": "2026-12-11T13:05:19Z",
+     "completed_at": "2026-12-12T12:56:03Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T12:47:48Z",
+     "created_at": "2026-12-12T12:47:38Z",
      "event": "repository_dispatch",
      "file": ".github/workflows/daily_ngs.yml",
      "name": "Update NFL NGS Data",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/nfl-ngs-data/actions/runs/48785733046"
+     "url": "https://github.com/sportsdataverse/nfl-ngs-data/actions/runs/48976036623"
     }
    ]
   },
   {
    "age_days": 0.0,
-   "any_updated_at": "2026-12-12T02:44:18Z",
+   "any_updated_at": "2026-12-13T00:34:42Z",
    "badge_dir": "hoopR-mbb-data",
    "carried_forward": false,
    "data_state": "fresh",
@@ -1730,35 +1730,35 @@
    "through_tags": [
     "espn_mens_college_basketball_pbp"
    ],
-   "updated_at": "2026-12-12T02:26:55Z",
+   "updated_at": "2026-12-13T00:34:42Z",
    "workflows": [
     {
      "badge": "hoopR-mbb-data/wf-daily_mbb.json",
-     "completed_at": "2026-12-12T00:55:53Z",
+     "completed_at": "2026-12-13T00:35:17Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T23:57:30Z",
+     "created_at": "2026-12-12T22:46:10Z",
      "event": "schedule",
      "file": ".github/workflows/daily_mbb.yml",
      "name": "Update MBB Data",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/hoopR-mbb-data/actions/runs/48902062718"
+     "url": "https://github.com/sportsdataverse/hoopR-mbb-data/actions/runs/49036220163"
     },
     {
      "badge": "hoopR-mbb-data/wf-mbb_models_cron.json",
-     "completed_at": "2026-12-11T06:16:27Z",
+     "completed_at": "2026-12-12T06:17:29Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T06:14:56Z",
+     "created_at": "2026-12-12T06:12:58Z",
      "event": "schedule",
      "file": ".github/workflows/mbb_models_cron.yml",
      "name": "MBB Model Datasets",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/hoopR-mbb-data/actions/runs/48726802873"
+     "url": "https://github.com/sportsdataverse/hoopR-mbb-data/actions/runs/48940349826"
     }
    ]
   },
   {
-   "age_days": 0.6,
-   "any_updated_at": "2026-12-11T12:48:30Z",
+   "age_days": 0.5,
+   "any_updated_at": "2026-12-12T12:48:49Z",
    "badge_dir": "ncaa-mbb-hoops-data",
    "carried_forward": false,
    "data_state": "fresh",
@@ -1798,7 +1798,7 @@
    "through_tags": [
     "ncaa_mbb_pbp"
    ],
-   "updated_at": "2026-12-11T12:40:03Z",
+   "updated_at": "2026-12-12T12:40:20Z",
    "workflows": [
     {
      "badge": "ncaa-mbb-hoops-data/wf-ncaa_mbb_models.json",
@@ -1814,8 +1814,8 @@
    ]
   },
   {
-   "age_days": 0.0,
-   "any_updated_at": "2026-12-12T02:43:49Z",
+   "age_days": 0.5,
+   "any_updated_at": "2026-12-12T16:32:11Z",
    "badge_dir": "hoopR-nba-data",
    "carried_forward": false,
    "data_state": "fresh",
@@ -1857,24 +1857,24 @@
    "through_tags": [
     "espn_nba_pbp"
    ],
-   "updated_at": "2026-12-12T02:43:49Z",
+   "updated_at": "2026-12-12T12:32:10Z",
    "workflows": [
     {
      "badge": "hoopR-nba-data/wf-daily_nba.json",
-     "completed_at": "2026-12-12T00:21:00Z",
+     "completed_at": "2026-12-12T23:06:53Z",
      "conclusion": "success",
-     "created_at": "2026-12-12T00:05:46Z",
+     "created_at": "2026-12-12T22:53:01Z",
      "event": "schedule",
      "file": ".github/workflows/daily_nba.yml",
      "name": "Update NBA Data",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/hoopR-nba-data/actions/runs/48903141298"
+     "url": "https://github.com/sportsdataverse/hoopR-nba-data/actions/runs/49036878015"
     }
    ]
   },
   {
-   "age_days": 0.2,
-   "any_updated_at": "2026-12-12T00:12:53Z",
+   "age_days": 0.4,
+   "any_updated_at": "2026-12-12T22:57:26Z",
    "badge_dir": "hoopR-nba-stats-data",
    "carried_forward": false,
    "data_state": "fresh",
@@ -1904,6 +1904,9 @@
     "nba_stats_game_lineups",
     "nba_stats_game_lineups_pre_order_2026-12",
     "nba_stats_game_matchups",
+    "nba_stats_game_report_moments",
+    "nba_stats_game_report_shots",
+    "nba_stats_game_report_spotlights",
     "nba_stats_game_rosters",
     "nba_stats_gravity",
     "nba_stats_handle_scores",
@@ -1935,23 +1938,23 @@
     "nba_stats_team_season_stats",
     "nba_stats_zone_defense"
    ],
-   "tags": 39,
+   "tags": 42,
    "through_season": 2027,
    "through_tags": [
     "nba_stats_pbp"
    ],
-   "updated_at": "2026-12-11T20:49:39Z",
+   "updated_at": "2026-12-12T15:17:29Z",
    "workflows": [
     {
      "badge": "hoopR-nba-stats-data/wf-daily_nba_stats.json",
-     "completed_at": "2026-12-12T00:13:24Z",
+     "completed_at": "2026-12-12T22:57:45Z",
      "conclusion": "success",
-     "created_at": "2026-12-12T00:00:41Z",
+     "created_at": "2026-12-12T22:51:00Z",
      "event": "schedule",
      "file": ".github/workflows/daily_nba_stats.yml",
      "name": "Update NBA Stats Data",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/hoopR-nba-stats-data/actions/runs/48902473968"
+     "url": "https://github.com/sportsdataverse/hoopR-nba-stats-data/actions/runs/49036685476"
     },
     {
      "badge": "hoopR-nba-stats-data/wf-nba_models.json",
@@ -1979,7 +1982,7 @@
   },
   {
    "age_days": 0.1,
-   "any_updated_at": "2026-12-12T00:56:25Z",
+   "any_updated_at": "2026-12-12T23:32:32Z",
    "badge_dir": "wehoop-wbb-data",
    "carried_forward": false,
    "data_state": "fresh",
@@ -2022,18 +2025,18 @@
    "through_tags": [
     "espn_womens_college_basketball_pbp"
    ],
-   "updated_at": "2026-12-12T00:56:25Z",
+   "updated_at": "2026-12-12T23:32:32Z",
    "workflows": [
     {
      "badge": "wehoop-wbb-data/wf-daily_wbb.json",
-     "completed_at": "2026-12-12T00:55:05Z",
+     "completed_at": "2026-12-12T23:33:02Z",
      "conclusion": "success",
-     "created_at": "2026-12-12T00:16:37Z",
+     "created_at": "2026-12-12T22:57:41Z",
      "event": "schedule",
      "file": ".github/workflows/daily_wbb.yml",
      "name": "Update WBB Data",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/wehoop-wbb-data/actions/runs/48904522390"
+     "url": "https://github.com/sportsdataverse/wehoop-wbb-data/actions/runs/49037315580"
     },
     {
      "badge": "wehoop-wbb-data/wf-weekly_wbb.json",
@@ -2048,20 +2051,20 @@
     },
     {
      "badge": "wehoop-wbb-data/wf-wbb_models_cron.json",
-     "completed_at": "2026-12-11T06:18:11Z",
+     "completed_at": "2026-12-12T06:18:32Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T06:16:35Z",
+     "created_at": "2026-12-12T06:14:46Z",
      "event": "schedule",
      "file": ".github/workflows/wbb_models_cron.yml",
      "name": "WBB Model Datasets",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/wehoop-wbb-data/actions/runs/48727026139"
+     "url": "https://github.com/sportsdataverse/wehoop-wbb-data/actions/runs/48940503212"
     }
    ]
   },
   {
-   "age_days": 0.6,
-   "any_updated_at": "2026-12-11T13:08:13Z",
+   "age_days": 0.5,
+   "any_updated_at": "2026-12-12T13:08:13Z",
    "badge_dir": "ncaa-wbb-hoops-data",
    "carried_forward": false,
    "data_state": "fresh",
@@ -2101,7 +2104,7 @@
    "through_tags": [
     "ncaa_wbb_pbp"
    ],
-   "updated_at": "2026-12-11T12:59:22Z",
+   "updated_at": "2026-12-12T12:59:28Z",
    "workflows": [
     {
      "badge": "ncaa-wbb-hoops-data/wf-ncaa_wbb_models.json",
@@ -2117,7 +2120,7 @@
    ]
   },
   {
-   "age_days": 0.1,
+   "age_days": 1.1,
    "any_updated_at": "2026-12-12T00:04:57Z",
    "badge_dir": "wehoop-wnba-data",
    "carried_forward": false,
@@ -2164,14 +2167,14 @@
    "workflows": [
     {
      "badge": "wehoop-wnba-data/wf-daily_wnba.json",
-     "completed_at": "2026-12-12T00:06:10Z",
+     "completed_at": "2026-12-12T22:56:09Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T23:59:34Z",
+     "created_at": "2026-12-12T22:49:21Z",
      "event": "schedule",
      "file": ".github/workflows/daily_wnba.yml",
      "name": "Update WNBA Data",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/wehoop-wnba-data/actions/runs/48902317319"
+     "url": "https://github.com/sportsdataverse/wehoop-wnba-data/actions/runs/49036523729"
     },
     {
      "badge": "wehoop-wnba-data/wf-weekly_wnba.json",
@@ -2198,7 +2201,7 @@
    ]
   },
   {
-   "age_days": 0.4,
+   "age_days": 1.4,
    "any_updated_at": "2026-12-11T16:13:23Z",
    "badge_dir": "wehoop-wnba-stats-data",
    "carried_forward": false,
@@ -2292,8 +2295,8 @@
    ]
   },
   {
-   "age_days": 0.8,
-   "any_updated_at": "2026-12-11T09:29:09Z",
+   "age_days": 0.7,
+   "any_updated_at": "2026-12-12T09:27:55Z",
    "badge_dir": "fastRhockey-nhl-data",
    "carried_forward": false,
    "data_state": "fresh",
@@ -2340,7 +2343,7 @@
    "through_tags": [
     "nhl_pbp_full"
    ],
-   "updated_at": "2026-12-11T08:04:27Z",
+   "updated_at": "2026-12-12T08:03:52Z",
    "workflows": [
     {
      "badge": "fastRhockey-nhl-data/wf-daily_nhl_python.json",
@@ -2368,7 +2371,7 @@
   },
   {
    "age_days": 0.0,
-   "any_updated_at": "2026-12-12T02:03:33Z",
+   "any_updated_at": "2026-12-13T00:45:00Z",
    "badge_dir": "fastRhockey-pwhl-data",
    "carried_forward": false,
    "data_state": "fresh",
@@ -2387,7 +2390,7 @@
    },
    "sport": "hockey",
    "stale_after_days": 10,
-   "state": "failing",
+   "state": "fresh",
    "tag_names": [
     "pwhl_game_info",
     "pwhl_game_rosters",
@@ -2412,35 +2415,35 @@
    "through_tags": [
     "pwhl_pbp"
    ],
-   "updated_at": "2026-12-12T02:01:09Z",
+   "updated_at": "2026-12-13T00:42:42Z",
    "workflows": [
     {
      "badge": "fastRhockey-pwhl-data/wf-daily_pwhl_python.json",
-     "completed_at": "2026-12-12T02:03:50Z",
-     "conclusion": "failure",
-     "created_at": "2026-12-12T01:56:55Z",
+     "completed_at": "2026-12-13T00:45:08Z",
+     "conclusion": "success",
+     "created_at": "2026-12-13T00:39:19Z",
      "event": "schedule",
      "file": ".github/workflows/daily_pwhl_python.yml",
      "name": "Update PWHL Data (Python)",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/fastRhockey-pwhl-data/actions/runs/48916091050"
+     "url": "https://github.com/sportsdataverse/fastRhockey-pwhl-data/actions/runs/49046811429"
     },
     {
      "badge": "fastRhockey-pwhl-data/wf-pwhl_xg_cron.json",
-     "completed_at": "2026-12-11T06:53:32Z",
+     "completed_at": "2026-12-12T06:51:15Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T06:52:00Z",
+     "created_at": "2026-12-12T06:49:47Z",
      "event": "schedule",
      "file": ".github/workflows/pwhl_xg_cron.yml",
      "name": "PWHL xG",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/fastRhockey-pwhl-data/actions/runs/48731666595"
+     "url": "https://github.com/sportsdataverse/fastRhockey-pwhl-data/actions/runs/48943646085"
     }
    ]
   },
   {
-   "age_days": 7.0,
-   "any_updated_at": "2026-12-11T22:34:20Z",
+   "age_days": 7.9,
+   "any_updated_at": "2026-12-12T05:39:55Z",
    "badge_dir": "baseballr-data",
    "carried_forward": false,
    "data_state": "idle",
@@ -2491,19 +2494,19 @@
    "workflows": [
     {
      "badge": "baseballr-data/wf-mlb_models_cron.json",
-     "completed_at": "2026-12-11T22:34:30Z",
+     "completed_at": "2026-12-12T05:40:06Z",
      "conclusion": "success",
-     "created_at": "2026-12-11T19:13:11Z",
+     "created_at": "2026-12-12T04:18:50Z",
      "event": "workflow_dispatch",
      "file": ".github/workflows/mlb_models_cron.yml",
      "name": "MLB Model Datasets",
      "state": "active",
-     "url": "https://github.com/sportsdataverse/baseballr-data/actions/runs/48855817094"
+     "url": "https://github.com/sportsdataverse/baseballr-data/actions/runs/48930018416"
     }
    ]
   },
   {
-   "age_days": 11.5,
+   "age_days": 12.4,
    "any_updated_at": "2026-11-30T14:37:52Z",
    "badge_dir": "sdv-reference-data",
    "carried_forward": false,
@@ -2550,28 +2553,40 @@
  ],
  "red_workflows": [
   {
-   "badge": "game-on-paper-app/wf-purge-game-cache.json",
-   "completed_at": "2026-12-11T14:18:20Z",
-   "conclusion": "cancelled",
-   "created_at": "2026-12-11T14:18:12Z",
-   "event": "workflow_dispatch",
-   "file": ".github/workflows/purge-game-cache.yml",
-   "name": "purge-game-cache",
-   "repo": "saiemgilani/game-on-paper-app",
+   "badge": "baseballr/wf-R-CMD-check.json",
+   "completed_at": "2026-12-12T06:17:24Z",
+   "conclusion": "failure",
+   "created_at": "2026-12-12T06:01:06Z",
+   "event": "schedule",
+   "file": ".github/workflows/R-CMD-check.yaml",
+   "name": "R-CMD-check",
+   "repo": "BillPetti/baseballr",
    "state": "active",
-   "url": "https://github.com/saiemgilani/game-on-paper-app/actions/runs/48800884807"
+   "url": "https://github.com/BillPetti/baseballr/actions/runs/48939284884"
+  },
+  {
+   "badge": "cfb4th/wf-rhub.json",
+   "completed_at": "2026-12-12T05:06:52Z",
+   "conclusion": "cancelled",
+   "created_at": "2026-12-12T04:23:51Z",
+   "event": "workflow_dispatch",
+   "file": ".github/workflows/rhub.yaml",
+   "name": "R-hub",
+   "repo": "sportsdataverse/cfb4th",
+   "state": "active",
+   "url": "https://github.com/sportsdataverse/cfb4th/actions/runs/48930489645"
   },
   {
    "badge": "cfbfastR/wf-rhub.json",
-   "completed_at": "2026-11-30T07:08:44Z",
-   "conclusion": "failure",
-   "created_at": "2026-11-30T04:50:54Z",
+   "completed_at": "2026-12-12T05:06:49Z",
+   "conclusion": "cancelled",
+   "created_at": "2026-12-12T03:45:40Z",
    "event": "workflow_dispatch",
    "file": ".github/workflows/rhub.yaml",
    "name": "R-hub",
    "repo": "sportsdataverse/cfbfastR",
    "state": "active",
-   "url": "https://github.com/sportsdataverse/cfbfastR/actions/runs/46355814912"
+   "url": "https://github.com/sportsdataverse/cfbfastR/actions/runs/48926919845"
   },
   {
    "badge": "cfbfastR-cfb-data/wf-cfb_recruiting_proj_cron.json",
@@ -2610,6 +2625,18 @@
    "url": "https://github.com/sportsdataverse/cfbfastR-cfb-raw/actions/runs/33256748632"
   },
   {
+   "badge": "cfbfastR-data/wf-daily_cfb.json",
+   "completed_at": "2026-12-12T19:52:37Z",
+   "conclusion": "failure",
+   "created_at": "2026-12-12T19:26:46Z",
+   "event": "schedule",
+   "file": ".github/workflows/daily_cfb.yml",
+   "name": "Update CFB Data",
+   "repo": "sportsdataverse/cfbfastR-data",
+   "state": "active",
+   "url": "https://github.com/sportsdataverse/cfbfastR-data/actions/runs/49016149141"
+  },
+  {
    "badge": "fastRhockey/wf-rhub.json",
    "completed_at": "2026-12-12T02:30:25Z",
    "conclusion": "cancelled",
@@ -2644,42 +2671,6 @@
    "repo": "sportsdataverse/fastRhockey-nhl-data",
    "state": "active",
    "url": "https://github.com/sportsdataverse/fastRhockey-nhl-data/actions/runs/43147042866"
-  },
-  {
-   "badge": "fastRhockey-pwhl-data/wf-daily_pwhl_python.json",
-   "completed_at": "2026-12-12T02:03:50Z",
-   "conclusion": "failure",
-   "created_at": "2026-12-12T01:56:55Z",
-   "event": "schedule",
-   "file": ".github/workflows/daily_pwhl_python.yml",
-   "name": "Update PWHL Data (Python)",
-   "repo": "sportsdataverse/fastRhockey-pwhl-data",
-   "state": "active",
-   "url": "https://github.com/sportsdataverse/fastRhockey-pwhl-data/actions/runs/48916091050"
-  },
-  {
-   "badge": "hoopR/wf-R-CMD-check.json",
-   "completed_at": "2026-12-07T17:15:38Z",
-   "conclusion": "failure",
-   "created_at": "2026-12-07T16:57:28Z",
-   "event": "push",
-   "file": ".github/workflows/R-CMD-check.yaml",
-   "name": "R-CMD-check",
-   "repo": "sportsdataverse/hoopR",
-   "state": "active",
-   "url": "https://github.com/sportsdataverse/hoopR/actions/runs/47872808730"
-  },
-  {
-   "badge": "hoopR/wf-rhub.json",
-   "completed_at": "2026-11-30T14:12:52Z",
-   "conclusion": "cancelled",
-   "created_at": "2026-11-30T14:00:18Z",
-   "event": "workflow_dispatch",
-   "file": ".github/workflows/rhub.yaml",
-   "name": "R-hub",
-   "repo": "sportsdataverse/hoopR",
-   "state": "active",
-   "url": "https://github.com/sportsdataverse/hoopR/actions/runs/46434183034"
   },
   {
    "badge": "hoopR-nba-stats-data/wf-nba_models.json",
@@ -2754,6 +2745,30 @@
    "url": "https://github.com/sportsdataverse/sportsdataverse-R/actions/runs/45522610121"
   },
   {
+   "badge": "sportsdataverse-py/wf-docs-index.json",
+   "completed_at": "2026-12-13T01:23:01Z",
+   "conclusion": "failure",
+   "created_at": "2026-12-13T01:22:11Z",
+   "event": "push",
+   "file": ".github/workflows/docs-index.yml",
+   "name": "docs-index",
+   "repo": "sportsdataverse/sportsdataverse-py",
+   "state": "active",
+   "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/49050705583"
+  },
+  {
+   "badge": "sportsdataverse-py/wf-live-tests-cron.json",
+   "completed_at": "2026-12-12T04:41:15Z",
+   "conclusion": "failure",
+   "created_at": "2026-12-12T02:04:38Z",
+   "event": "schedule",
+   "file": ".github/workflows/live-tests-cron.yml",
+   "name": "live-tests-cron",
+   "repo": "sportsdataverse/sportsdataverse-py",
+   "state": "active",
+   "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/48916909327"
+  },
+  {
    "badge": "sportsdataverse-py/wf-live-tests.json",
    "completed_at": "2026-11-30T11:37:46Z",
    "conclusion": "failure",
@@ -2764,18 +2779,6 @@
    "repo": "sportsdataverse/sportsdataverse-py",
    "state": "active",
    "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/46370696734"
-  },
-  {
-   "badge": "sportsdataverse-py/wf-quality.json",
-   "completed_at": "2026-12-12T02:12:21Z",
-   "conclusion": "cancelled",
-   "created_at": "2026-12-12T00:57:38Z",
-   "event": "schedule",
-   "file": ".github/workflows/quality.yml",
-   "name": "quality",
-   "repo": "sportsdataverse/sportsdataverse-py",
-   "state": "active",
-   "url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/48909512044"
   },
   {
    "badge": "sportypy/wf-docs-deploy.json",
@@ -2790,28 +2793,16 @@
    "url": "https://github.com/sportsdataverse/sportypy/actions/runs/47776001526"
   },
   {
-   "badge": "wehoop/wf-rhub.json",
-   "completed_at": "2026-11-30T15:43:22Z",
-   "conclusion": "failure",
-   "created_at": "2026-11-30T14:14:59Z",
-   "event": "workflow_dispatch",
-   "file": ".github/workflows/rhub.yaml",
-   "name": "R-hub",
-   "repo": "sportsdataverse/wehoop",
-   "state": "active",
-   "url": "https://github.com/sportsdataverse/wehoop/actions/runs/46436840617"
-  },
-  {
    "badge": "wehoop-wbb-data/wf-tests.json",
-   "completed_at": "2026-12-12T01:02:32Z",
+   "completed_at": "2026-12-12T07:42:51Z",
    "conclusion": "failure",
-   "created_at": "2026-12-12T00:59:25Z",
+   "created_at": "2026-12-12T07:40:32Z",
    "event": "push",
    "file": ".github/workflows/tests.yml",
    "name": "tests",
    "repo": "sportsdataverse/wehoop-wbb-data",
    "state": "active",
-   "url": "https://github.com/sportsdataverse/wehoop-wbb-data/actions/runs/48909713368"
+   "url": "https://github.com/sportsdataverse/wehoop-wbb-data/actions/runs/48948191308"
   },
   {
    "badge": "wehoop-wnba-data/wf-weekly_output_parity.json",
@@ -3255,13 +3246,6 @@
    "tag": "soccer_transfermarkt"
   },
   {
-   "assets": 134,
-   "max_season": 2026,
-   "newest_asset_at": "2026-11-27T05:42:40Z",
-   "producer": "sportsdataverse/baseballr-data",
-   "tag": "mlb_game_state"
-  },
-  {
    "assets": 329,
    "max_season": 2026,
    "newest_asset_at": "2026-11-30T14:37:34Z",
@@ -3402,13 +3386,6 @@
    "tag": "espn_cfb_model_artifacts"
   },
   {
-   "assets": 35,
-   "max_season": null,
-   "newest_asset_at": "2026-12-05T14:06:03Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "cfb_model_artifacts"
-  },
-  {
    "assets": 82,
    "max_season": 2027,
    "newest_asset_at": "2026-12-05T15:29:43Z",
@@ -3491,55 +3468,6 @@
    "newest_asset_at": "2026-12-05T21:56:43Z",
    "producer": "sportsdataverse/wehoop-wnba-stats-data",
    "tag": "wnba_stats_game_lineups_pre_order_2026-12"
-  },
-  {
-   "assets": 46,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-06T15:56:29Z",
-   "producer": "sportsdataverse/ncaa-mfb-football-data",
-   "tag": "ncaa_mfb_pbp"
-  },
-  {
-   "assets": 46,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-06T15:56:51Z",
-   "producer": "sportsdataverse/ncaa-mfb-football-data",
-   "tag": "ncaa_mfb_pbp_cfbfastr"
-  },
-  {
-   "assets": 46,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-06T15:57:04Z",
-   "producer": "sportsdataverse/ncaa-mfb-football-data",
-   "tag": "ncaa_mfb_team_stats"
-  },
-  {
-   "assets": 46,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-06T15:57:18Z",
-   "producer": "sportsdataverse/ncaa-mfb-football-data",
-   "tag": "ncaa_mfb_player_stats"
-  },
-  {
-   "assets": 46,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-06T15:57:30Z",
-   "producer": "sportsdataverse/ncaa-mfb-football-data",
-   "tag": "ncaa_mfb_drives"
-  },
-  {
-   "assets": 46,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-06T15:57:42Z",
-   "producer": "sportsdataverse/ncaa-mfb-football-data",
-   "tag": "ncaa_mfb_officials"
-  },
-  {
-   "assets": 46,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-06T15:57:54Z",
-   "producer": "sportsdataverse/ncaa-mfb-football-data",
-   "tag": "ncaa_mfb_linescore"
   },
   {
    "assets": 14,
@@ -3633,459 +3561,11 @@
    "tag": "nba_current_impact"
   },
   {
-   "assets": 46,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-09T15:51:14Z",
-   "producer": "sportsdataverse/ncaa-mfb-football-data",
-   "tag": "ncaa_mfb_schedule"
-  },
-  {
-   "assets": 34,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-09T21:58:24Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_game_matchups"
-  },
-  {
-   "assets": 43,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-10T09:41:57Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "cfb_matchup_features"
-  },
-  {
-   "assets": 14,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-10T11:44:26Z",
-   "producer": "sportsdataverse/hoopR-mbb-data",
-   "tag": "espn_mens_college_basketball_rosters"
-  },
-  {
-   "assets": 16,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T02:09:39Z",
-   "producer": "sportsdataverse/fastRhockey-pwhl-data",
-   "tag": "pwhl_rosters"
-  },
-  {
-   "assets": 22,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T02:10:03Z",
-   "producer": "sportsdataverse/fastRhockey-pwhl-data",
-   "tag": "pwhl_schedules"
-  },
-  {
-   "assets": 27,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T06:16:05Z",
-   "producer": "sportsdataverse/hoopR-mbb-data",
-   "tag": "mbb_ratings"
-  },
-  {
-   "assets": 28,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T06:16:22Z",
-   "producer": "sportsdataverse/hoopR-mbb-data",
-   "tag": "mbb_player_value"
-  },
-  {
-   "assets": 24,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T06:17:49Z",
-   "producer": "sportsdataverse/wehoop-wbb-data",
-   "tag": "wbb_ratings"
-  },
-  {
-   "assets": 20,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T06:18:07Z",
-   "producer": "sportsdataverse/wehoop-wbb-data",
-   "tag": "wbb_player_value"
-  },
-  {
    "assets": 2,
    "max_season": null,
    "newest_asset_at": "2026-12-11T06:21:00Z",
    "producer": null,
    "tag": "venues"
-  },
-  {
-   "assets": 3,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T06:27:59Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_injuries"
-  },
-  {
-   "assets": 3,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T06:28:03Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_mlb_injuries"
-  },
-  {
-   "assets": 3,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T06:28:08Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_nba_injuries"
-  },
-  {
-   "assets": 3,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T06:28:13Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_nfl_injuries"
-  },
-  {
-   "assets": 4,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T06:28:17Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_nhl_injuries"
-  },
-  {
-   "assets": 3,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T06:28:22Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_wnba_injuries"
-  },
-  {
-   "assets": 3,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T06:30:57Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_mlb_depthcharts"
-  },
-  {
-   "assets": 3,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T06:31:02Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_nba_depthcharts"
-  },
-  {
-   "assets": 3,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T06:31:06Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_nfl_depthcharts"
-  },
-  {
-   "assets": 17,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T06:53:25Z",
-   "producer": "sportsdataverse/fastRhockey-pwhl-data",
-   "tag": "pwhl_xg_pbp"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T08:04:27Z",
-   "producer": "sportsdataverse/fastRhockey-nhl-data",
-   "tag": "nhl_pbp_full"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T08:04:39Z",
-   "producer": "sportsdataverse/fastRhockey-nhl-data",
-   "tag": "nhl_skater_boxscores"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T08:04:50Z",
-   "producer": "sportsdataverse/fastRhockey-nhl-data",
-   "tag": "nhl_goalie_boxscores"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T08:05:01Z",
-   "producer": "sportsdataverse/fastRhockey-nhl-data",
-   "tag": "nhl_team_boxscores"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T08:05:13Z",
-   "producer": "sportsdataverse/fastRhockey-nhl-data",
-   "tag": "nhl_game_info"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T08:05:24Z",
-   "producer": "sportsdataverse/fastRhockey-nhl-data",
-   "tag": "nhl_game_rosters"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T08:05:38Z",
-   "producer": "sportsdataverse/fastRhockey-nhl-data",
-   "tag": "nhl_shifts"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T08:05:49Z",
-   "producer": "sportsdataverse/fastRhockey-nhl-data",
-   "tag": "nhl_scoring"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T08:06:00Z",
-   "producer": "sportsdataverse/fastRhockey-nhl-data",
-   "tag": "nhl_penalties"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T08:06:12Z",
-   "producer": "sportsdataverse/fastRhockey-nhl-data",
-   "tag": "nhl_scratches"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T08:06:23Z",
-   "producer": "sportsdataverse/fastRhockey-nhl-data",
-   "tag": "nhl_linescore"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T08:06:35Z",
-   "producer": "sportsdataverse/fastRhockey-nhl-data",
-   "tag": "nhl_three_stars"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T08:06:46Z",
-   "producer": "sportsdataverse/fastRhockey-nhl-data",
-   "tag": "nhl_officials"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T08:06:57Z",
-   "producer": "sportsdataverse/fastRhockey-nhl-data",
-   "tag": "nhl_shots_by_period"
-  },
-  {
-   "assets": 109,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T08:07:13Z",
-   "producer": "sportsdataverse/fastRhockey-nhl-data",
-   "tag": "nhl_pbp_lite"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T08:07:24Z",
-   "producer": "sportsdataverse/fastRhockey-nhl-data",
-   "tag": "nhl_player_boxscores"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T08:07:36Z",
-   "producer": "sportsdataverse/fastRhockey-nhl-data",
-   "tag": "nhl_rosters"
-  },
-  {
-   "assets": 76,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:23:14Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_rosters"
-  },
-  {
-   "assets": 64,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T09:29:09Z",
-   "producer": "sportsdataverse/fastRhockey-nhl-data",
-   "tag": "nhl_schedules"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:30:28Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_pbp"
-  },
-  {
-   "assets": 95,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:31:54Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_team_box"
-  },
-  {
-   "assets": 95,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:31:55Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_drives"
-  },
-  {
-   "assets": 95,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:32:00Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_player_box"
-  },
-  {
-   "assets": 55,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:32:22Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_play_participants"
-  },
-  {
-   "assets": 95,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:32:49Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_betting"
-  },
-  {
-   "assets": 95,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:32:55Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_schedules"
-  },
-  {
-   "assets": 95,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:33:19Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_linescores"
-  },
-  {
-   "assets": 95,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:33:49Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_game_rosters"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:34:05Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_team"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:34:15Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_passing"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:34:40Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_rushing"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:34:49Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_receiving"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:35:00Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_defensive"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:35:12Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_turnover"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:35:39Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_drives"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:35:46Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_situational"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:35:52Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_team_gamelog"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:35:54Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "cfb_team_opponent_splits"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:35:57Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_defensive_players"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:36:00Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "cfb_metric_curves"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:36:04Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "cfb_paper_index_games"
-  },
-  {
-   "assets": 80,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:36:04Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "cfb_schedules"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:36:10Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_specialists"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:38:22Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_team_tendencies"
   },
   {
    "assets": 73,
@@ -4102,123 +3582,11 @@
    "tag": "espn_cfb_percentiles"
   },
   {
-   "assets": 85,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:40:45Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_passing"
-  },
-  {
-   "assets": 85,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:40:45Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_rushing"
-  },
-  {
-   "assets": 85,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:40:45Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_team_summaries"
-  },
-  {
-   "assets": 85,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:40:56Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_receiving"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:40:57Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "cfb_league_averages"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:41:24Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "cfb_team_adjustment_ledger"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:42:04Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "cfb_adjusted_breakdowns"
-  },
-  {
    "assets": 73,
    "max_season": 2026,
    "newest_asset_at": "2026-12-11T09:42:12Z",
    "producer": "sportsdataverse/cfbfastR-cfb-data",
    "tag": "cfb_special_teams_phase"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:42:25Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "cfb_rolling_windows"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:43:42Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "cfb_ratings_weekly"
-  },
-  {
-   "assets": 43,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:43:48Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "cfb_defense_vs_position"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:44:58Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "cfb_team_summaries_weekly"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:47:33Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_player_usage"
-  },
-  {
-   "assets": 43,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:48:31Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_position_group_usage"
-  },
-  {
-   "assets": 177,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:48:37Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_model_pbp"
-  },
-  {
-   "assets": 25,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:48:45Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "cfb_team_talent"
-  },
-  {
-   "assets": 25,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:49:06Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "cfb_returning_production"
   },
   {
    "assets": 14,
@@ -4228,536 +3596,11 @@
    "tag": "cfb_team_portal"
   },
   {
-   "assets": 43,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:49:36Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_tackles"
-  },
-  {
-   "assets": 74,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:49:43Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "cfb_ratings"
-  },
-  {
-   "assets": 43,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:50:37Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_position_group_tackles"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:51:39Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_team_usage"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:52:38Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_drive_scripting"
-  },
-  {
-   "assets": 40,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:53:37Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "cfb_matchup_line"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:53:39Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_usage_players"
-  },
-  {
-   "assets": 96,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:54:13Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_qa"
-  },
-  {
-   "assets": 43,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:54:32Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_usage_position_groups"
-  },
-  {
-   "assets": 43,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:55:25Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_usage_tackles"
-  },
-  {
-   "assets": 43,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:56:17Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_usage_position_group_tackles"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:57:04Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_usage_teams"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:57:55Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_usage_drive_scripting"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:58:48Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_st_kickers"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T09:59:40Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_st_punters"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:00:40Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_st_returners"
-  },
-  {
-   "assets": 61,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:01:36Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_st_blocks"
-  },
-  {
-   "assets": 89,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:02:07Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "nfl_team_adjustment_ledger"
-  },
-  {
-   "assets": 32,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:02:18Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "nfl_metric_curves"
-  },
-  {
-   "assets": 32,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:02:29Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "nfl_defense_vs_position"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:02:36Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_adv_st_team"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:02:40Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_pbp"
-  },
-  {
-   "assets": 51,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:02:46Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_qa"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:02:51Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_team_box"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:02:56Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_player_box"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:03:00Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_team"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:03:05Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_passing"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:03:10Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_rushing"
-  },
-  {
-   "assets": 173,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:03:13Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "nfl_model_pbp"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:03:14Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_receiving"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:03:19Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_defensive"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:03:23Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_turnover"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:03:28Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_drives"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:03:30Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_usage_st_kickers"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:03:32Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_situational"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:03:37Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_defensive_players"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:03:41Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_specialists"
-  },
-  {
-   "assets": 14,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:03:46Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_play_participants"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:03:50Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_drives"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:03:55Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_player_usage"
-  },
-  {
-   "assets": 14,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:03:59Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_position_group_usage"
-  },
-  {
-   "assets": 14,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:04:04Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_tackles"
-  },
-  {
-   "assets": 14,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:04:09Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_position_group_tackles"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:04:13Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_team_usage"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:04:18Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_drive_scripting"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:04:23Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_usage_st_punters"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:04:23Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_st_kickers"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:04:27Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_st_punters"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:04:32Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_st_returners"
-  },
-  {
-   "assets": 23,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:04:36Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_st_blocks"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:04:41Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_adv_st_team"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:04:45Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_usage_players"
-  },
-  {
-   "assets": 14,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:04:50Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_usage_position_groups"
-  },
-  {
-   "assets": 14,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:04:54Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_usage_tackles"
-  },
-  {
-   "assets": 14,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:04:59Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_usage_position_group_tackles"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:05:03Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_usage_teams"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:05:08Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_usage_drive_scripting"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:05:12Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_usage_st_kickers"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:05:15Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_usage_st_returners"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:05:17Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_usage_st_punters"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:05:22Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_usage_st_returners"
-  },
-  {
-   "assets": 23,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:05:27Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_usage_st_blocks"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:05:31Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_usage_st_team"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:05:36Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_team_tendencies"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:05:41Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_coach_tendencies"
-  },
-  {
-   "assets": 26,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:05:45Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "nfl_rolling_windows"
-  },
-  {
-   "assets": 61,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:06:10Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_usage_st_blocks"
-  },
-  {
-   "assets": 1,
-   "max_season": null,
-   "newest_asset_at": "2026-12-11T10:06:14Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "espn_nfl_coach_careers"
-  },
-  {
-   "assets": 29,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:06:24Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "nfl_paper_index_games"
-  },
-  {
-   "assets": 73,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:07:03Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "espn_cfb_usage_st_team"
-  },
-  {
    "assets": 7,
    "max_season": null,
    "newest_asset_at": "2026-12-11T10:07:47Z",
    "producer": "sportsdataverse/cfbfastR-cfb-data",
    "tag": "espn_cfb_coach_careers"
-  },
-  {
-   "assets": 29,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T10:29:25Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "nfl_rosters"
-  },
-  {
-   "assets": 5,
-   "max_season": null,
-   "newest_asset_at": "2026-12-11T10:30:08Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "nfl_player_stats"
-  },
-  {
-   "assets": 5,
-   "max_season": null,
-   "newest_asset_at": "2026-12-11T10:30:37Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "nfl_team_stats"
-  },
-  {
-   "assets": 79,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:12:07Z",
-   "producer": "sportsdataverse/hoopR-mbb-data",
-   "tag": "espn_mens_college_basketball_player_core"
-  },
-  {
-   "assets": 88,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:12:26Z",
-   "producer": "sportsdataverse/hoopR-mbb-data",
-   "tag": "espn_mens_college_basketball_schedules"
   },
   {
    "assets": 58,
@@ -4767,88 +3610,11 @@
    "tag": "ncaa_mbb_team_ids"
   },
   {
-   "assets": 80,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:30:47Z",
-   "producer": "sportsdataverse/hoopR-mbb-data",
-   "tag": "espn_mens_college_basketball_player_season_stats"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:31:55Z",
-   "producer": "sportsdataverse/ncaa-mbb-hoops-data",
-   "tag": "ncaa_mbb_schedule"
-  },
-  {
-   "assets": 80,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:32:06Z",
-   "producer": "sportsdataverse/hoopR-mbb-data",
-   "tag": "espn_mens_college_basketball_team_season_stats"
-  },
-  {
    "assets": 58,
    "max_season": 2027,
    "newest_asset_at": "2026-12-11T12:32:12Z",
    "producer": "sportsdataverse/ncaa-mbb-hoops-data",
    "tag": "ncaa_mbb_team_rosters"
-  },
-  {
-   "assets": 80,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:32:26Z",
-   "producer": "sportsdataverse/hoopR-mbb-data",
-   "tag": "espn_mens_college_basketball_standings"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:33:25Z",
-   "producer": "sportsdataverse/ncaa-mbb-hoops-data",
-   "tag": "ncaa_mbb_rosters"
-  },
-  {
-   "assets": 106,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:34:38Z",
-   "producer": "sportsdataverse/hoopR-nba-data",
-   "tag": "espn_nba_player_core"
-  },
-  {
-   "assets": 112,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:35:17Z",
-   "producer": "sportsdataverse/hoopR-nba-data",
-   "tag": "espn_nba_schedules"
-  },
-  {
-   "assets": 14,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:35:58Z",
-   "producer": "sportsdataverse/hoopR-nba-data",
-   "tag": "espn_nba_rosters"
-  },
-  {
-   "assets": 83,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:36:00Z",
-   "producer": "sportsdataverse/hoopR-mbb-data",
-   "tag": "espn_mens_college_basketball_game_rosters"
-  },
-  {
-   "assets": 107,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:36:24Z",
-   "producer": "sportsdataverse/hoopR-nba-data",
-   "tag": "espn_nba_player_season_stats"
-  },
-  {
-   "assets": 77,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:36:32Z",
-   "producer": "sportsdataverse/hoopR-mbb-data",
-   "tag": "espn_mens_college_basketball_officials"
   },
   {
    "assets": 107,
@@ -4865,69 +3631,6 @@
    "tag": "espn_nba_standings"
   },
   {
-   "assets": 107,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:37:27Z",
-   "producer": "sportsdataverse/hoopR-nba-data",
-   "tag": "espn_nba_game_rosters"
-  },
-  {
-   "assets": 107,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:37:47Z",
-   "producer": "sportsdataverse/hoopR-nba-data",
-   "tag": "espn_nba_officials"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:40:03Z",
-   "producer": "sportsdataverse/ncaa-mbb-hoops-data",
-   "tag": "ncaa_mbb_pbp"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:41:32Z",
-   "producer": "sportsdataverse/ncaa-mbb-hoops-data",
-   "tag": "ncaa_mbb_player_box"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:42:40Z",
-   "producer": "sportsdataverse/ncaa-mbb-hoops-data",
-   "tag": "ncaa_mbb_team_box"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:44:03Z",
-   "producer": "sportsdataverse/ncaa-mbb-hoops-data",
-   "tag": "ncaa_mbb_lineups"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:45:55Z",
-   "producer": "sportsdataverse/ncaa-mbb-hoops-data",
-   "tag": "ncaa_mbb_matchup_stints"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:47:20Z",
-   "producer": "sportsdataverse/ncaa-mbb-hoops-data",
-   "tag": "ncaa_mbb_possessions"
-  },
-  {
-   "assets": 31,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:48:30Z",
-   "producer": "sportsdataverse/ncaa-mbb-hoops-data",
-   "tag": "ncaa_mbb_shots"
-  },
-  {
    "assets": 41,
    "max_season": 2026,
    "newest_asset_at": "2026-12-11T12:48:38Z",
@@ -4940,13 +3643,6 @@
    "newest_asset_at": "2026-12-11T12:48:59Z",
    "producer": "sportsdataverse/nfl-ngs-data",
    "tag": "nfl_ngs_passing"
-  },
-  {
-   "assets": 27,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T12:49:21Z",
-   "producer": "sportsdataverse/nfl-ngs-data",
-   "tag": "nfl_ngs_rushing"
   },
   {
    "assets": 27,
@@ -4970,13 +3666,6 @@
    "tag": "ncaa_wbb_team_ids"
   },
   {
-   "assets": 27,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T12:50:36Z",
-   "producer": "sportsdataverse/nfl-ngs-data",
-   "tag": "nfl_ngs_leaders"
-  },
-  {
    "assets": 41,
    "max_season": 2026,
    "newest_asset_at": "2026-12-11T12:51:23Z",
@@ -4989,13 +3678,6 @@
    "newest_asset_at": "2026-12-11T12:51:38Z",
    "producer": "sportsdataverse/nfl-ngs-data",
    "tag": "nfl_ngs_gamecenter_rushers"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:51:41Z",
-   "producer": "sportsdataverse/ncaa-wbb-hoops-data",
-   "tag": "ncaa_wbb_schedule"
   },
   {
    "assets": 29,
@@ -5033,46 +3715,11 @@
    "tag": "nfl_ngs_highlights"
   },
   {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:52:57Z",
-   "producer": "sportsdataverse/ncaa-wbb-hoops-data",
-   "tag": "ncaa_wbb_rosters"
-  },
-  {
    "assets": 23,
    "max_season": 2026,
    "newest_asset_at": "2026-12-11T12:58:28Z",
    "producer": "sportsdataverse/nfl-ngs-data",
    "tag": "nfl_ngs_highlight_participation"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T12:59:22Z",
-   "producer": "sportsdataverse/ncaa-wbb-hoops-data",
-   "tag": "ncaa_wbb_pbp"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T13:00:32Z",
-   "producer": "sportsdataverse/ncaa-wbb-hoops-data",
-   "tag": "ncaa_wbb_player_box"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T13:01:47Z",
-   "producer": "sportsdataverse/ncaa-wbb-hoops-data",
-   "tag": "ncaa_wbb_team_box"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T13:03:21Z",
-   "producer": "sportsdataverse/ncaa-wbb-hoops-data",
-   "tag": "ncaa_wbb_lineups"
   },
   {
    "assets": 23,
@@ -5089,74 +3736,11 @@
    "tag": "nfl_ngs_highlight_tracking"
   },
   {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T13:05:29Z",
-   "producer": "sportsdataverse/ncaa-wbb-hoops-data",
-   "tag": "ncaa_wbb_matchup_stints"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T13:07:01Z",
-   "producer": "sportsdataverse/ncaa-wbb-hoops-data",
-   "tag": "ncaa_wbb_possessions"
-  },
-  {
-   "assets": 31,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T13:08:13Z",
-   "producer": "sportsdataverse/ncaa-wbb-hoops-data",
-   "tag": "ncaa_wbb_shots"
-  },
-  {
    "assets": 12,
    "max_season": null,
    "newest_asset_at": "2026-12-11T15:12:06Z",
    "producer": null,
    "tag": "nhl_xg_models"
-  },
-  {
-   "assets": 98,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T15:17:48Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_schedules"
-  },
-  {
-   "assets": 871,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T15:21:38Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_leaguedash"
-  },
-  {
-   "assets": 830,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T15:23:08Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_synergy"
-  },
-  {
-   "assets": 78,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T15:23:36Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_matchups"
-  },
-  {
-   "assets": 94,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T15:23:53Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_hustle"
-  },
-  {
-   "assets": 60,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T15:42:45Z",
-   "producer": "sportsdataverse/ncaa-mfb-football-data",
-   "tag": "ncaa_mfb_qa"
   },
   {
    "assets": 91,
@@ -5194,20 +3778,6 @@
    "tag": "espn_wnba_player_boxscores"
   },
   {
-   "assets": 241,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T18:02:47Z",
-   "producer": "sportsdataverse/hoopR-nba-data",
-   "tag": "nba_crosswalk"
-  },
-  {
-   "assets": 59,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T18:03:34Z",
-   "producer": "sportsdataverse/cfbfastR-cfb-data",
-   "tag": "cfb_crosswalk"
-  },
-  {
    "assets": 32,
    "max_season": 2026,
    "newest_asset_at": "2026-12-11T19:23:33Z",
@@ -5215,116 +3785,11 @@
    "tag": "nfl_ratings_weekly"
   },
   {
-   "assets": 30,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T19:32:20Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "nfl_team_summaries"
-  },
-  {
-   "assets": 30,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T19:33:26Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "nfl_passing"
-  },
-  {
-   "assets": 30,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T19:34:30Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "nfl_rushing"
-  },
-  {
-   "assets": 30,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T19:35:35Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "nfl_receiving"
-  },
-  {
-   "assets": 30,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T19:36:38Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "nfl_percentiles"
-  },
-  {
-   "assets": 30,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T19:39:20Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "nfl_player_percentiles"
-  },
-  {
-   "assets": 30,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T19:40:22Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "nfl_league_averages"
-  },
-  {
-   "assets": 30,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T19:41:25Z",
-   "producer": "sportsdataverse/nfl-data",
-   "tag": "nfl_team_opponent_splits"
-  },
-  {
-   "assets": 94,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T20:49:37Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_game_lineups"
-  },
-  {
-   "assets": 94,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T20:49:39Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_pbp"
-  },
-  {
-   "assets": 94,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T20:49:42Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_possessions"
-  },
-  {
    "assets": 54,
    "max_season": 2026,
    "newest_asset_at": "2026-12-11T21:34:27Z",
    "producer": "sportsdataverse/cfbfastR-data",
    "tag": "cfbfastR_cfb_pbp"
-  },
-  {
-   "assets": 192,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-11T22:09:30Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_player_impact"
-  },
-  {
-   "assets": 158,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T22:29:24Z",
-   "producer": "sportsdataverse/baseballr-data",
-   "tag": "mlb_hitting_models"
-  },
-  {
-   "assets": 176,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T22:32:07Z",
-   "producer": "sportsdataverse/baseballr-data",
-   "tag": "mlb_fielding_models"
-  },
-  {
-   "assets": 185,
-   "max_season": 2026,
-   "newest_asset_at": "2026-12-11T22:34:20Z",
-   "producer": "sportsdataverse/baseballr-data",
-   "tag": "mlb_pitching_models"
   },
   {
    "assets": 79,
@@ -5355,34 +3820,6 @@
    "tag": "nba_stats_game_rosters"
   },
   {
-   "assets": 8,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:09:13Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_gravity"
-  },
-  {
-   "assets": 8,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:09:23Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_handle_scores"
-  },
-  {
-   "assets": 29,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:09:33Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_injury_report"
-  },
-  {
-   "assets": 8,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:09:42Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_leverage"
-  },
-  {
    "assets": 64,
    "max_season": 2027,
    "newest_asset_at": "2026-12-12T00:09:56Z",
@@ -5404,46 +3841,11 @@
    "tag": "nba_stats_officials"
   },
   {
-   "assets": 106,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:10:33Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_player_boxscores"
-  },
-  {
-   "assets": 97,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:10:47Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_player_game_logs"
-  },
-  {
-   "assets": 97,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:11:00Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_player_season_stats"
-  },
-  {
    "assets": 95,
    "max_season": 2027,
    "newest_asset_at": "2026-12-12T00:11:10Z",
    "producer": "sportsdataverse/hoopR-nba-stats-data",
    "tag": "nba_stats_rolling_windows"
-  },
-  {
-   "assets": 97,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:11:23Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_rosters"
-  },
-  {
-   "assets": 8,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:11:33Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_shot_quality"
   },
   {
    "assets": 97,
@@ -5455,296 +3857,1906 @@
   {
    "assets": 97,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:12:01Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_standings"
-  },
-  {
-   "assets": 106,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:12:16Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_team_boxscores"
-  },
-  {
-   "assets": 97,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:12:31Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_team_game_logs"
-  },
-  {
-   "assets": 97,
-   "max_season": 2027,
    "newest_asset_at": "2026-12-12T00:12:44Z",
    "producer": "sportsdataverse/hoopR-nba-stats-data",
    "tag": "nba_stats_team_season_stats"
   },
   {
-   "assets": 8,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:12:53Z",
-   "producer": "sportsdataverse/hoopR-nba-stats-data",
-   "tag": "nba_stats_zone_defense"
+   "assets": 182,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T02:46:51Z",
+   "producer": "sportsdataverse/baseballr-data",
+   "tag": "mlb_hitting_models"
   },
   {
-   "assets": 83,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:19:59Z",
-   "producer": "sportsdataverse/hoopR-nba-data",
-   "tag": "espn_nba_shots"
+   "assets": 221,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T02:49:05Z",
+   "producer": "sportsdataverse/baseballr-data",
+   "tag": "mlb_fielding_models"
   },
   {
-   "assets": 74,
+   "assets": 221,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T02:51:22Z",
+   "producer": "sportsdataverse/baseballr-data",
+   "tag": "mlb_pitching_models"
+  },
+  {
+   "assets": 149,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T05:39:55Z",
+   "producer": "sportsdataverse/baseballr-data",
+   "tag": "mlb_game_state"
+  },
+  {
+   "assets": 27,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:35:24Z",
+   "newest_asset_at": "2026-12-12T06:17:09Z",
    "producer": "sportsdataverse/hoopR-mbb-data",
-   "tag": "espn_mens_college_basketball_shots"
+   "tag": "mbb_ratings"
   },
   {
-   "assets": 76,
+   "assets": 28,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:41:32Z",
-   "producer": "sportsdataverse/wehoop-wbb-data",
-   "tag": "espn_womens_college_basketball_player_core"
-  },
-  {
-   "assets": 91,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:41:49Z",
-   "producer": "sportsdataverse/wehoop-wbb-data",
-   "tag": "espn_womens_college_basketball_schedules"
-  },
-  {
-   "assets": 76,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:41:50Z",
-   "producer": "sportsdataverse/wehoop-wbb-data",
-   "tag": "espn_womens_college_basketball_team_boxscores"
-  },
-  {
-   "assets": 77,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:42:19Z",
-   "producer": "sportsdataverse/wehoop-wbb-data",
-   "tag": "espn_womens_college_basketball_shots"
-  },
-  {
-   "assets": 11,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:42:41Z",
-   "producer": "sportsdataverse/wehoop-wbb-data",
-   "tag": "espn_womens_college_basketball_rosters"
-  },
-  {
-   "assets": 59,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:44:29Z",
-   "producer": "sportsdataverse/wehoop-wbb-data",
-   "tag": "espn_womens_college_basketball_player_season_stats"
-  },
-  {
-   "assets": 58,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:44:49Z",
-   "producer": "sportsdataverse/wehoop-wbb-data",
-   "tag": "espn_womens_college_basketball_team_season_stats"
-  },
-  {
-   "assets": 86,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:45:03Z",
-   "producer": "sportsdataverse/wehoop-wbb-data",
-   "tag": "espn_womens_college_basketball_standings"
-  },
-  {
-   "assets": 77,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:45:52Z",
-   "producer": "sportsdataverse/wehoop-wbb-data",
-   "tag": "espn_womens_college_basketball_game_rosters"
-  },
-  {
-   "assets": 76,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:46:32Z",
-   "producer": "sportsdataverse/wehoop-wbb-data",
-   "tag": "espn_womens_college_basketball_player_boxscores"
-  },
-  {
-   "assets": 47,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:46:33Z",
-   "producer": "sportsdataverse/wehoop-wbb-data",
-   "tag": "espn_womens_college_basketball_officials"
-  },
-  {
-   "assets": 223,
-   "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:50:10Z",
+   "newest_asset_at": "2026-12-12T06:17:25Z",
    "producer": "sportsdataverse/hoopR-mbb-data",
-   "tag": "mbb_crosswalk"
+   "tag": "mbb_player_value"
   },
   {
-   "assets": 175,
+   "assets": 24,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:50:47Z",
+   "newest_asset_at": "2026-12-12T06:18:11Z",
    "producer": "sportsdataverse/wehoop-wbb-data",
-   "tag": "wbb_crosswalk"
+   "tag": "wbb_ratings"
   },
   {
-   "assets": 75,
+   "assets": 20,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T00:56:25Z",
+   "newest_asset_at": "2026-12-12T06:18:25Z",
    "producer": "sportsdataverse/wehoop-wbb-data",
-   "tag": "espn_womens_college_basketball_pbp"
+   "tag": "wbb_player_value"
+  },
+  {
+   "assets": 3,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T06:25:10Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_injuries"
+  },
+  {
+   "assets": 3,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T06:25:14Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_mlb_injuries"
+  },
+  {
+   "assets": 3,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T06:25:18Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_nba_injuries"
+  },
+  {
+   "assets": 3,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T06:25:23Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_nfl_injuries"
+  },
+  {
+   "assets": 4,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T06:25:27Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_nhl_injuries"
+  },
+  {
+   "assets": 3,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T06:25:31Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_wnba_injuries"
+  },
+  {
+   "assets": 3,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T06:27:54Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_mlb_depthcharts"
+  },
+  {
+   "assets": 3,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T06:27:59Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_nba_depthcharts"
+  },
+  {
+   "assets": 3,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T06:28:03Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_nfl_depthcharts"
   },
   {
    "assets": 17,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:01:09Z",
+   "newest_asset_at": "2026-12-12T06:51:11Z",
    "producer": "sportsdataverse/fastRhockey-pwhl-data",
-   "tag": "pwhl_pbp"
+   "tag": "pwhl_xg_pbp"
   },
   {
-   "assets": 16,
+   "assets": 58,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:01:21Z",
-   "producer": "sportsdataverse/fastRhockey-pwhl-data",
-   "tag": "pwhl_shifts"
+   "newest_asset_at": "2026-12-12T08:03:52Z",
+   "producer": "sportsdataverse/fastRhockey-nhl-data",
+   "tag": "nhl_pbp_full"
   },
   {
-   "assets": 16,
+   "assets": 58,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:01:35Z",
-   "producer": "sportsdataverse/fastRhockey-pwhl-data",
-   "tag": "pwhl_skater_boxscores"
+   "newest_asset_at": "2026-12-12T08:04:03Z",
+   "producer": "sportsdataverse/fastRhockey-nhl-data",
+   "tag": "nhl_skater_boxscores"
   },
   {
-   "assets": 16,
+   "assets": 58,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:01:47Z",
-   "producer": "sportsdataverse/fastRhockey-pwhl-data",
-   "tag": "pwhl_goalie_boxscores"
+   "newest_asset_at": "2026-12-12T08:04:15Z",
+   "producer": "sportsdataverse/fastRhockey-nhl-data",
+   "tag": "nhl_goalie_boxscores"
   },
   {
-   "assets": 16,
+   "assets": 58,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:01:59Z",
-   "producer": "sportsdataverse/fastRhockey-pwhl-data",
-   "tag": "pwhl_team_boxscores"
+   "newest_asset_at": "2026-12-12T08:04:26Z",
+   "producer": "sportsdataverse/fastRhockey-nhl-data",
+   "tag": "nhl_team_boxscores"
   },
   {
-   "assets": 16,
+   "assets": 58,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:02:12Z",
-   "producer": "sportsdataverse/fastRhockey-pwhl-data",
-   "tag": "pwhl_game_info"
+   "newest_asset_at": "2026-12-12T08:04:38Z",
+   "producer": "sportsdataverse/fastRhockey-nhl-data",
+   "tag": "nhl_game_info"
   },
   {
-   "assets": 16,
+   "assets": 58,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:02:25Z",
-   "producer": "sportsdataverse/fastRhockey-pwhl-data",
-   "tag": "pwhl_game_rosters"
+   "newest_asset_at": "2026-12-12T08:04:49Z",
+   "producer": "sportsdataverse/fastRhockey-nhl-data",
+   "tag": "nhl_game_rosters"
   },
   {
-   "assets": 16,
+   "assets": 58,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:02:37Z",
-   "producer": "sportsdataverse/fastRhockey-pwhl-data",
-   "tag": "pwhl_scoring_summary"
+   "newest_asset_at": "2026-12-12T08:05:03Z",
+   "producer": "sportsdataverse/fastRhockey-nhl-data",
+   "tag": "nhl_shifts"
   },
   {
-   "assets": 79,
+   "assets": 58,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:02:44Z",
-   "producer": "sportsdataverse/hoopR-mbb-data",
-   "tag": "espn_mens_college_basketball_player_boxscores"
+   "newest_asset_at": "2026-12-12T08:05:15Z",
+   "producer": "sportsdataverse/fastRhockey-nhl-data",
+   "tag": "nhl_scoring"
   },
   {
-   "assets": 16,
+   "assets": 58,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:02:49Z",
-   "producer": "sportsdataverse/fastRhockey-pwhl-data",
-   "tag": "pwhl_penalty_summary"
+   "newest_asset_at": "2026-12-12T08:05:27Z",
+   "producer": "sportsdataverse/fastRhockey-nhl-data",
+   "tag": "nhl_penalties"
   },
   {
-   "assets": 16,
+   "assets": 58,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:03:04Z",
-   "producer": "sportsdataverse/fastRhockey-pwhl-data",
-   "tag": "pwhl_three_stars"
+   "newest_asset_at": "2026-12-12T08:05:38Z",
+   "producer": "sportsdataverse/fastRhockey-nhl-data",
+   "tag": "nhl_scratches"
   },
   {
-   "assets": 16,
+   "assets": 58,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:03:17Z",
-   "producer": "sportsdataverse/fastRhockey-pwhl-data",
-   "tag": "pwhl_officials"
+   "newest_asset_at": "2026-12-12T08:05:50Z",
+   "producer": "sportsdataverse/fastRhockey-nhl-data",
+   "tag": "nhl_linescore"
   },
   {
-   "assets": 16,
+   "assets": 58,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:03:31Z",
-   "producer": "sportsdataverse/fastRhockey-pwhl-data",
-   "tag": "pwhl_shots_by_period"
+   "newest_asset_at": "2026-12-12T08:06:01Z",
+   "producer": "sportsdataverse/fastRhockey-nhl-data",
+   "tag": "nhl_three_stars"
   },
   {
-   "assets": 15,
+   "assets": 58,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:03:33Z",
-   "producer": "sportsdataverse/fastRhockey-pwhl-data",
-   "tag": "pwhl_player_boxscores"
+   "newest_asset_at": "2026-12-12T08:06:12Z",
+   "producer": "sportsdataverse/fastRhockey-nhl-data",
+   "tag": "nhl_officials"
+  },
+  {
+   "assets": 58,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T08:06:23Z",
+   "producer": "sportsdataverse/fastRhockey-nhl-data",
+   "tag": "nhl_shots_by_period"
+  },
+  {
+   "assets": 109,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T08:06:38Z",
+   "producer": "sportsdataverse/fastRhockey-nhl-data",
+   "tag": "nhl_pbp_lite"
+  },
+  {
+   "assets": 58,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T08:06:48Z",
+   "producer": "sportsdataverse/fastRhockey-nhl-data",
+   "tag": "nhl_player_boxscores"
+  },
+  {
+   "assets": 58,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T08:06:59Z",
+   "producer": "sportsdataverse/fastRhockey-nhl-data",
+   "tag": "nhl_rosters"
+  },
+  {
+   "assets": 192,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T09:04:44Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_player_impact"
+  },
+  {
+   "assets": 76,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:22:22Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_rosters"
+  },
+  {
+   "assets": 64,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T09:27:55Z",
+   "producer": "sportsdataverse/fastRhockey-nhl-data",
+   "tag": "nhl_schedules"
+  },
+  {
+   "assets": 95,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:30:27Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_team_box"
+  },
+  {
+   "assets": 95,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:30:29Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_drives"
+  },
+  {
+   "assets": 95,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:30:35Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_player_box"
+  },
+  {
+   "assets": 55,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:30:58Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_play_participants"
+  },
+  {
+   "assets": 95,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:31:31Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_betting"
+  },
+  {
+   "assets": 95,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:31:37Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_schedules"
+  },
+  {
+   "assets": 95,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:31:59Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_linescores"
+  },
+  {
+   "assets": 95,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:32:34Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_game_rosters"
   },
   {
    "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:33:56Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_defensive"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:34:01Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_turnover"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:34:30Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_drives"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:34:41Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_situational"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:34:46Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_team_gamelog"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:34:50Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "cfb_team_opponent_splits"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:34:55Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "cfb_metric_curves"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:34:56Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_defensive_players"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:34:59Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "cfb_paper_index_games"
+  },
+  {
+   "assets": 80,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:35:01Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "cfb_schedules"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:35:02Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_specialists"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:37:17Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_team_tendencies"
+  },
+  {
+   "assets": 85,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:39:29Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_passing"
+  },
+  {
+   "assets": 85,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:39:30Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_rushing"
+  },
+  {
+   "assets": 85,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:39:30Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_team_summaries"
+  },
+  {
+   "assets": 85,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:39:31Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_receiving"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:39:39Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "cfb_league_averages"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:39:47Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "cfb_team_adjustment_ledger"
+  },
+  {
+   "assets": 43,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:39:55Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "cfb_matchup_features"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:40:10Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "cfb_adjusted_breakdowns"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:40:20Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "cfb_rolling_windows"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:41:31Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "cfb_ratings_weekly"
+  },
+  {
+   "assets": 43,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:41:35Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "cfb_defense_vs_position"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:42:38Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "cfb_team_summaries_weekly"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:45:31Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_player_usage"
+  },
+  {
+   "assets": 177,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:46:14Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_model_pbp"
+  },
+  {
+   "assets": 25,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:46:23Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "cfb_team_talent"
+  },
+  {
+   "assets": 43,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:46:29Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_position_group_usage"
+  },
+  {
+   "assets": 25,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:46:40Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "cfb_returning_production"
+  },
+  {
+   "assets": 74,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:47:08Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "cfb_ratings"
+  },
+  {
+   "assets": 43,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:47:26Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_tackles"
+  },
+  {
+   "assets": 43,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:48:25Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_position_group_tackles"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:49:25Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_team_usage"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:50:25Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_drive_scripting"
+  },
+  {
+   "assets": 40,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:51:15Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "cfb_matchup_line"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:51:27Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_usage_players"
+  },
+  {
+   "assets": 96,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:51:53Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_qa"
+  },
+  {
+   "assets": 43,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:52:24Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_usage_position_groups"
+  },
+  {
+   "assets": 43,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:53:21Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_usage_tackles"
+  },
+  {
+   "assets": 43,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:54:19Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_usage_position_group_tackles"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:55:14Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_usage_teams"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:56:12Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_usage_drive_scripting"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:57:06Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_st_kickers"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:57:57Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_st_punters"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:58:50Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_st_returners"
+  },
+  {
+   "assets": 61,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T09:59:42Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_st_blocks"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:00:42Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_st_team"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:01:40Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_usage_st_kickers"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:02:39Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_usage_st_punters"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:03:32Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_usage_st_returners"
+  },
+  {
+   "assets": 61,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:04:25Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_usage_st_blocks"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:05:21Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_usage_st_team"
+  },
+  {
+   "assets": 30,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:27:44Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "nfl_team_summaries"
+  },
+  {
+   "assets": 30,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:27:49Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "nfl_passing"
+  },
+  {
+   "assets": 30,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:27:53Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "nfl_rushing"
+  },
+  {
+   "assets": 30,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:27:58Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "nfl_receiving"
+  },
+  {
+   "assets": 30,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:28:03Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "nfl_percentiles"
+  },
+  {
+   "assets": 30,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:28:07Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "nfl_player_percentiles"
+  },
+  {
+   "assets": 30,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:28:12Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "nfl_league_averages"
+  },
+  {
+   "assets": 30,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:28:17Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "nfl_team_opponent_splits"
+  },
+  {
+   "assets": 89,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:28:34Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "nfl_team_adjustment_ledger"
+  },
+  {
+   "assets": 32,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:28:44Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "nfl_metric_curves"
+  },
+  {
+   "assets": 32,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:28:55Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "nfl_defense_vs_position"
+  },
+  {
+   "assets": 173,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:29:39Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "nfl_model_pbp"
+  },
+  {
+   "assets": 29,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T10:40:03Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "nfl_rosters"
+  },
+  {
+   "assets": 5,
+   "max_season": null,
+   "newest_asset_at": "2026-12-12T10:40:39Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "nfl_player_stats"
+  },
+  {
+   "assets": 5,
+   "max_season": null,
+   "newest_asset_at": "2026-12-12T10:41:10Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "nfl_team_stats"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:17:25Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_pbp"
+  },
+  {
+   "assets": 51,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:17:30Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_qa"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:17:34Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_team_box"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:17:38Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_player_box"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:17:42Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_team"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:17:46Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_passing"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:17:50Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_rushing"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:17:54Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_receiving"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:17:58Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_defensive"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:18:02Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_turnover"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:18:06Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_drives"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:18:10Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_situational"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:18:14Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_defensive_players"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:18:18Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_specialists"
+  },
+  {
+   "assets": 14,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:18:22Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_play_participants"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:18:26Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_drives"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:18:30Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_player_usage"
+  },
+  {
+   "assets": 14,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:18:34Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_position_group_usage"
+  },
+  {
+   "assets": 14,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:18:38Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_tackles"
+  },
+  {
+   "assets": 14,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:18:41Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_position_group_tackles"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:18:45Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_team_usage"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:18:49Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_drive_scripting"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:18:53Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_st_kickers"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:18:57Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_st_punters"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:19:01Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_st_returners"
+  },
+  {
+   "assets": 23,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:19:05Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_st_blocks"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:19:09Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_adv_st_team"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:19:12Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_usage_players"
+  },
+  {
+   "assets": 14,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:19:16Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_usage_position_groups"
+  },
+  {
+   "assets": 14,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:19:20Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_usage_tackles"
+  },
+  {
+   "assets": 14,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:19:24Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_usage_position_group_tackles"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:19:28Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_usage_teams"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:19:32Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_usage_drive_scripting"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:19:36Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_usage_st_kickers"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:19:40Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_usage_st_punters"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:19:44Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_usage_st_returners"
+  },
+  {
+   "assets": 23,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:19:48Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_usage_st_blocks"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:19:52Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_usage_st_team"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:19:56Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_team_tendencies"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:19:59Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_coach_tendencies"
+  },
+  {
+   "assets": 26,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:20:03Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "nfl_rolling_windows"
+  },
+  {
+   "assets": 1,
+   "max_season": null,
+   "newest_asset_at": "2026-12-12T11:20:27Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "espn_nfl_coach_careers"
+  },
+  {
+   "assets": 29,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T11:20:35Z",
+   "producer": "sportsdataverse/nfl-data",
+   "tag": "nfl_paper_index_games"
+  },
+  {
+   "assets": 58,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:26:55Z",
-   "producer": "sportsdataverse/hoopR-mbb-data",
-   "tag": "espn_mens_college_basketball_pbp"
+   "newest_asset_at": "2026-12-12T12:31:50Z",
+   "producer": "sportsdataverse/ncaa-mbb-hoops-data",
+   "tag": "ncaa_mbb_schedule"
+  },
+  {
+   "assets": 82,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T12:32:10Z",
+   "producer": "sportsdataverse/hoopR-nba-data",
+   "tag": "espn_nba_pbp"
   },
   {
    "assets": 106,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:35:58Z",
+   "newest_asset_at": "2026-12-12T12:32:30Z",
    "producer": "sportsdataverse/hoopR-nba-data",
    "tag": "espn_nba_team_boxscores"
   },
   {
    "assets": 106,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:38:39Z",
+   "newest_asset_at": "2026-12-12T12:32:50Z",
    "producer": "sportsdataverse/hoopR-nba-data",
    "tag": "espn_nba_player_boxscores"
   },
   {
-   "assets": 81,
+   "assets": 58,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:43:49Z",
+   "newest_asset_at": "2026-12-12T12:33:07Z",
+   "producer": "sportsdataverse/ncaa-mbb-hoops-data",
+   "tag": "ncaa_mbb_rosters"
+  },
+  {
+   "assets": 106,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T12:33:09Z",
    "producer": "sportsdataverse/hoopR-nba-data",
-   "tag": "espn_nba_pbp"
+   "tag": "espn_nba_player_core"
+  },
+  {
+   "assets": 112,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T12:33:41Z",
+   "producer": "sportsdataverse/hoopR-nba-data",
+   "tag": "espn_nba_schedules"
+  },
+  {
+   "assets": 83,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T12:34:00Z",
+   "producer": "sportsdataverse/hoopR-nba-data",
+   "tag": "espn_nba_shots"
+  },
+  {
+   "assets": 14,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T12:34:15Z",
+   "producer": "sportsdataverse/hoopR-nba-data",
+   "tag": "espn_nba_rosters"
+  },
+  {
+   "assets": 107,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T12:34:35Z",
+   "producer": "sportsdataverse/hoopR-nba-data",
+   "tag": "espn_nba_player_season_stats"
+  },
+  {
+   "assets": 107,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T12:35:02Z",
+   "producer": "sportsdataverse/hoopR-nba-data",
+   "tag": "espn_nba_game_rosters"
+  },
+  {
+   "assets": 107,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T12:35:18Z",
+   "producer": "sportsdataverse/hoopR-nba-data",
+   "tag": "espn_nba_officials"
+  },
+  {
+   "assets": 58,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T12:40:20Z",
+   "producer": "sportsdataverse/ncaa-mbb-hoops-data",
+   "tag": "ncaa_mbb_pbp"
+  },
+  {
+   "assets": 58,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T12:41:34Z",
+   "producer": "sportsdataverse/ncaa-mbb-hoops-data",
+   "tag": "ncaa_mbb_player_box"
+  },
+  {
+   "assets": 58,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T12:42:45Z",
+   "producer": "sportsdataverse/ncaa-mbb-hoops-data",
+   "tag": "ncaa_mbb_team_box"
+  },
+  {
+   "assets": 58,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T12:44:12Z",
+   "producer": "sportsdataverse/ncaa-mbb-hoops-data",
+   "tag": "ncaa_mbb_lineups"
+  },
+  {
+   "assets": 58,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T12:46:07Z",
+   "producer": "sportsdataverse/ncaa-mbb-hoops-data",
+   "tag": "ncaa_mbb_matchup_stints"
+  },
+  {
+   "assets": 58,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T12:47:36Z",
+   "producer": "sportsdataverse/ncaa-mbb-hoops-data",
+   "tag": "ncaa_mbb_possessions"
+  },
+  {
+   "assets": 27,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T12:48:37Z",
+   "producer": "sportsdataverse/nfl-ngs-data",
+   "tag": "nfl_ngs_rushing"
+  },
+  {
+   "assets": 31,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T12:48:49Z",
+   "producer": "sportsdataverse/ncaa-mbb-hoops-data",
+   "tag": "ncaa_mbb_shots"
+  },
+  {
+   "assets": 27,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T12:49:07Z",
+   "producer": "sportsdataverse/nfl-ngs-data",
+   "tag": "nfl_ngs_leaders"
+  },
+  {
+   "assets": 58,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T12:51:34Z",
+   "producer": "sportsdataverse/ncaa-wbb-hoops-data",
+   "tag": "ncaa_wbb_schedule"
+  },
+  {
+   "assets": 58,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T12:52:45Z",
+   "producer": "sportsdataverse/ncaa-wbb-hoops-data",
+   "tag": "ncaa_wbb_rosters"
+  },
+  {
+   "assets": 58,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T12:59:28Z",
+   "producer": "sportsdataverse/ncaa-wbb-hoops-data",
+   "tag": "ncaa_wbb_pbp"
+  },
+  {
+   "assets": 58,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T13:00:55Z",
+   "producer": "sportsdataverse/ncaa-wbb-hoops-data",
+   "tag": "ncaa_wbb_player_box"
+  },
+  {
+   "assets": 58,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T13:02:10Z",
+   "producer": "sportsdataverse/ncaa-wbb-hoops-data",
+   "tag": "ncaa_wbb_team_box"
+  },
+  {
+   "assets": 58,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T13:03:42Z",
+   "producer": "sportsdataverse/ncaa-wbb-hoops-data",
+   "tag": "ncaa_wbb_lineups"
+  },
+  {
+   "assets": 58,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T13:05:35Z",
+   "producer": "sportsdataverse/ncaa-wbb-hoops-data",
+   "tag": "ncaa_wbb_matchup_stints"
+  },
+  {
+   "assets": 58,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T13:07:02Z",
+   "producer": "sportsdataverse/ncaa-wbb-hoops-data",
+   "tag": "ncaa_wbb_possessions"
+  },
+  {
+   "assets": 31,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T13:08:13Z",
+   "producer": "sportsdataverse/ncaa-wbb-hoops-data",
+   "tag": "ncaa_wbb_shots"
+  },
+  {
+   "assets": 98,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T15:17:27Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_schedules"
+  },
+  {
+   "assets": 94,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T15:17:29Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_pbp"
+  },
+  {
+   "assets": 94,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T15:17:31Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_possessions"
+  },
+  {
+   "assets": 94,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T15:17:33Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_game_lineups"
+  },
+  {
+   "assets": 871,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T15:19:43Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_leaguedash"
+  },
+  {
+   "assets": 830,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T15:20:42Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_synergy"
   },
   {
    "assets": 78,
    "max_season": 2027,
-   "newest_asset_at": "2026-12-12T02:44:18Z",
+   "newest_asset_at": "2026-12-12T15:21:06Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_matchups"
+  },
+  {
+   "assets": 94,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T15:21:19Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_hustle"
+  },
+  {
+   "assets": 46,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T15:46:15Z",
+   "producer": "sportsdataverse/ncaa-mfb-football-data",
+   "tag": "ncaa_mfb_schedule"
+  },
+  {
+   "assets": 46,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T15:46:33Z",
+   "producer": "sportsdataverse/ncaa-mfb-football-data",
+   "tag": "ncaa_mfb_pbp"
+  },
+  {
+   "assets": 46,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T15:46:54Z",
+   "producer": "sportsdataverse/ncaa-mfb-football-data",
+   "tag": "ncaa_mfb_pbp_cfbfastr"
+  },
+  {
+   "assets": 46,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T15:47:06Z",
+   "producer": "sportsdataverse/ncaa-mfb-football-data",
+   "tag": "ncaa_mfb_team_stats"
+  },
+  {
+   "assets": 46,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T15:47:19Z",
+   "producer": "sportsdataverse/ncaa-mfb-football-data",
+   "tag": "ncaa_mfb_player_stats"
+  },
+  {
+   "assets": 46,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T15:47:30Z",
+   "producer": "sportsdataverse/ncaa-mfb-football-data",
+   "tag": "ncaa_mfb_drives"
+  },
+  {
+   "assets": 46,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T15:47:42Z",
+   "producer": "sportsdataverse/ncaa-mfb-football-data",
+   "tag": "ncaa_mfb_officials"
+  },
+  {
+   "assets": 46,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T15:47:53Z",
+   "producer": "sportsdataverse/ncaa-mfb-football-data",
+   "tag": "ncaa_mfb_linescore"
+  },
+  {
+   "assets": 60,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T15:48:09Z",
+   "producer": "sportsdataverse/ncaa-mfb-football-data",
+   "tag": "ncaa_mfb_qa"
+  },
+  {
+   "assets": 241,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T16:32:11Z",
+   "producer": "sportsdataverse/hoopR-nba-data",
+   "tag": "nba_crosswalk"
+  },
+  {
+   "assets": 59,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T20:47:12Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "cfb_crosswalk"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T21:06:46Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_pbp"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T21:14:38Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_team"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T21:14:50Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_passing"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T21:15:49Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_rushing"
+  },
+  {
+   "assets": 73,
+   "max_season": 2026,
+   "newest_asset_at": "2026-12-12T21:17:04Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "espn_cfb_adv_receiving"
+  },
+  {
+   "assets": 36,
+   "max_season": null,
+   "newest_asset_at": "2026-12-12T22:34:32Z",
+   "producer": "sportsdataverse/cfbfastR-cfb-data",
+   "tag": "cfb_model_artifacts"
+  },
+  {
+   "assets": 34,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T22:55:16Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_game_matchups"
+  },
+  {
+   "assets": 5,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T22:55:24Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_game_report_moments"
+  },
+  {
+   "assets": 5,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T22:55:31Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_game_report_shots"
+  },
+  {
+   "assets": 5,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T22:55:38Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_game_report_spotlights"
+  },
+  {
+   "assets": 8,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T22:55:45Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_gravity"
+  },
+  {
+   "assets": 8,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T22:55:52Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_handle_scores"
+  },
+  {
+   "assets": 29,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T22:55:59Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_injury_report"
+  },
+  {
+   "assets": 8,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T22:56:05Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_leverage"
+  },
+  {
+   "assets": 106,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T22:56:16Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_player_boxscores"
+  },
+  {
+   "assets": 97,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T22:56:25Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_player_game_logs"
+  },
+  {
+   "assets": 97,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T22:56:35Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_player_season_stats"
+  },
+  {
+   "assets": 97,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T22:56:44Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_rosters"
+  },
+  {
+   "assets": 8,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T22:56:51Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_shot_quality"
+  },
+  {
+   "assets": 97,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T22:57:00Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_standings"
+  },
+  {
+   "assets": 106,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T22:57:10Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_team_boxscores"
+  },
+  {
+   "assets": 97,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T22:57:19Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_team_game_logs"
+  },
+  {
+   "assets": 8,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T22:57:26Z",
+   "producer": "sportsdataverse/hoopR-nba-stats-data",
+   "tag": "nba_stats_zone_defense"
+  },
+  {
+   "assets": 76,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T23:17:16Z",
+   "producer": "sportsdataverse/wehoop-wbb-data",
+   "tag": "espn_womens_college_basketball_team_boxscores"
+  },
+  {
+   "assets": 76,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T23:18:09Z",
+   "producer": "sportsdataverse/wehoop-wbb-data",
+   "tag": "espn_womens_college_basketball_player_boxscores"
+  },
+  {
+   "assets": 76,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T23:19:59Z",
+   "producer": "sportsdataverse/wehoop-wbb-data",
+   "tag": "espn_womens_college_basketball_player_core"
+  },
+  {
+   "assets": 91,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T23:20:18Z",
+   "producer": "sportsdataverse/wehoop-wbb-data",
+   "tag": "espn_womens_college_basketball_schedules"
+  },
+  {
+   "assets": 77,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T23:20:49Z",
+   "producer": "sportsdataverse/wehoop-wbb-data",
+   "tag": "espn_womens_college_basketball_shots"
+  },
+  {
+   "assets": 11,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T23:21:12Z",
+   "producer": "sportsdataverse/wehoop-wbb-data",
+   "tag": "espn_womens_college_basketball_rosters"
+  },
+  {
+   "assets": 59,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T23:22:56Z",
+   "producer": "sportsdataverse/wehoop-wbb-data",
+   "tag": "espn_womens_college_basketball_player_season_stats"
+  },
+  {
+   "assets": 58,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T23:23:18Z",
+   "producer": "sportsdataverse/wehoop-wbb-data",
+   "tag": "espn_womens_college_basketball_team_season_stats"
+  },
+  {
+   "assets": 86,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T23:23:33Z",
+   "producer": "sportsdataverse/wehoop-wbb-data",
+   "tag": "espn_womens_college_basketball_standings"
+  },
+  {
+   "assets": 77,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T23:24:23Z",
+   "producer": "sportsdataverse/wehoop-wbb-data",
+   "tag": "espn_womens_college_basketball_game_rosters"
+  },
+  {
+   "assets": 47,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T23:25:01Z",
+   "producer": "sportsdataverse/wehoop-wbb-data",
+   "tag": "espn_womens_college_basketball_officials"
+  },
+  {
+   "assets": 175,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T23:29:23Z",
+   "producer": "sportsdataverse/wehoop-wbb-data",
+   "tag": "wbb_crosswalk"
+  },
+  {
+   "assets": 76,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T23:32:32Z",
+   "producer": "sportsdataverse/wehoop-wbb-data",
+   "tag": "espn_womens_college_basketball_pbp"
+  },
+  {
+   "assets": 79,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T23:37:17Z",
    "producer": "sportsdataverse/hoopR-mbb-data",
    "tag": "espn_mens_college_basketball_team_boxscores"
+  },
+  {
+   "assets": 79,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T23:38:34Z",
+   "producer": "sportsdataverse/hoopR-mbb-data",
+   "tag": "espn_mens_college_basketball_player_boxscores"
+  },
+  {
+   "assets": 79,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T23:58:23Z",
+   "producer": "sportsdataverse/hoopR-mbb-data",
+   "tag": "espn_mens_college_basketball_player_core"
+  },
+  {
+   "assets": 88,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T23:58:47Z",
+   "producer": "sportsdataverse/hoopR-mbb-data",
+   "tag": "espn_mens_college_basketball_schedules"
+  },
+  {
+   "assets": 74,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-12T23:59:27Z",
+   "producer": "sportsdataverse/hoopR-mbb-data",
+   "tag": "espn_mens_college_basketball_shots"
+  },
+  {
+   "assets": 14,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:01:18Z",
+   "producer": "sportsdataverse/hoopR-mbb-data",
+   "tag": "espn_mens_college_basketball_rosters"
+  },
+  {
+   "assets": 80,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:20:13Z",
+   "producer": "sportsdataverse/hoopR-mbb-data",
+   "tag": "espn_mens_college_basketball_player_season_stats"
+  },
+  {
+   "assets": 80,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:21:39Z",
+   "producer": "sportsdataverse/hoopR-mbb-data",
+   "tag": "espn_mens_college_basketball_team_season_stats"
+  },
+  {
+   "assets": 80,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:21:59Z",
+   "producer": "sportsdataverse/hoopR-mbb-data",
+   "tag": "espn_mens_college_basketball_standings"
+  },
+  {
+   "assets": 83,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:25:51Z",
+   "producer": "sportsdataverse/hoopR-mbb-data",
+   "tag": "espn_mens_college_basketball_game_rosters"
+  },
+  {
+   "assets": 77,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:26:22Z",
+   "producer": "sportsdataverse/hoopR-mbb-data",
+   "tag": "espn_mens_college_basketball_officials"
+  },
+  {
+   "assets": 223,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:30:55Z",
+   "producer": "sportsdataverse/hoopR-mbb-data",
+   "tag": "mbb_crosswalk"
+  },
+  {
+   "assets": 73,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:34:42Z",
+   "producer": "sportsdataverse/hoopR-mbb-data",
+   "tag": "espn_mens_college_basketball_pbp"
+  },
+  {
+   "assets": 17,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:42:42Z",
+   "producer": "sportsdataverse/fastRhockey-pwhl-data",
+   "tag": "pwhl_pbp"
+  },
+  {
+   "assets": 16,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:42:51Z",
+   "producer": "sportsdataverse/fastRhockey-pwhl-data",
+   "tag": "pwhl_shifts"
+  },
+  {
+   "assets": 16,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:43:00Z",
+   "producer": "sportsdataverse/fastRhockey-pwhl-data",
+   "tag": "pwhl_skater_boxscores"
+  },
+  {
+   "assets": 16,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:43:10Z",
+   "producer": "sportsdataverse/fastRhockey-pwhl-data",
+   "tag": "pwhl_goalie_boxscores"
+  },
+  {
+   "assets": 16,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:43:19Z",
+   "producer": "sportsdataverse/fastRhockey-pwhl-data",
+   "tag": "pwhl_team_boxscores"
+  },
+  {
+   "assets": 16,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:43:28Z",
+   "producer": "sportsdataverse/fastRhockey-pwhl-data",
+   "tag": "pwhl_game_info"
+  },
+  {
+   "assets": 16,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:43:38Z",
+   "producer": "sportsdataverse/fastRhockey-pwhl-data",
+   "tag": "pwhl_game_rosters"
+  },
+  {
+   "assets": 16,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:43:47Z",
+   "producer": "sportsdataverse/fastRhockey-pwhl-data",
+   "tag": "pwhl_scoring_summary"
+  },
+  {
+   "assets": 16,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:43:56Z",
+   "producer": "sportsdataverse/fastRhockey-pwhl-data",
+   "tag": "pwhl_penalty_summary"
+  },
+  {
+   "assets": 16,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:44:05Z",
+   "producer": "sportsdataverse/fastRhockey-pwhl-data",
+   "tag": "pwhl_three_stars"
+  },
+  {
+   "assets": 16,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:44:15Z",
+   "producer": "sportsdataverse/fastRhockey-pwhl-data",
+   "tag": "pwhl_officials"
+  },
+  {
+   "assets": 16,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:44:24Z",
+   "producer": "sportsdataverse/fastRhockey-pwhl-data",
+   "tag": "pwhl_shots_by_period"
+  },
+  {
+   "assets": 16,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:44:33Z",
+   "producer": "sportsdataverse/fastRhockey-pwhl-data",
+   "tag": "pwhl_player_boxscores"
+  },
+  {
+   "assets": 16,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:44:42Z",
+   "producer": "sportsdataverse/fastRhockey-pwhl-data",
+   "tag": "pwhl_rosters"
+  },
+  {
+   "assets": 22,
+   "max_season": 2027,
+   "newest_asset_at": "2026-12-13T00:45:00Z",
+   "producer": "sportsdataverse/fastRhockey-pwhl-data",
+   "tag": "pwhl_schedules"
   }
  ],
  "totals": {
   "carried_forward": 0,
-  "open_prs": 14,
+  "open_prs": 20,
   "producers": {
    "failing": 1,
    "fresh": 13,
    "idle": 3
   },
-  "red_workflows": 23,
-  "release_tags": 415,
+  "red_workflows": 22,
+  "release_tags": 418,
   "repos": 80,
-  "stale_unassigned_issues": 83,
+  "stale_unassigned_issues": 79,
   "unmapped_tags": 10
  },
  "unmapped_tags": [
