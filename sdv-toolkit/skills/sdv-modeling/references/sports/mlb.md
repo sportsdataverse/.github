@@ -6,8 +6,8 @@ of them the T6.1–T6.4 model modules in the table below (16 carry an explicit
 `T6.x` docstring tag), two committed xgboost artifacts, and a publish-scoping
 pass naming exact tag composition + live gate values (`mlb-scoping.md`);
 `soccer.md` is actually design-only, don't conflate the two. Shorthand:
-`pitching-design.md` = `ClaudeCowork/specs/2026-07-07-mlb-pitching-design.md`;
-`mlb-scoping.md` = `ClaudeCowork/notes/2026-07-17-mlb-model-publish-scoping.md`.
+`pitching-design.md` = the maintainers' MLB pitching design note (internal, 2026-07-07);
+`mlb-scoping.md` = the maintainers' MLB model publish-scoping note (internal, 2026-07-17).
 
 ## Models and where they live
 

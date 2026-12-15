@@ -363,7 +363,7 @@ CONTRACT = {
     "budget": {"max_iterations": 4, "time_budget": "24h"},
     "halt_when": ["any OUTSIDE finding"],
     "hand_back": "pass number, table, next step",
-    "state": "ClaudeCowork/ledgers/<slug>/progress.md",
+    "state": "<notes-repo>/ledgers/<slug>/progress.md",
 }
 LOOP_SECTION = (
     "## Completion contract\n\n"
@@ -372,7 +372,7 @@ LOOP_SECTION = (
     "- **budget**: 4 passes or 24h\n"
     "- **halt_when**: OUTSIDE\n"
     "- **hand_back**: the table\n"
-    "- **state**: `ClaudeCowork/ledgers/x/progress.md`\n\n"
+    "- **state**: `<notes-repo>/ledgers/x/progress.md`\n\n"
     "## Next\n"
 )
 
@@ -481,10 +481,10 @@ class LoopContractTest(unittest.TestCase):
                 self.assertTrue(self.run_check(contract=contract))
 
     def test_state_must_be_a_ledger(self):
-        for state in ("in my head", "ClaudeCowork ledgers/x/progress.md", "ledgers/x"):
+        for state in ("in my head", "notes-repo ledgers/x/progress.md", "ledgers/x"):
             with self.subTest(state=state):
                 problems = self.run_check(contract=self.with_(state=state))
-                self.assertTrue(any("ClaudeCowork/ledgers/" in p for p in problems))
+                self.assertTrue(any("<notes-repo>/ledgers/" in p for p in problems))
 
     def test_empty_budget_bullet_fails(self):
         section = LOOP_SECTION.replace("- **budget**: 4 passes or 24h", "- **budget**:")
@@ -502,7 +502,7 @@ class LoopContractTest(unittest.TestCase):
 
     def test_field_after_the_section_does_not_count(self):
         section = LOOP_SECTION.replace(
-            "- **state**: `ClaudeCowork/ledgers/x/progress.md`\n", ""
+            "- **state**: `<notes-repo>/ledgers/x/progress.md`\n", ""
         )
         section += "- **state**: elsewhere\n"
         problems = self.run_check(section=section)

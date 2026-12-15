@@ -17,7 +17,7 @@ SKILL_KINDS = ("skill", "loop")  # both live at skills/<name>/SKILL.md
 CONTRACT_FIELDS = ("done_when", "evidence", "budget", "halt_when", "hand_back", "state")
 CONTRACT_HEADING = "## Completion contract"
 _TIME_BUDGET = re.compile(r"[1-9][0-9]*[mhd]")
-_LEDGER = re.compile(r"ClaudeCowork/ledgers/[^/\s]+/")
+_LEDGER = re.compile(r"<notes-repo>/ledgers/[^/\s]+/")
 
 
 def discover(root: pathlib.Path) -> tuple[set, set]:
@@ -216,7 +216,7 @@ def contract_problems(entry: dict, skill_text: str) -> list:
     state = contract.get("state")
     if isinstance(state, str) and not _LEDGER.search(state):
         problems.append(
-            "%s: contract.state must name a ClaudeCowork/ledgers/<slug>/ path" % who
+            "%s: contract.state must name a <notes-repo>/ledgers/<slug>/ path" % who
         )
 
     # The SKILL.md must carry the contract where the agent running it reads it: all

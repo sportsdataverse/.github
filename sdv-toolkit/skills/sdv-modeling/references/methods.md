@@ -1,7 +1,8 @@
 # Modeling methods catalog
 
 Distilled from the 13-system APM survey (`sdv-py/dev/apm-research/`, gitignored,
-no other copy exists) plus four NBA method write-ups in `ClaudeCowork/nba_data/`.
+no other copy exists) plus four NBA method write-ups held in the maintainers'
+internal notes (cited below as `nba_data/...`).
 Every rule below cites the source file it came from. Rejected approaches
 (Lasso vs ridge, the `prism` academic lineage, dead/proprietary repos) belong
 in `prior-art.md`, not here.

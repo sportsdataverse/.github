@@ -389,10 +389,10 @@ class Leaks(unittest.TestCase):
     def test_positive(self):
         text = "\n".join(
             [
-                "see C:/Users/saiem/Documents/x",
-                "or c:\\Users\\saiem\\x",
+                "see C:/Users/someone/Documents/x",
+                "or c:\\Users\\someone\\x",
                 "lives in /mnt/sdv_repos/cfb",
-                "box 165.227.83.92",
+                "box 93.184.216.34",
                 "rule (A-L60) and Task 3.1 and R828-4",
                 "# ponytail: lazy",
                 "see dev/phase5f-live-proof.md",
@@ -407,11 +407,11 @@ class Leaks(unittest.TestCase):
 
     def test_real_ips_next_to_dashes_and_version_words(self):
         for line in (
-            "165.227.83.92 - prod droplet",
-            "ssh root@165.227.83.92 (python v3.12)",
-            "curl http://165.227.83.92/api/v1/teams",
+            "93.184.216.34 - prod droplet",
+            "ssh root@93.184.216.34 (python v3.12)",
+            "curl http://93.184.216.34/api/v1/teams",
         ):
-            self.assertEqual(self.ip_hits(line), ["165.227.83.92"], line)
+            self.assertEqual(self.ip_hits(line), ["93.184.216.34"], line)
 
     def test_negative(self):
         text = "\n".join(
@@ -429,20 +429,20 @@ class Leaks(unittest.TestCase):
 
     def test_probe_applies_exclude_globs(self):
         d = tree(
-            {"README.md": "C:/Users/saiem/x\n", "docs/a.md": "ok\n", "docs/versioned_docs/v1/a.md": "C:/Users/x/y\n"}
+            {"README.md": "C:/Users/someone/x\n", "docs/a.md": "ok\n", "docs/versioned_docs/v1/a.md": "C:/Users/x/y\n"}
         )
         res = ap.probe_leaks(d, [], [], ["*versioned_docs/*"])
         self.assertEqual([(f["file"], f["kind"]) for f in res["findings"]], [("README.md", "local-path")])
 
     def test_tracked_only_in_a_git_tree(self):
-        d = tree({"README.md": "C:/Users/saiem/x\n", "docs/notes.md": "C:/Users/saiem/y\n"})
+        d = tree({"README.md": "C:/Users/someone/x\n", "docs/notes.md": "C:/Users/someone/y\n"})
         for cmd in (["git", "init", "-q"], ["git", "add", "README.md"]):
             subprocess.run(cmd, cwd=d, check=True, capture_output=True)
         res = ap.probe_leaks(d, [], [])
         self.assertEqual([f["file"] for f in res["findings"]], ["README.md"])
 
     def test_explicit_path_resolves_against_root(self):
-        d = tree({"README.md": "C:/Users/saiem/x\n"})
+        d = tree({"README.md": "C:/Users/someone/x\n"})
         res = ap.probe_leaks(d, [pathlib.Path("README.md")], [])
         self.assertEqual([f["file"] for f in res["findings"]], ["README.md"])
 

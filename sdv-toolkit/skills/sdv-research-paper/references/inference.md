@@ -24,15 +24,16 @@ On games nested in seasons and teams that misleads; ignore those defaults.
    guarantee. Report the per-season estimates, an exact sign-flip
    (randomization) p, and a `t(G−1)` interval on the per-season deltas
    (`sdv-modeling` → `resampling.md` §1b; Cameron & Miller 2015). The
-   row-vs-cluster SE ratio is a diagnostic, never the interval. *Paper B, 10
-   seasons: the ratio ran 0.58× to 1.17× depending on the statistic.*
+   row-vs-cluster SE ratio is a diagnostic, never the interval. *Paper B: the
+   ratio ran from below to above 1 depending on the statistic.*
 3. **Nulls are bounded on the scale the conclusion acts on.** "No effect / adds
    nothing / did not help" needs a pre-declared smallest effect of interest δ
    with an interval compared to ±δ (equivalence), or the minimum detectable
    effect at the achieved n. Never just "CI covers 0" or a t-stat. The bound
    must be on the scale of the conclusion: a null on rank correlation does not
    support a conclusion about points or money. *Paper B: bounded on ρ, but in
-   points the line could still be 0.69 worse, twice the best rater's whole gap.*
+   points the interval still allowed the line to be worse by more than the best
+   rater's whole gap.*
 4. **Holdout power.** A holdout sign flip or "did not replicate" is reported
    with the holdout's power for the in-sample effect. *Paper A: the MDE was
    several times the in-sample effect, so the holdout had little power and a

@@ -102,8 +102,8 @@ TOC and abort the first commit — re-add and re-commit.
 
 ### Phase 1 — Setup: isolated worktree + clean baseline
 
-- Plans/specs live in `ClaudeCowork/{plans,specs}/` (see
-  `ClaudeCowork/notes/model-build-roadmap.md` for the backlog + dependency notes).
+- Plans/specs live in the maintainers' notes repo (`plans/`, `specs/`; its
+  model-build roadmap note holds the backlog + dependency notes).
   Read the plan's Global Constraints once; they bind every task.
 - **Never build on the user's open checkout** (it usually has an open-PR branch).
   Create a worktree: `git worktree add .claude/worktrees/<slug> -b feat/<slug> origin/main`
@@ -233,7 +233,7 @@ with a test (`sdv-py#1264`; `sdv-model-reviewer` §6).
    Continue <spine> in <repo> — <next phase>, inline execution (executing-plans, TDD).
    ## Where things stand
    - Worktree: <path>, branch <name>, N commits ahead of origin/main (<base sha>), UNPUSHED.
-   - Plan: <ClaudeCowork plan path>  Spec: <spec path>
+   - Plan: <plan path>  Spec: <spec path>
    - DONE (do not redo): <modules/tasks + gate results, fixture inventory, suite counts>.
    ## Next up (in order)
    <the next 2-3 tasks with their gates and data dependencies>

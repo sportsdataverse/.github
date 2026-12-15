@@ -11,11 +11,11 @@ verbatim from source — do not take a paraphrase over the cited line.
 
 Shorthand used in citations:
 
-| Shorthand | Full path (under `GitHub-Data/sdv-dev/`) |
+| Shorthand | Source (repo path, or an internal note) |
 |---|---|
 | `reviewer.md` | `sportsdataverse-org/sdv-toolkit/agents/sdv-model-reviewer.md` |
-| `harness-design.md` | `ClaudeCowork/nba_data/specs/2026-07-01-nba-model-validation-harness-design.md` |
-| `harness-plan.md` | `ClaudeCowork/nba_data/plans/2026-07-01-nba-model-validation-harness-plan.md` |
+| `harness-design.md` | the maintainers' NBA model validation harness design (internal, 2026-07-01) |
+| `harness-plan.md` | the maintainers' NBA model validation harness plan (internal, 2026-07-01) |
 | `metrics.py` | `sdv-py/sportsdataverse/_common/metrics.py` |
 | `cfb-ratings-oracle.py` | `sdv-py/tests/cfb/test_cfb_ratings_oracle.py` |
 | `cfb-prediction-backtest.py` | `sdv-py/tests/cfb/test_cfb_prediction_backtest.py` |

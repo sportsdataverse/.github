@@ -166,8 +166,8 @@ So:
 
 ## 7. Commit, push, PR, hand back
 
-- **Identity first, unconditionally:** `git config user.name "Saiem Gilani" && git config user.email "saiem.gilani@gmail.com"`
-  (repo-local). A cloud checkout ships a default identity of `Claude <noreply@anthropic.com>`, so a
+- **Identity first, unconditionally:** set the authenticated maintainer's GitHub noreply identity,
+  repo-local: `L=$(gh api user --jq .login) && ID=$(gh api user --jq .id) && git config user.name "$L" && git config user.email "$ID+$L@users.noreply.github.com"`. A cloud checkout ships a default identity of `Claude <noreply@anthropic.com>`, so a
   "set only if unset" guard is defeated and every commit would carry an AI author (and a squash-merge
   would add an AI `Co-authored-by` trailer). The human maintainer is the sole author.
 - One commit per endpoint plus one for drift: `feat(<prefix>): add <fn>() — <PREFIX> <path> (v X.Y.Z)`;

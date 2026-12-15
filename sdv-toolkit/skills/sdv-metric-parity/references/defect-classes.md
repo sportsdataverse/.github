@@ -1,6 +1,6 @@
 # The six metric-parity defect classes
 
-From the 2026-10-08 percentile audit (ClaudeCowork `notes/2026-10-08-percentile-plausibility-audit.md`) and its
+From the 2026-10-08 percentile plausibility audit (in the maintainers' internal notes) and its
 fixes (sdv-py #733 / #734, cfbfastR-cfb-data #139, nfl-data #79, sdv-db #135, GOP #312 / #313). Each class lists
 the symptom, the test that catches it, and the real case.
 

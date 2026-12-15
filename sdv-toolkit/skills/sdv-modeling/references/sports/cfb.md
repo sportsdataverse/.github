@@ -1,6 +1,6 @@
 # CFB — sport-specific reference
 
-`methods.md` says "not covered" for CFB rating engines, EP/WP/CP/xYAC, and simulation — this file is where those mechanisms live. Shorthand: `plan.md` = `ClaudeCowork/plans/2026-07-07-cfb-ratings-prediction.md`, `design.md` = `.../specs/2026-07-07-cfb-ratings-prediction-design.md`, `higher-order.md` = `.../notes/2026-08-03-cfb-higher-order-models.md`. Code facts are file:line, grepped directly.
+`methods.md` says "not covered" for CFB rating engines, EP/WP/CP/xYAC, and simulation — this file is where those mechanisms live. Shorthand: `plan.md` = the maintainers' CFB ratings plan (internal, 2026-07-07), `design.md` = its companion design note (internal, 2026-07-07), `higher-order.md` = the maintainers' CFB higher-order models note (internal, 2026-08-03). Code facts are file:line, grepped directly.
 
 ## 1. Two layers, two mechanisms
 

@@ -1,6 +1,6 @@
 # NBA / WNBA
 
-Harvested from the T3.3 prediction-market plan/design (`plan.md` = `ClaudeCowork/plans/2026-07-07-nba-prediction-market.md`; `design.md` = `.../specs/2026-07-07-nba-prediction-market-design.md`), the possession-engine design (`poss-design.md` = `ClaudeCowork/nba_data/specs/2026-06-29-nba-possession-engine-foundation-design.md`), and shipped `sdv-py` code/fixtures. RAPM/adj-RAPM/DARKO + possession methodology are already in `methods.md` — not repeated here.
+Harvested from the T3.3 prediction-market plan/design (`plan.md` = the maintainers' internal NBA prediction-market plan, dated 2026-07-07; `design.md` = its companion design note, same date), the possession-engine design (`poss-design.md` = the maintainers' internal NBA possession-engine foundation design, dated 2026-06-29), and shipped `sdv-py` code/fixtures. RAPM/adj-RAPM/DARKO + possession methodology are already in `methods.md` — not repeated here.
 
 ## 1. Models
 

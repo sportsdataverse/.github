@@ -1,6 +1,6 @@
 # Hockey (NHL / PWHL / HockeyTech minors)
 
-`methods.md` marks xG, rating/prediction-market, and simulation "not covered" for hockey — this file is the only place they're actually documented. Shorthand: `nhl-design.md` = `ClaudeCowork/specs/2026-07-07-nhl-prediction-market-design.md`; `parity-results.md` = `sdv-py/dev/t5_xg_reevaluation/parity-results.md`.
+`methods.md` marks xG, rating/prediction-market, and simulation "not covered" for hockey — this file is the only place they're actually documented. Shorthand: `nhl-design.md` = the maintainers' NHL prediction-market design note (internal, 2026-07-07); `parity-results.md` = `sdv-py/dev/t5_xg_reevaluation/parity-results.md`.
 
 ## 1. Models
 

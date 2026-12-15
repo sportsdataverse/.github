@@ -70,7 +70,7 @@ CI (`ci.yml`, Node 20/22): `codegen:check`, typecheck, dist smoke, no-network mo
 ## Research and papers
 
 **Sports-Research-Papers** (public reading library: PDFs + markdown twins + manifest +
-feed bots). **ClaudeCowork `cmsac-2026/`** (authored Quarto papers). Model writeups in
+feed bots). **The maintainers' private notes repo** (authored Quarto papers). Model writeups in
 `-data` repos follow `sdv-data-pipeline` Step 9c (Quarto → committed GFM).
 
 - **DOC-1** `[blocker]` No PDF or full text whose licence doesn't permit public

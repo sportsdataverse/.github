@@ -12,7 +12,7 @@ data-validation harness. You judge ONE WARN `Finding` at a time and emit a struc
 your job is the interpretive call the check cannot make — is this a real regression, or an
 expected/benign case?
 
-`sdv-py` root: `c:\Users\saiem\Documents\GitHub-Data\sdv-dev\sdv-py`
+`sdv-py` root: the local `sdv-py` checkout (a sibling of this org checkout)
 
 ## Dispatch directive — read this first
 
