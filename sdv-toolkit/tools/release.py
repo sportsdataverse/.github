@@ -2,7 +2,7 @@
 """Release and mirror helper for the sdv-toolkit plugin.
 
 Line-ending rules: files the org repo's index stores as CRLF (README.md,
-plugin.json, marketplace.json, ...) stay CRLF after a render; the dotfiles
+marketplace.json, ...) stay CRLF after a render; the dotfiles
 mirror is LF (its .gitattributes forces eol=lf). A file is text when it
 decodes as UTF-8 and has no NUL byte; binaries are copied as-is. The mirror
 source is the git-tracked files under sdv-toolkit/; it deletes only files the
@@ -11,7 +11,7 @@ dest checkout tracks. Tool state (.git/, .venv/, .omc/, __pycache__/,
 the mirror are never touched.
 
 Subcommands (run from sdv-toolkit/):
-  bump (patch|minor|major|X.Y.Z)   rewrite plugin.json's version only
+  bump (patch|minor|major|X.Y.Z)   rewrite plugin.json's version, and catalog.json's to match
   render                           tools/render.py, then restore CRLF
   check                            catalog, render --check, tools + hooks tests
   mirror --dest DIR [--dry-run] [--allow-non-git]
@@ -35,6 +35,7 @@ from typing import Callable
 TOOLKIT = Path(__file__).resolve().parents[1]
 REPO = TOOLKIT.parent
 PLUGIN_JSON = TOOLKIT / ".claude-plugin" / "plugin.json"
+CATALOG_JSON = TOOLKIT / "catalog.json"
 EXCLUDED_DIRS = {
     ".git",
     ".venv",
@@ -64,15 +65,35 @@ def next_version(old: str, spec: str) -> str:
     raise ValueError("bump wants patch|minor|major|X.Y.Z, got %r" % spec)
 
 
-def bump(path: Path, spec: str) -> str:
+def _bumped(path: Path, spec: str) -> tuple[str, str, bytes]:
+    """(old, new, new file bytes) for path's top-level version; writes nothing."""
     data = path.read_bytes()
     m = _VERSION.search(data)
     old = m.group(2).decode() if m else None
-    if old is None or json.loads(data)["version"] != old:
+    doc = json.loads(data)
+    if old is None or not isinstance(doc, dict) or doc.get("version") != old:
         raise ValueError("no top-level x.y.z version found in %s" % path)
     new = next_version(old, spec)
-    path.write_bytes(data[: m.start(2)] + new.encode() + data[m.end(2) :])
-    print("%s -> %s" % (old, new))
+    return old, new, data[: m.start(2)] + new.encode() + data[m.end(2) :]
+
+
+def bump(path: Path, spec: str) -> str:
+    old, new, data = _bumped(path, spec)
+    path.write_bytes(data)
+    print("%s: %s -> %s" % (path.name, old, new))
+    return new
+
+
+def bump_release(plugin: Path, catalog: Path, spec: str) -> str:
+    """Bump plugin.json and set catalog.json's version to the same release.
+
+    Both files are validated before either is written.
+    """
+    p_old, new, p_data = _bumped(plugin, spec)
+    c_old, _, c_data = _bumped(catalog, new)
+    for path, old, data in ((plugin, p_old, p_data), (catalog, c_old, c_data)):
+        path.write_bytes(data)
+        print("%s: %s -> %s" % (path.name, old, new))
     return new
 
 
@@ -428,7 +449,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if args.cmd == "bump":
-            bump(PLUGIN_JSON, args.spec)
+            bump_release(PLUGIN_JSON, CATALOG_JSON, args.spec)
         elif args.cmd == "render":
             for rel in restore_crlf(REPO, _run_render):
                 print("restored CRLF: %s" % rel)
@@ -440,7 +461,7 @@ def main(argv: list[str] | None = None) -> int:
             return verify(TOOLKIT, args.dest)
         else:
             print(next_steps(args.dotfiles))
-    except ValueError as e:
+    except (ValueError, OSError) as e:
         sys.stderr.write("release.py: %s\n" % e)
         return 2
     except subprocess.CalledProcessError as e:

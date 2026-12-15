@@ -289,6 +289,23 @@ def check(root: pathlib.Path) -> list:
     except json.JSONDecodeError as exc:
         return ["catalog.json is not valid JSON: %s" % exc]
 
+    # catalog.json's "version" is the plugin release it describes, so it must equal
+    # plugin.json's; release.py bump rewrites both.
+    plugin_path = root / ".claude-plugin" / "plugin.json"
+    try:
+        plugin = json.loads(plugin_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        problems.append(
+            "cannot read the plugin version from %s: %s" % (plugin_path, exc)
+        )
+    else:
+        plugin_version = plugin.get("version") if isinstance(plugin, dict) else None
+        if plugin_version is None or catalog.get("version") != plugin_version:
+            problems.append(
+                "catalog.json version %r != .claude-plugin/plugin.json version %r "
+                "(release.py bump sets both)" % (catalog.get("version"), plugin_version)
+            )
+
     entries = catalog.get("entries", [])
     for i, entry in enumerate(entries):
         for field in REQUIRED_FIELDS:
