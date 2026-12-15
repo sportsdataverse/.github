@@ -27,13 +27,14 @@ paper" held for nobody but the author.
 6. **Monte Carlo error is below printed precision.** Estimate the Monte Carlo
    SE of each printed bootstrap or simulation quantity (the SD over 10 or more
    seeds, or raise B until the quantile SE is known). It must be under half a
-   unit of the last printed digit; otherwise drop a digit or raise B. *Paper A's 5-decimal interval endpoints moved by 1–2e-5.*
+   unit of the last printed digit; otherwise drop a digit or raise B. *The last printed digit of paper A's
+   interval endpoints moved between seeds.*
 7. **Known-effect simulation.** Every estimator and interval method the abstract
    relies on has a committed simulation. It recovers a planted effect, and its
    null coverage matches its nominal level. The output is checked into
    `results/`.
 8. **Repository visibility.** If the paper or the venue says the work is open source,
-   the repository is public at submission, with licences that permit it. Licensed
+   the repository is public at submission, with licenses that permit it. Licensed
    data is released only as aggregates, and the paper says so.
 9. **Post-result changes are classified.** Every change made after a result was seen
    is logged with its cause: *bug*, *data* or *real*. A change caused by something

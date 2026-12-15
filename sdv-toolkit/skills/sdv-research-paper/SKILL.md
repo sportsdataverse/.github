@@ -13,9 +13,9 @@ built with `sdv-model-build`.
 
 **Why it exists.** Applied to a 2026 conference submission (paper A), six review lenses found four
 abstract sentences contradicted by the paper's own record: "scored once"
-on a holdout an August dev run had already scored, a `t = 2.49` from
-unclustered SEs beside season-clustered intervals (clustered t = 1.87), "did
-not move" for techniques of which one closed 18%, and "untested" for the
+on a holdout an earlier dev run had already scored, a t statistic from unclustered
+SEs beside season-clustered intervals (not significant once clustered), "did
+not move" for techniques of which one closed part of the gap, and "untested" for the
 information that produced the largest single gain. All passed the repo's
 no-hand-typed-numbers check, because none of them was a wrong *numeral*.
 Number provenance is necessary, not sufficient: the defects live in words.

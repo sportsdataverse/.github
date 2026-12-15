@@ -14,10 +14,10 @@ on raw prices with the vig still in.
 1. **Same instrument across compared windows.** Report the benchmark's
    composition (books per game, share of single-source games, source mix) by
    season and by tune/holdout split. FAIL if it changes across a compared
-   boundary and the paper doesn't say so. *Paper A: from 2020 the college
-   archive fell from 12–22 offshore books to 3–5, and 39–47% of 2023–25 games
-   are single-book. The in-tune gap for 2020–21 (0.0084) already matched the
-   holdout's (0.0074), so the "holdout widening" is partly a different market.*
+   boundary and the paper doesn't say so. *Paper A: partway through the
+   window the college archive dropped to a few books per game, with many
+   games single-book, and the latest tune seasons' gap already matched the holdout's,
+   so the "holdout widening" is partly a different market.*
 2. **Only real sources in the aggregate.** A "median across books" excludes
    aggregators and model sites (`consensus`, `numberfire`, `teamrankings`).
    List the sources that were included.
@@ -31,15 +31,16 @@ on raw prices with the vig still in.
    failures and how much they move the metric.
 5. **Fixed conversions state their bias.** A fixed spread-to-probability σ, or
    any untuned conversion, is either fitted or reported with the direction it
-   moves the headline gap. *Paper A: the fitted σ (11.83 NFL / 14.15 college vs
-   13.45 / 15.5 used) understates the gap by about 0.0002.*
+   moves the headline gap. *Paper A: the fitted σ differed from the fixed
+   values used, and the paper had not said which way that moved the gap.*
 6. **Method sensitivity reported.** Give the headline gap under each margin-removal
    method (proportional, Shin, power) and any blend weight, even when the
-   effect is small: "≤ 0.00007" is a result.
-7. **Market-informed inputs are labelled.** Any model input built from the
+   effect is small: a tiny bound is still a result.
+7. **Market-informed inputs are labeled.** Any model input built from the
    benchmark itself (closing spread or total, line movement) makes that model
    *market-informed*. Its gains are never credited to "the open model" or to
-   "public data". *Paper A: the "18%" link was fed the closing spread.*
+   "public data". *Paper A: the link that closed the most of the gap was fed
+   the closing spread.*
 8. **Rivals specific to markets.** Every headline model-vs-market contrast lists,
    among its rivals:
    - the market aggregates many bettors' models of the same public data, so it
@@ -49,8 +50,8 @@ on raw prices with the vig still in.
    - the archive covers games non-randomly.
    Each rival gets a check, and a tested rival is reported with its measured size.
 9. **Coverage isn't random.** Re-run the headline with the thinnest-archive
-   seasons dropped. *Paper A: the only seasons where the model beats the line,
-   2006 and 2008, are the thinnest years in the archive.*
+   seasons dropped. *Paper A: the only seasons where the model beat the line
+   were the thinnest years in the archive.*
 10. **Advice needs an evaluated decision.** A paper that addresses bettors or
     teams evaluates a decision: a bet rule with its closing-line value (CLV) and
     calibration, or a team choice with its expected value. Otherwise the

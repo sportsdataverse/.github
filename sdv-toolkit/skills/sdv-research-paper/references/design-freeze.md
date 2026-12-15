@@ -18,7 +18,7 @@ window it compares to a benchmark that an earlier run of yours already scored
    (date, repo, script, result seen). FAIL if the paper's holdout has an
    earlier entry the prose doesn't disclose. FAIL on "scored once", "frozen
    before", "sealed" or "untouched" unless the ledger shows exactly one look.
-   *Paper A: an August CMSAC dev run had scored 2022–25; the paper said "scored once".*
+   *Paper A: an earlier dev run had scored the holdout; the paper said "scored once".*
 2. **Freeze precedes score in git.** `DESIGN.md`'s commit is earlier than the
    first commit of the scored holdout artifact. FAIL if the holdout script
    and its result land in the same commit: then git can't prove the order.
@@ -59,7 +59,7 @@ window it compares to a benchmark that an earlier run of yours already scored
     confirmatory results.
 14. **Cuts cite measured costs.** A design cut made for compute cost (a smaller
     grid, fewer seasons) cites a measured cost, not an estimate. *Paper A cut its
-    grid on an "hours on CPU" guess; the measured cost was 5–35 s per configuration.*
+    grid on an "hours on CPU" guess; the measured cost was seconds per configuration.*
 
 Mechanical audit for 10–11: `git diff <freeze>..HEAD -- DESIGN.md` (only
 deviation-log appends) and `git merge-base --is-ancestor <freeze> <first-result-commit>`.
