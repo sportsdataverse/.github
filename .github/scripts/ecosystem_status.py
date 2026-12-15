@@ -90,8 +90,9 @@ CRAN_BADGE = "ecosystem/cran-downloads.json"
 # cannot read from GitHub. Older than ORCH_FRESH_H it is not used, and its problems are held.
 ORCH_FEED = "https://data.sportsdataverse.org/status/orch-coverage.json"
 ORCH_FRESH_H = 36
-# sdv-orch's row states, worst first (sdv_orch.coverage.STATES)
-ORCH_STATES = ("unknown", "rollover_gap", "unscored", "on_github", "inactive_in_season", "cron_drift", "ok")
+# sdv-orch's row states, worst first (sdv_orch.coverage.STATES). rollover_gap is advisory
+# there: runs follow season_expr and fall back to season_max only when it fails.
+ORCH_STATES = ("unknown", "inactive_in_season", "cron_drift", "rollover_gap", "unscored", "on_github", "ok")
 # row state -> problem key prefix. orch_cron_drift, not cron_drift: the held rule in
 # build_summary reads what follows cron_drift: as a repo name.
 ORCH_PROBLEMS = {"rollover_gap": "rollover_gap", "inactive_in_season": "inactive", "cron_drift": "orch_cron_drift"}
