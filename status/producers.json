@@ -1,5 +1,5 @@
 {
- "_comment": "Hand-curated (NOT generated). Read by .github/scripts/ecosystem_status.py. rules: first matching prefix wins, and a rule may never be shadowed by an earlier rule whose prefix is a prefix of it (the generator fails loudly). repo null = deliberately unattributed (reported in unmapped_tags). freshness false = the tag is published by this repo but must not count toward its data updated / through / stale state (daily cross-league snapshots that would mask a stalled pipeline). through_tags (optional) = the producer's play-level tags; through_season AND freshness (updated_at, stale, the failing comparison) use only them (else every counted tag), so a pre-season schedule file cannot claim the next season and an unrelated daily output cannot hide stalled play-by-play. season start/end are MM-DD, inclusive, may wrap the year, and start at the first games; the staleness clock starts at the later of the newest asset and the season start. Every mapping was verified against the producer's own code; see status/README.md.",
+ "_comment": "Hand-curated (NOT generated). Read by .github/scripts/ecosystem_status.py. rules: first matching prefix wins, and a rule may never be shadowed by an earlier rule whose prefix is a prefix of it (the generator fails loudly). repo null = deliberately unattributed (reported in unmapped_tags). freshness false = the tag is published by this repo but must not count toward its data updated / through / stale state (daily cross-league snapshots that would mask a stalled pipeline). through_tags (optional) = the producer's play-level tags; through_season AND freshness (updated_at, stale, the failing comparison) use only them (else every counted tag), so a pre-season schedule file cannot claim the next season and an unrelated daily output cannot hide stalled play-by-play. season start/end are MM-DD, inclusive, may wrap the year, and start at the first games; the staleness clock starts at the later of the newest asset and the season start. tag_windows (optional, per producer): [{prefix, stale_after_days (null = unwatched: annual or on-retrain outputs), current_season (default true), note}], first matching prefix wins; tags without one use the producer's stale_after_days on its season window. Every mapping was verified against the producer's own code; see status/README.md.",
  "package_repos": [
   "sportsdataverse/cfbfastR",
   "sportsdataverse/hoopR",
@@ -81,6 +81,12 @@
    "schedule": "Game days, late Aug-late Jan: produced by a droplet cron after each cfbfastR-cfb-raw scrape (daily_cfb.yml is only a manual fallback); ratings + FPI daily Aug-Jan; models early Feb; ESPN injury + depth-chart snapshots daily, all leagues",
    "season": {"start": "08-27", "end": "01-22"},
    "stale_after_days": 12,
+   "tag_windows": [
+    {"prefix": "cfb_team_info", "stale_after_days": null, "note": "annual reference list, published once a season"},
+    {"prefix": "espn_cfb_teams", "stale_after_days": null, "note": "annual reference list, published once a season"},
+    {"prefix": "cfb_model_artifacts", "stale_after_days": null, "note": "published when the models are retrained, on no cadence"},
+    {"prefix": "espn_cfb_model_artifacts", "stale_after_days": null, "note": "published when the models are retrained, on no cadence"}
+   ],
    "update_workflows": ["daily_cfb.yml", "cfb_ratings_cron.yml", "cfb_fpi_weekly.yml", "cfb_recruiting_proj_cron.yml", "cfb_model_pipeline.yml", "espn_daily_snapshots.yml"],
    "through_tags": ["espn_cfb_pbp"]
   },
@@ -105,6 +111,9 @@
    "schedule": "Dispatched by ncaa-mfb-football-raw after each scrape, late Aug-late Jan",
    "season": {"start": "08-27", "end": "01-22"},
    "stale_after_days": 12,
+   "tag_windows": [
+    {"prefix": "ncaa_mfb_teams", "stale_after_days": null, "note": "annual reference list, published once a season"}
+   ],
    "update_workflows": ["daily_ncaa_mfb_data.yml"],
    "through_tags": ["ncaa_mfb_pbp"]
   },
@@ -117,6 +126,10 @@
    "schedule": "Weekly (Tue) Sep-Feb; rosters Mon; models Mar 1 (the season window closes after the conference-championship upload, so the two-week wait for the Super Bowl reads idle, not stale)",
    "season": {"start": "09-09", "end": "01-28"},
    "stale_after_days": 10,
+   "tag_windows": [
+    {"prefix": "nfl_model_artifacts", "stale_after_days": null, "note": "published when the models are retrained, on no cadence"},
+    {"prefix": "nfl_4th_down_models", "stale_after_days": null, "note": "published when the models are retrained, on no cadence"}
+   ],
    "update_workflows": ["espn_nfl_cron.yml", "nfl_pbp_cron.yml", "nfl_ratings_weekly.yml", "nfl_rosters_players_cron.yml", "nfl_model_pipeline.yml"],
    "through_tags": ["espn_nfl_pbp"]
   },
@@ -129,6 +142,9 @@
    "schedule": "Daily, Aug-Feb, plus a dispatch from nfl-ngs-raw after each scrape",
    "season": {"start": "08-06", "end": "02-17"},
    "stale_after_days": 10,
+   "tag_windows": [
+    {"prefix": "nfl_ngs_teams", "stale_after_days": null, "note": "annual reference list, published once a season"}
+   ],
    "update_workflows": ["daily_ngs.yml"]
   },
   {
@@ -164,6 +180,9 @@
    "schedule": "Daily, late Oct-mid Jul",
    "season": {"start": "10-20", "end": "06-25"},
    "stale_after_days": 8,
+   "tag_windows": [
+    {"prefix": "espn_nba_draft", "stale_after_days": null, "note": "annual: the draft"}
+   ],
    "update_workflows": ["daily_nba.yml"],
    "through_tags": ["espn_nba_pbp"]
   },
@@ -176,6 +195,9 @@
    "schedule": "Daily, late Oct-late Jun: the droplet runs the compile + publish processor (daily_nba_stats.yml is its CI twin, currently disabled); draft late Jun; models on demand",
    "season": {"start": "10-20", "end": "06-25"},
    "stale_after_days": 8,
+   "tag_windows": [
+    {"prefix": "nba_stats_draft", "stale_after_days": null, "note": "annual: the draft and the draft combine"}
+   ],
    "update_workflows": ["daily_nba_stats.yml", "nba_models.yml", "annual_nba_stats_draft.yml"],
    "through_tags": ["nba_stats_pbp"]
   },
@@ -272,6 +294,9 @@
    "schedule": "Manual (scripts/run_pipeline.sh); no Actions workflow",
    "season": {"start": "01-01", "end": "12-31"},
    "stale_after_days": 400,
+   "tag_windows": [
+    {"prefix": "", "stale_after_days": null, "current_season": false, "note": "one manual pipeline for every league; each league's groups carry that league's own season"}
+   ],
    "update_workflows": []
   }
  ]
