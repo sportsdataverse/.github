@@ -121,11 +121,18 @@ different base rates.
 **Rule.** Restrict both to the **identical** games with a valid pre-event market
 price, de-vig the market (§1), and compare with a paired, game-clustered test.
 
-**Real citation.** The win-expectancy bake-off (sdv-py, 2026-08-07) did exactly
-this on a like-for-like slice: CFB champion **0.1701 Brier vs market 0.1639** on
-the identical **9,456 games** (gap 0.0062); NFL **0.2200 vs 0.2128** (gap 0.0072).
-Both champions landed within the 0.01 band — **close to the market, not better
-than it**, which is the typical honest outcome for a public-data model. CFB pregame
+**Real citation.** The win-expectancy bake-off (sdv-py, 2026-08-07) did this on a
+like-for-like slice, and paper A of `sdv-research-paper` (the closing-line study)
+re-ran it on the identical lined games with a frozen 2022–2025 holdout, scored
+once on 2026-10-01. Its numbers replace the bake-off's first cut. Tune window
+(CFB 2006–2021, NFL 1999–2021): the best open model scored CFB **0.1712 Brier vs
+closing line 0.1664** on **9,891 games** (gap 0.0048) and NFL **0.2197 vs 0.2128**
+on 6,125 games (gap 0.0069); the August champion itself re-runs at 0.1718 / 0.2200
+on the same games. Holdout: CFB 0.1861 vs 0.1787 on 3,129 games (gap 0.0074), NFL
+0.2231 vs 0.2103 on 1,136 games (gap 0.0128). The tune-window gaps sat inside 0.01
+and the holdout gaps widened (the CFB line source thins from 2020, so part of that
+widening is the benchmark changing, §7). **Close to the market, not better than
+it** — the typical honest outcome for a public-data model. CFB pregame
 margin tells the same story in MAE: 15.14 → 12.97 against a **12.27** market
 ceiling (`metrics-and-gates.md`).
 
@@ -325,8 +332,11 @@ def kelly_growth(p_true, p_model, decimal_odds, fraction, n_bets=2000, seed=0):
 | sdv-py CFB odds + `odds_source` | ESPN-derived spreads/totals with provenance (filter `default`, §4) |
 | `data-sources.md` | per-league market closing-line fixtures and their differing schemas |
 
-**Installed skills.** `sports-betting-analyzer` (local) covers spreads, totals and
-props at an analyst level. Public registry skills surveyed on 2026-09-16 —
+**Installed skills.** None with method content. `sports-betting-analyzer` (a local
+skill, since archived) was a 59-line template stub: a description naming spreads,
+totals and props, output boilerplate and a placeholder example, with no de-vig,
+timing or evaluation guidance (`sdv-research-paper` `external-skills.md` rates it
+skip). Public registry skills surveyed on 2026-09-16 —
 `machina-sports/sports-skills@betting` (odds comparison, arbitrage, line movement)
 and `joellewis/finance_skills@bet-sizing` — are market-data and sizing
 utilities with **no model-evaluation guidance**; none covered de-vig method choice,
@@ -337,7 +347,8 @@ as-of line timing, placeholder odds, or CLV as a gate.
 ## Provenance
 
 The ecosystem citations are this project's own: the win-expectancy bake-off
-(sdv-py, 2026-08-07), CFB higher-order models, sdv-py's CFB odds cascade and
+(sdv-py, 2026-08-07) and its re-run in paper A (`results/numbers.json` keys
+`grid.{cfb,nfl}.best`, `reference.{cfb,nfl}`, `holdout.{cfb,nfl}`), CFB higher-order models, sdv-py's CFB odds cascade and
 `odds_source` provenance, and the 2026-09-01 model-writeup improvements program.
 The de-vig methods are standard: multiplicative and additive normalization; the
 power method; and Shin, H. S. (1993), "Measuring the incidence of insider trading
