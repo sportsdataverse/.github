@@ -1610,6 +1610,17 @@ class OrchFeed(Base):
             ],
         )
 
+    def test_a_producers_droplet_state_is_its_worst_pipeline_in_sdv_orch_order(self):
+        """rollover_gap is advisory in sdv-orch: a pipeline that does not run outranks it."""
+        feed = orch_feed()
+        for r in feed["pipelines"]:
+            if r["pipeline"] == "wnba_stats":
+                r["state"] = "inactive_in_season"
+        s = es.build_summary(fake_snap(), fake_cfg(), NOW, orch=feed)
+        self.assertEqual(find(s, "wnba-data")["cron_window"]["orch"]["state"], "inactive_in_season")
+        self.assertEqual(es.ORCH_STATES[0], "unknown")
+        self.assertEqual(es.ORCH_STATES[-1], "ok")
+
     def test_a_stale_or_missing_feed_keeps_the_blind_spots_and_holds_last_nights_keys(
         self,
     ):
