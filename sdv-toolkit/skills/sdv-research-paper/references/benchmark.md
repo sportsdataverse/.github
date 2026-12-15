@@ -15,8 +15,8 @@ on raw prices with the vig still in.
    composition (books per game, share of single-source games, source mix) by
    season and by tune/holdout split. FAIL if it changes across a compared
    boundary and the paper doesn't say so. *Paper A: partway through the
-   window the college archive dropped to a few books per game, many games
-   single-book, and the latest tune seasons' gap already matched the holdout's,
+   window the college archive dropped to a few books per game, with many
+   games single-book, and the latest tune seasons' gap already matched the holdout's,
    so the "holdout widening" is partly a different market.*
 2. **Only real sources in the aggregate.** A "median across books" excludes
    aggregators and model sites (`consensus`, `numberfire`, `teamrankings`).
@@ -36,10 +36,11 @@ on raw prices with the vig still in.
 6. **Method sensitivity reported.** Give the headline gap under each margin-removal
    method (proportional, Shin, power) and any blend weight, even when the
    effect is small: a tiny bound is still a result.
-7. **Market-informed inputs are labelled.** Any model input built from the
+7. **Market-informed inputs are labeled.** Any model input built from the
    benchmark itself (closing spread or total, line movement) makes that model
    *market-informed*. Its gains are never credited to "the open model" or to
-   "public data". *Paper A: its best-closing link was fed the closing spread.*
+   "public data". *Paper A: the link that closed the most of the gap was fed
+   the closing spread.*
 8. **Rivals specific to markets.** Every headline model-vs-market contrast lists,
    among its rivals:
    - the market aggregates many bettors' models of the same public data, so it

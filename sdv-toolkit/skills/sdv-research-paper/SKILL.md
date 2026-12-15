@@ -13,7 +13,7 @@ built with `sdv-model-build`.
 
 **Why it exists.** Applied to a 2026 conference submission (paper A), six review lenses found four
 abstract sentences contradicted by the paper's own record: "scored once"
-on a holdout an earlier dev run had already scored, a t from unclustered
+on a holdout an earlier dev run had already scored, a t statistic from unclustered
 SEs beside season-clustered intervals (not significant once clustered), "did
 not move" for techniques of which one closed part of the gap, and "untested" for the
 information that produced the largest single gain. All passed the repo's

@@ -124,7 +124,7 @@ price, de-vig the market (§1), and compare with a paired, game-clustered test.
 **Real citation.** The win-expectancy bake-off (sdv-py, 2026-08-07) did this on a
 like-for-like slice, and paper A of `sdv-research-paper` (the closing-line study)
 re-ran it on identical model-vs-line games with a held-out set of later seasons.
-In both CFB and the NFL the best open model trails the de-vigged closing line by a
+In both CFB and the NFL the best open model trails the market's closing line by a
 small Brier margin, the gap holds on the holdout, and no interval reaches zero:
 **close to the market, not better than it** — the typical honest outcome for a
 public-data model. Exact figures follow the paper's publication. CFB pregame

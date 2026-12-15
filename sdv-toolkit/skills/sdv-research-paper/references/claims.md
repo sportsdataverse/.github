@@ -24,8 +24,8 @@ FAIL a row when:
 1. **No key.** The sentence asserts a size or direction with nothing computed behind it.
 2. **Unbacked comparative or universal.** "more than", "larger", "stable",
    "every", "none", "converge", "nothing", "only", "always" with no computed
-   value or assertion. *Paper A: "can move a Brier score by more than the gap", when the computed
-   value was smaller than the gap.*
+   value or assertion. *Paper A: "can move a Brier score by more than the
+   gap", when the computed value was smaller than the gap.*
 3. **Summary overreach.** A summary sentence that one result in the paper
    contradicts. Check each against the **largest** effects in the results.
    *Paper A: "techniques did not move the gap" while one closed part of it; "untested"
