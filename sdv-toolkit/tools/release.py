@@ -65,22 +65,35 @@ def next_version(old: str, spec: str) -> str:
     raise ValueError("bump wants patch|minor|major|X.Y.Z, got %r" % spec)
 
 
-def bump(path: Path, spec: str) -> str:
+def _bumped(path: Path, spec: str) -> tuple[str, str, bytes]:
+    """(old, new, new file bytes) for path's top-level version; writes nothing."""
     data = path.read_bytes()
     m = _VERSION.search(data)
     old = m.group(2).decode() if m else None
-    if old is None or json.loads(data)["version"] != old:
+    doc = json.loads(data)
+    if old is None or not isinstance(doc, dict) or doc.get("version") != old:
         raise ValueError("no top-level x.y.z version found in %s" % path)
     new = next_version(old, spec)
-    path.write_bytes(data[: m.start(2)] + new.encode() + data[m.end(2) :])
+    return old, new, data[: m.start(2)] + new.encode() + data[m.end(2) :]
+
+
+def bump(path: Path, spec: str) -> str:
+    old, new, data = _bumped(path, spec)
+    path.write_bytes(data)
     print("%s: %s -> %s" % (path.name, old, new))
     return new
 
 
 def bump_release(plugin: Path, catalog: Path, spec: str) -> str:
-    """Bump plugin.json, then set catalog.json's version to the same release."""
-    new = bump(plugin, spec)  # a bad spec raises here, before either file changes
-    bump(catalog, new)
+    """Bump plugin.json and set catalog.json's version to the same release.
+
+    Both files are validated before either is written.
+    """
+    p_old, new, p_data = _bumped(plugin, spec)
+    c_old, _, c_data = _bumped(catalog, new)
+    for path, old, data in ((plugin, p_old, p_data), (catalog, c_old, c_data)):
+        path.write_bytes(data)
+        print("%s: %s -> %s" % (path.name, old, new))
     return new
 
 

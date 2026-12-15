@@ -347,8 +347,8 @@ as-of line timing, placeholder odds, or CLV as a gate.
 ## Provenance
 
 The ecosystem citations are this project's own: the win-expectancy bake-off
-(sdv-py, 2026-08-07) and its re-run in paper A (`results/numbers.json` keys
-`grid.{cfb,nfl}.best`, `reference.{cfb,nfl}`, `holdout.{cfb,nfl}`), CFB higher-order models, sdv-py's CFB odds cascade and
+(sdv-py, 2026-08-07) and its re-run in paper A (values from that paper's traced
+numbers file), CFB higher-order models, sdv-py's CFB odds cascade and
 `odds_source` provenance, and the 2026-09-01 model-writeup improvements program.
 The de-vig methods are standard: multiplicative and additive normalization; the
 power method; and Shin, H. S. (1993), "Measuring the incidence of insider trading

@@ -293,15 +293,14 @@ def check(root: pathlib.Path) -> list:
     # plugin.json's; release.py bump rewrites both.
     plugin_path = root / ".claude-plugin" / "plugin.json"
     try:
-        plugin_version = json.loads(plugin_path.read_text(encoding="utf-8")).get(
-            "version"
-        )
+        plugin = json.loads(plugin_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         problems.append(
             "cannot read the plugin version from %s: %s" % (plugin_path, exc)
         )
     else:
-        if catalog.get("version") != plugin_version:
+        plugin_version = plugin.get("version") if isinstance(plugin, dict) else None
+        if plugin_version is None or catalog.get("version") != plugin_version:
             problems.append(
                 "catalog.json version %r != .claude-plugin/plugin.json version %r "
                 "(release.py bump sets both)" % (catalog.get("version"), plugin_version)

@@ -65,6 +65,10 @@ class CatalogVersionTest(unittest.TestCase):
             any("catalog.json version None" in p for p in problems), problems
         )
 
+    def test_neither_file_naming_a_version_fails(self):
+        problems = self.problems({"version": None, "entries": []}, plugin_version=None)
+        self.assertTrue(any("version None" in p for p in problems), problems)
+
     def test_missing_plugin_json_fails(self):
         problems = self.problems({"entries": []}, plugin_json=False)
         self.assertTrue(any("plugin.json" in p for p in problems), problems)

@@ -103,6 +103,16 @@ class BumpReleaseTest(unittest.TestCase):
             self.assertEqual(plugin.read_bytes(), PLUGIN)
             self.assertEqual(catalog.read_bytes(), CATALOG)
 
+    def test_catalog_without_a_version_changes_neither_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            plugin = _write(Path(tmp) / "plugin.json", PLUGIN)
+            bare = b'{\n  "entries": [{"name": "x", "version": "9.9.9"}]\n}\n'
+            catalog = _write(Path(tmp) / "catalog.json", bare)
+            with self.assertRaises(ValueError):
+                release.bump_release(plugin, catalog, "patch")
+            self.assertEqual(plugin.read_bytes(), PLUGIN)
+            self.assertEqual(catalog.read_bytes(), bare)
+
 
 class RestoreCrlfTest(unittest.TestCase):
     def test_restores_crlf_indexed_file_and_leaves_lf_file(self):
