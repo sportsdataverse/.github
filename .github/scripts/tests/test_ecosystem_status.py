@@ -1206,5 +1206,309 @@ class MinSeason(Base):
         self.assertIsNone(es.min_season(["models.zip"]))
 
 
+
+# --- coverage: cron windows vs season, problem diff, status line ---------------
+
+
+def with_crons(snap, crons):
+    """crons: {repo: {file: [cron, ...]}}; a repo left out has no `crons` key (unread)."""
+    for full, files in crons.items():
+        snap["repos"][full]["crons"] = {
+            f".github/workflows/{name}": {"sha": name, "crons": cs} for name, cs in files.items()
+        }
+    return snap
+
+
+class CronParsing(Base):
+    def test_cron_lines_skip_comments(self):
+        text = (
+            "on:\n  schedule:\n    - cron: '0 6 * * *'  # daily\n    - cron: \"15 3 * 1-4 *\"\n"
+            "    # - cron: '0 0 * * *'\n    cron: 0 9 * * 1\n"
+        )
+        self.assertEqual(es.cron_lines(text), ["0 6 * * *", "15 3 * 1-4 *", "0 9 * * 1"])
+        crlf = "\ufeff" + text.replace("\n", "\r\n")
+        self.assertEqual(es.cron_lines(crlf), ["0 6 * * *", "15 3 * 1-4 *", "0 9 * * 1"])
+
+    def test_fields(self):
+        fires = es.cron_fires_on
+        tue, wed, mon, sun = date(2026, 9, 29), date(2026, 9, 30), date(2026, 9, 28), date(2026, 9, 27)
+        self.assertTrue(fires("0 6 * * 2", tue))
+        self.assertFalse(fires("0 6 * * 2", wed))
+        self.assertTrue(fires("0 0 * * 7", sun))  # 7 is Sunday too
+        self.assertTrue(fires("0 0 * * MON", mon))
+        self.assertTrue(fires("0 0 * * 0", sun))
+        self.assertTrue(fires("0 0 */2 * *", tue))  # 29 is odd: 1, 3, ..., 29
+        self.assertFalse(fires("0 0 */2 * *", wed))
+        self.assertTrue(fires("0 0 * 9-12 MON-FRI", wed))
+        self.assertFalse(fires("0 0 * 9-12 MON-FRI", date(2026, 10, 3)))  # Saturday
+        self.assertFalse(fires("0 0 * 9-12 MON-FRI", date(2026, 8, 31)))  # August
+        self.assertTrue(fires("0 0 * SEP *", wed))
+
+    def test_restricted_day_of_month_and_week_is_or(self):
+        self.assertTrue(es.cron_fires_on("0 0 1 * 1", date(2026, 9, 28)))  # a Monday
+        self.assertTrue(es.cron_fires_on("0 0 1 * 1", date(2026, 10, 1)))  # the 1st, a Thursday
+        self.assertFalse(es.cron_fires_on("0 0 1 * 1", date(2026, 9, 30)))
+        self.assertFalse(es.cron_fires_on("0 0 */2 * 1", date(2026, 9, 28)))  # */2 counts as *: AND
+
+    def test_bad_crons_raise(self):
+        for bad in ("0 0 * *", "0 0 32 * *", "0 0 * 13 *", "0 0 * * 9", "0 0 5-1 * *", "0 0 * * JAN", "0 0 * SUN *",
+                    "99 99 * * *", "0 24 * * *", "60 0 * * *"):
+            with self.assertRaises(ValueError, msg=bad):
+                es.cron_fires_on(bad, date(2026, 9, 30))
+
+
+class CronGap(Base):
+    SEASON = {"start": "08-27", "end": "01-22"}
+
+    def test_daily_cron_has_one_day_gaps(self):
+        g = es.cron_gap(["0 6 * * *"], self.SEASON, NOW.date())
+        self.assertEqual(g["max_gap_days"], 1)
+
+    def test_weekly_cron_gap_is_seven(self):
+        self.assertEqual(es.cron_gap(["0 6 * * 2"], self.SEASON, NOW.date())["max_gap_days"], 7)
+
+    def test_cron_that_stops_before_the_season_ends(self):
+        g = es.cron_gap(["0 13 * 9-12 *"], self.SEASON, NOW.date())
+        self.assertEqual((g["max_gap_days"], g["gap_from"], g["gap_to"]), (22, "2026-12-31", "2027-01-22"))
+
+    def test_cron_that_starts_after_the_season_opens(self):
+        g = es.cron_gap(["0 13 * 10-12 *"], {"start": "08-27", "end": "12-31"}, NOW.date())
+        # the eve of the first run is day 34 of the season on the producer clock
+        self.assertEqual((g["max_gap_days"], g["gap_from"], g["gap_to"]), (34, "2026-08-27", "2026-10-01"))
+
+    def test_off_season_today_uses_the_last_season(self):
+        g = es.cron_gap(["0 6 * * *"], {"start": "05-08", "end": "06-30"}, NOW.date())
+        self.assertEqual(g["run_days"], 54)
+
+
+class CronWindow(Base):
+    def summary(self, crons, cfg=None, **kw):
+        return es.build_summary(with_crons(fake_snap(), crons), cfg or fake_cfg(), NOW, **kw)
+
+    def test_states(self):
+        s = self.summary(
+            {
+                "sportsdataverse/wehoop-wnba-data": {"daily_wnba.yml": ["0 7 * * *"], "tests.yml": ["0 0 * * *"]},
+                "sportsdataverse/cfbfastR-cfb-data": {"espn_daily_snapshots.yml": ["0 13 * 9-12 *"]},
+            }
+        )
+        wnba, cfb, mlb = find(s, "wnba-data"), find(s, "cfb-data"), find(s, "baseballr-data")
+        self.assertEqual(wnba["cron_window"]["state"], "ok")
+        self.assertEqual(wnba["cron_window"]["workflows"], ["daily_wnba.yml"])  # tests.yml is no update workflow
+        self.assertEqual(cfb["cron_window"]["state"], "drift")
+        self.assertEqual(cfb["cron_window"]["max_gap_days"], 22)
+        self.assertEqual(mlb["cron_window"]["state"], "unknown")  # never read: not ok
+        self.assertEqual(s["coverage"]["cron_drift"], ["sportsdataverse/cfbfastR-cfb-data"])
+        self.assertEqual(s["totals"]["cron_drift"], 1)
+        self.assertIn("cron_drift:sportsdataverse/cfbfastR-cfb-data", s["coverage"]["problems"])
+
+    def test_no_public_cron_and_disabled_workflows(self):
+        snap = with_crons(
+            fake_snap(),
+            {"sportsdataverse/wehoop-wnba-data": {"daily_wnba.yml": ["0 7 * * *"]}, "sportsdataverse/baseballr-data": {}},
+        )
+        snap["repos"]["sportsdataverse/wehoop-wnba-data"]["workflows"]["Update WNBA Data"]["state"] = "disabled_manually"
+        s = es.build_summary(snap, fake_cfg(), NOW)
+        self.assertEqual(find(s, "wnba-data")["cron_window"]["state"], "no_public_cron")
+        self.assertEqual(find(s, "baseballr-data")["cron_window"]["state"], "no_public_cron")
+        self.assertEqual(s["totals"]["no_public_cron"], 2)
+
+    def test_off_github_vouches_for_nothing_but_keeps_the_public_gap(self):
+        cfg = fake_cfg()
+        cfg["producers"][0]["off_github"] = "dispatch"  # even a daily public cron reads off_github
+        cfg["producers"][1]["off_github"] = "droplet cron"
+        crons = {
+            "sportsdataverse/cfbfastR-cfb-data": {"espn_daily_snapshots.yml": ["0 13 * 9-12 *"]},
+            "sportsdataverse/baseballr-data": {},
+            "sportsdataverse/wehoop-wnba-data": {"daily_wnba.yml": ["0 7 * * *"]},
+        }
+        s = self.summary(crons, cfg)
+        wnba, cfb, mlb = (find(s, x)["cron_window"] for x in ("wnba-data", "cfb-data", "baseballr-data"))
+        self.assertEqual([wnba["state"], cfb["state"], mlb["state"]], ["off_github", "off_github", "no_public_cron"])
+        self.assertEqual((cfb["max_gap_days"], cfb["off_github"]), (22, "droplet cron"))  # gap beside the label
+        self.assertEqual(s["coverage"]["off_github"], ["sportsdataverse/wehoop-wnba-data", "sportsdataverse/cfbfastR-cfb-data"])
+        self.assertEqual(s["totals"]["off_github"], 2)
+        self.assertEqual(s["coverage"]["no_public_cron"], ["sportsdataverse/baseballr-data"])
+        self.assertIn("2 publishing partly or fully off GitHub (not checked)", s["coverage"]["status_line"])
+        md = es.render_md(with_crons(fake_snap(), crons), s)
+        self.assertIn("off GitHub: droplet cron", md)
+
+    def test_public_window_holds_the_public_crons_to_their_part(self):
+        cfg = fake_cfg()
+        cfg["producers"][1]["off_github"] = "droplet cron"
+        cfg["producers"][1]["public_window"] = {"start": "09-01", "end": "12-31"}
+        crons = {"sportsdataverse/cfbfastR-cfb-data": {"espn_daily_snapshots.yml": ["0 13 * 9-11 *"]}}
+        cw = find(self.summary(crons, cfg), "cfb-data")["cron_window"]
+        self.assertEqual((cw["state"], cw["max_gap_days"], cw["gap_from"]), ("drift", 31, "2026-11-30"))
+        crons["sportsdataverse/cfbfastR-cfb-data"]["espn_daily_snapshots.yml"] = ["0 13 * 9-12 *"]
+        s = self.summary(crons, cfg)
+        self.assertEqual(find(s, "cfb-data")["cron_window"]["state"], "ok")
+        self.assertIn("ok (public 09-01–12-31)", es.render_md(with_crons(fake_snap(), crons), s))
+
+    def test_bad_public_window_is_refused(self):
+        for bad in ({"start": "09-01"}, {"start": "9/1", "end": "12-31"}, "09-01",
+                    {"start": "13-01", "end": "12-31"}, {"start": "09-01-02", "end": "12-31"},
+                    {"start": "02-30", "end": "12-31"}, {"start": 901, "end": "12-31"}):
+            cfg = fake_cfg()
+            cfg["producers"][0]["public_window"] = bad
+            with tempfile.TemporaryDirectory() as d, self.subTest(bad=bad), self.assertRaises(SystemExit):
+                p = Path(d) / "producers.json"
+                p.write_text(json.dumps(cfg), encoding="utf-8")
+                es.load_producers(p)
+
+    def test_raw_repo_crons_are_not_read(self):
+        snap = fake_snap()
+        snap["repos"]["sportsdataverse/raw"] = repo("sportsdataverse/raw", [])
+        cfg = fake_cfg()
+        cfg["producers"][1]["raw_repo"] = "sportsdataverse/raw"
+        es.collect_crons(snap, cfg, {}, FakeGh([]))
+        self.assertNotIn("crons", snap["repos"]["sportsdataverse/raw"])
+
+    def test_off_github_must_be_a_reason(self):
+        for bad in ("", "  ", True, None):
+            cfg = fake_cfg()
+            cfg["producers"][0]["off_github"] = bad
+            with tempfile.TemporaryDirectory() as d, self.subTest(bad=bad), self.assertRaises(SystemExit):
+                p = Path(d) / "producers.json"
+                p.write_text(json.dumps(cfg), encoding="utf-8")
+                es.load_producers(p)
+
+    def test_unreadable_cron_is_skipped_with_a_warning(self):
+        s = self.summary({"sportsdataverse/wehoop-wnba-data": {"daily_wnba.yml": ["@daily", "0 7 * * *"]}})
+        self.assertEqual(find(s, "wnba-data")["cron_window"]["state"], "ok")
+        self.assertTrue(any("unreadable cron" in w for w in s["warnings"]))
+
+    def test_cron_window_never_changes_producer_fields(self):
+        plain = es.build_summary(fake_snap(), fake_cfg(), NOW)
+        drift = self.summary({"sportsdataverse/cfbfastR-cfb-data": {"espn_daily_snapshots.yml": ["0 13 * 9-12 *"]}})
+        for a, b in zip(plain["producers"], drift["producers"]):
+            self.assertEqual({k: v for k, v in a.items() if k != "cron_window"}, {k: v for k, v in b.items() if k != "cron_window"})
+
+
+class CronSnapshot(Base):
+    LISTING = [
+        {"name": "a.yml", "path": ".github/workflows/a.yml", "sha": "s2"},
+        {"name": "README.md", "path": ".github/workflows/README.md", "sha": "r"},
+    ]
+    BODY = {"content": __import__("base64").b64encode(b"on:\n  schedule:\n    - cron: '0 6 * * *'\n").decode()}
+
+    def test_reads_a_file_only_when_its_sha_moved(self):
+        fake = FakeGh([("repos/o/r/contents/.github/workflows?", self.LISTING), ("repos/o/r/contents/.github/workflows/a.yml", self.BODY)])
+        kept = {".github/workflows/a.yml": {"sha": "s2", "v": es.CRON_PARSER_V, "crons": ["kept"]}}
+        out = es.snapshot_crons("o/r", "main", kept, fake)
+        self.assertEqual(out, kept)
+        self.assertEqual(len(fake.calls), 1)
+        out = es.snapshot_crons("o/r", "main", {".github/workflows/a.yml": {"sha": "s1", "crons": ["old"]}}, fake)
+        self.assertEqual(out[".github/workflows/a.yml"], {"sha": "s2", "v": es.CRON_PARSER_V, "crons": ["0 6 * * *"]})
+        # an entry from an older parser is read again even when the sha is the same
+        out = es.snapshot_crons("o/r", "main", {".github/workflows/a.yml": {"sha": "s2", "crons": ["old"]}}, fake)
+        self.assertEqual(out[".github/workflows/a.yml"]["crons"], ["0 6 * * *"])
+
+    def test_deleted_workflows_folder_is_not_carried_forward(self):
+        snap, cfg = fake_snap(), fake_cfg()
+        snap["repos"]["sportsdataverse/wehoop-wnba-data"]["workflows"] = {}
+        snap["repos"]["sportsdataverse/wehoop-wnba-data"]["red_workflows"] = []
+        old = {".github/workflows/daily_wnba.yml": {"sha": "x", "v": 1, "crons": ["0 7 * * *"]}}
+        es.collect_crons(snap, cfg, {"sportsdataverse/wehoop-wnba-data": {"crons": old}}, FakeGh([]))
+        self.assertEqual(snap["repos"]["sportsdataverse/wehoop-wnba-data"]["crons"], {})
+        s = es.build_summary(snap, cfg, NOW)
+        self.assertEqual(find(s, "wnba-data")["cron_window"]["state"], "no_public_cron")
+
+    def test_no_workflows_folder_is_empty(self):
+        self.assertEqual(es.snapshot_crons("o/r", "main", None, FakeGh([])), {})
+
+    def test_missing_listing_or_file_raises_never_no_crons(self):
+        with self.assertRaises(es.GhError):  # the repo has workflows: absent listing is a failure
+            es.snapshot_crons("o/r", "main", None, FakeGh([]), expect=True)
+        for body in (None, {"message": "x"}, {"content": "x", "encoding": "none"}):
+            fake = FakeGh([("repos/o/r/contents/.github/workflows?", self.LISTING), ("repos/o/r/contents/.github/workflows/a.yml", body)])
+            with self.subTest(body=body), self.assertRaises(es.GhError):
+                es.snapshot_crons("o/r", "main", {}, fake)
+
+    def test_failed_file_read_carries_last_nights_crons(self):
+        snap, cfg = fake_snap(), fake_cfg()
+        listing = [{"name": "daily_wnba.yml", "path": ".github/workflows/daily_wnba.yml", "sha": "new"}]
+        fake = FakeGh([("repos/sportsdataverse/wehoop-wnba-data/contents/.github/workflows?", listing)])
+        old = {".github/workflows/daily_wnba.yml": {"sha": "old", "crons": ["0 7 * * *"]}}
+        es.collect_crons(snap, cfg, {"sportsdataverse/wehoop-wnba-data": {"crons": old}}, fake)
+        self.assertEqual(snap["repos"]["sportsdataverse/wehoop-wnba-data"]["crons"], old)
+        self.assertNotIn("crons", snap["repos"]["sportsdataverse/cfbfastR-cfb-data"])  # has workflows, no listing
+
+    def test_failed_read_carries_forward_or_stays_unknown(self):
+        snap, cfg = fake_snap(), fake_cfg()
+        fake = FakeGh([], errors=("repos/sportsdataverse/",))
+        old = {".github/workflows/daily_wnba.yml": {"sha": "x", "crons": ["0 7 * * *"]}}
+        es.collect_crons(snap, cfg, {"sportsdataverse/wehoop-wnba-data": {"crons": old}}, fake)
+        self.assertEqual(snap["repos"]["sportsdataverse/wehoop-wnba-data"]["crons"], old)
+        self.assertNotIn("crons", snap["repos"]["sportsdataverse/baseballr-data"])
+        self.assertTrue(any("crons carried forward" in w for w in es.WARNINGS))
+        self.assertTrue(any("crons unreadable" in w for w in es.WARNINGS))
+        s = es.build_summary(snap, cfg, NOW)
+        self.assertEqual(find(s, "wnba-data")["cron_window"]["state"], "ok")
+        self.assertEqual(find(s, "baseballr-data")["cron_window"]["state"], "unknown")
+
+
+class CoverageDiff(Base):
+    def test_first_run_is_a_baseline(self):
+        s = es.build_summary(fake_snap(), fake_cfg(), NOW)
+        cov = s["coverage"]
+        self.assertTrue(cov["baseline"])
+        self.assertEqual((cov["new"], cov["cleared"]), ([], []))
+        self.assertIn("first run, no diff yet", cov["status_line"])
+        self.assertIn("not checked: droplet crons, season rollover, schedule_active", cov["status_line"])
+        self.assertIn(" 4 harness ERRORs", es.build_summary(stalled_tag_snap(), stalled_tag_cfg(), NOW)["coverage"]["status_line"])
+        self.assertEqual(cov["blind_spots"], list(es.BLIND_SPOTS))
+
+    def test_new_and_cleared(self):
+        snap, cfg = stalled_tag_snap(), stalled_tag_cfg()
+        now_problems = es.build_summary(snap, cfg, NOW)["coverage"]["problems"]
+        self.assertIn("stale:espn_wnba_player_impact", now_problems)
+        self.assertIn("harness:sportsdataverse/sportsdataverse-py:espn_wnba_pbp", now_problems)
+        prev = {"coverage": {"problems": ["stale:gone_tag", *now_problems[1:]]}}
+        cov = es.build_summary(snap, cfg, NOW, prev_summary=prev)["coverage"]
+        self.assertFalse(cov["baseline"])
+        self.assertEqual(cov["new"], now_problems[:1])
+        self.assertEqual(cov["cleared"], ["stale:gone_tag"])
+        self.assertIn("1 new, 1 cleared since the last run", cov["status_line"])
+
+    def test_unknown_tonight_is_held_not_cleared(self):
+        snap, cfg = stalled_tag_snap(), stalled_tag_cfg()
+        snap["repos"]["sportsdataverse/sportsdataverse-py"]["harness_issues"][0]["errors"] = None
+        prev = {"coverage": {"problems": [
+            "harness:sportsdataverse/sportsdataverse-py:espn_wnba_pbp",
+            "cron_drift:sportsdataverse/baseballr-data",  # crons never read tonight: unknown
+            "stale:gone_tag",
+        ]}}
+        cov = es.build_summary(snap, cfg, NOW, prev_summary=prev)["coverage"]
+        self.assertEqual(cov["cleared"], ["stale:gone_tag"])
+        self.assertEqual(sorted(cov["held_unknown"]), sorted(prev["coverage"]["problems"][:2]))
+        self.assertTrue(set(cov["held_unknown"]) <= set(cov["problems"]))
+
+    def test_repo_missing_from_the_snapshot_is_held(self):
+        snap, cfg = stalled_tag_snap(), stalled_tag_cfg()
+        del snap["repos"]["sportsdataverse/sportsdataverse-py"]
+        del snap["repos"]["sportsdataverse/baseballr-data"]
+        prev = {"coverage": {"problems": [
+            "harness:sportsdataverse/sportsdataverse-py:espn_wnba_pbp",
+            "cron_drift:sportsdataverse/baseballr-data",
+        ]}}
+        cov = es.build_summary(snap, cfg, NOW, prev_summary=prev)["coverage"]
+        self.assertEqual(cov["cleared"], [])
+        self.assertEqual(sorted(cov["held_unknown"]), sorted(prev["coverage"]["problems"]))
+
+    def test_old_summary_without_coverage_is_a_baseline(self):
+        s = es.build_summary(fake_snap(), fake_cfg(), NOW, prev_summary={"totals": {}})
+        self.assertTrue(s["coverage"]["baseline"])
+
+    def test_markdown_carries_the_status_line_and_blind_spots(self):
+        snap = with_crons(fake_snap(), {"sportsdataverse/cfbfastR-cfb-data": {"espn_daily_snapshots.yml": ["0 13 * 9-12 *"]}})
+        s = es.build_summary(snap, fake_cfg(), NOW)
+        md = es.render_md(snap, s)
+        self.assertIn("**Coverage:** " + s["coverage"]["status_line"].replace("|", "\\|"), md)
+        sec = md.split("## Coverage: cron windows vs season")[1].split("## Red default-branch")[0]
+        self.assertIn(es.BLIND_SPOTS[0], sec)
+        self.assertIn("| cfbfastR-cfb-data | yes | drift | 12 | 22 | 2026-12-31 → 2027-01-22 |", sec)
+
+
 if __name__ == "__main__":
     unittest.main()
