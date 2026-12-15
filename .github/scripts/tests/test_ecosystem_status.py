@@ -1795,11 +1795,54 @@ class OrchWindows(Base):
         self.assertIn("inactive:ncaa_baseball", s["coverage"]["problems"])
 
     def test_states_the_window_does_not_decide_and_broken_crons_are_kept(self):
+        ow, day = self.COLLEGE["ncaa_baseball"], NOW.date()
         for state in ("unknown", "unscored", "on_github"):
             row = self._baseball(state)
-            self.assertIs(es.orch_rejudge(row, self.COLLEGE["ncaa_baseball"], NOW.date()), row)
-        row = {**self._baseball(), "crontab_crons": [7]}
-        self.assertIs(es.orch_rejudge(row, self.COLLEGE["ncaa_baseball"], NOW.date()), row)
+            self.assertIs(es.orch_rejudge(row, ow, day), row)
+        for field in ("crons", "crontab_crons"):
+            for bad in ([7], 5, True, "30 9 * 2-6 *", {"a": 1}, None):
+                row = {**self._baseball(), "schedule_active": True, field: bad}
+                with self.subTest(field=field, bad=bad):
+                    self.assertIs(es.orch_rejudge(row, ow, day), row)
+            row = self._baseball()
+            del row[field]
+            self.assertIs(es.orch_rejudge(row, ow, day), row)
+        # a hostile feed never stops the page
+        feed = orch_feed(rows=[{**self._baseball(), "crons": 5}])
+        s = es.build_summary(fake_snap(), self._cfg(self.COLLEGE), NOW, orch=feed)
+        self.assertIn("orch_cron_drift:ncaa_baseball", s["coverage"]["problems"])
+
+    def test_each_state_in_sdv_orchs_order(self):
+        """sdv_orch.coverage.score, branch by branch: inactive beats drift; drift is a gap past
+        stale_after_days (a gap of exactly that is fine); rollover_gap only when running."""
+        ow = {"season": {"start": "02-13", "end": "06-30"}, "stale_after_days": 7}
+        day = date(2026, 4, 1)  # in season
+        base = {**self._baseball("ok"), "crons": [], "crontab_crons": ["0 9 * 2-6 *"]}
+
+        def judge(**kw):
+            return es.orch_rejudge({**base, **kw}, ow, day)
+
+        self.assertEqual(judge()["state"], "ok")
+        self.assertEqual(judge(running=False)["state"], "inactive_in_season")
+        self.assertEqual(judge(running=False, crontab_crons=[])["state"], "inactive_in_season")
+        self.assertEqual(judge(rollover_gap=True)["state"], "rollover_gap")
+        self.assertEqual(judge(rollover_gap=True, running=False, state="rollover_gap")["state"], "inactive_in_season")
+        # out of season and not running: a season past season_max is not a rollover gap
+        idle = es.orch_rejudge({**base, "rollover_gap": True, "running": False}, ow, date(2026, 9, 1))
+        self.assertEqual(idle["state"], "ok")
+        # a March-only window: runs every 7 days leave a 7-day gap (ok, the rule is a strict
+        # >), every 8 days an 8-day gap (drift, which also outranks rollover_gap)
+        march = {"season": {"start": "03-01", "end": "03-31"}, "stale_after_days": 7}
+        g7 = es.orch_rejudge({**base, "crontab_crons": ["0 9 1,8,15,22,29 3 *"]}, march, date(2026, 3, 20))
+        self.assertEqual((g7["max_gap_days"], g7["state"]), (7, "ok"))
+        g8 = es.orch_rejudge({**base, "crontab_crons": ["0 9 1,9,17,25 3 *"]}, march, date(2026, 3, 20))
+        self.assertEqual((g8["max_gap_days"], g8["state"]), (8, "cron_drift"))
+        g8r = es.orch_rejudge({**base, "rollover_gap": True, "crontab_crons": ["0 9 1,9,17,25 3 *"]}, march, date(2026, 3, 20))
+        self.assertEqual(g8r["state"], "cron_drift")
+        # Prefect crons count only when the schedule is active
+        off = judge(crons=["0 9 * 2-6 *"], crontab_crons=[], schedule_active=False)
+        on = judge(crons=["0 9 * 2-6 *"], crontab_crons=[], schedule_active=True)
+        self.assertEqual((off["state"], on["state"]), ("cron_drift", "ok"))
 
     def test_rejudging_on_the_producers_own_window_reproduces_sdv_orch(self):
         """The page's re-score is sdv_orch.coverage.score's: every live row it may re-decide,
@@ -1814,8 +1857,8 @@ class OrchWindows(Base):
                 continue
             got = es.orch_rejudge(row, {"season": p["season"], "stale_after_days": p["stale_after_days"]}, today)
             with self.subTest(pipeline=row["pipeline"]):
-                self.assertEqual((got["state"], got["max_gap_days"], got["in_season"]),
-                                 (row["state"], row["max_gap_days"], row["in_season"]))
+                keys = ("state", "max_gap_days", "gap_from", "gap_to", "in_season")
+                self.assertEqual([got[k] for k in keys], [row[k] for k in keys])
             n += 1
         self.assertGreaterEqual(n, 10)
 
@@ -1826,6 +1869,22 @@ class OrchWindows(Base):
         self.assertEqual(row["state"], "cron_drift")  # sdv-orch, on the MLB window
         got = es.orch_rejudge(row, bb["orch_windows"]["ncaa_baseball"], es.iso(feed["generated_at"]).date())
         self.assertEqual(got["state"], "ok")
+
+    def test_scored_on_the_feeds_day_and_a_dead_entry_is_named(self):
+        # a stopped pipeline in a feed scored on 06-30 (the season's last day) and read the
+        # next day: on sdv-orch's day it is inactive in season; on the page's day it would be
+        # out of season, so judged only as a whole-season gap
+        stopped = {**self._baseball("ok"), "running": False, "crontab_crons": []}
+        feed = orch_feed(rows=[stopped])
+        feed["generated_at"] = "2026-06-30T09:00:00Z"
+        now = datetime(2026, 7, 1, 12, tzinfo=timezone.utc)
+        s = es.build_summary(fake_snap(), self._cfg(self.COLLEGE), now, orch=feed)
+        self.assertIn("inactive:ncaa_baseball", s["coverage"]["problems"])
+        self.assertNotIn("orch_cron_drift:ncaa_baseball", s["coverage"]["problems"])
+        es.WARNINGS.clear()
+        cfg = self._cfg({**self.COLLEGE, "ncaa_softball": self.COLLEGE["ncaa_baseball"]})
+        es.build_summary(fake_snap(), cfg, NOW, orch=orch_feed(rows=[self._baseball()]))
+        self.assertTrue(any("orch_windows 'ncaa_softball' matches no pipeline" in w for w in es.WARNINGS))
 
     def test_bad_orch_windows_are_refused(self):
         good = {"season": {"start": "02-13", "end": "06-30"}, "stale_after_days": 7}

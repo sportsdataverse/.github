@@ -628,12 +628,15 @@ def orch_rejudge(row: dict, ow: dict, today: date) -> dict:
     `orch_windows` (sdv-orch scores every pipeline of a producer on the producer's season):
     the same crons sdv-orch scored (the Prefect crons when the schedule is active, plus the
     droplet crontab's), the same cron_gap and the same state order as sdv_orch.coverage.score.
-    States the window does not decide are kept; so is a row whose crons are not a list of
-    strings (a broken feed is the feed's problem, never this page's crash)."""
+    `today` is the day sdv-orch scored the feed. States the window does not decide are kept;
+    so is a row whose `crons` or `crontab_crons` is missing or not a list of strings (a broken
+    feed is the feed's problem: never this page's crash, and never a made-up gap)."""
     if row.get("state") not in ORCH_WINDOWED:
         return row
-    prefect = row.get("crons") if row.get("schedule_active") else []
-    crons = [*(prefect or []), *(row.get("crontab_crons") or [])]
+    prefect, crontab = row.get("crons"), row.get("crontab_crons")
+    if not isinstance(prefect, list) or not isinstance(crontab, list):
+        return row
+    crons = [*(prefect if row.get("schedule_active") else []), *crontab]
     if not all(isinstance(c, str) for c in crons):
         return row
     scored = []
@@ -1137,13 +1140,14 @@ def build_summary(
     orch_age = (now - iso(orch["generated_at"])).total_seconds() if orch else None
     fresh = orch_age is not None and -3600 <= orch_age < ORCH_FRESH_H * 3600  # an hour of clock skew
     rows = orch["pipelines"] if fresh else []
+    # a pipeline producers.json gives its own window is re-scored on it, as of the day
+    # sdv-orch scored the feed (it is used for up to ORCH_FRESH_H after that)
     own = {(p["repo"], k): w for p in cfg["producers"] for k, w in p.get("orch_windows", {}).items()}
-    rows = [
-        orch_rejudge(r, own[(f"{ORG}/{r.get('producer_repo')}", r["pipeline"])], today)
-        if (f"{ORG}/{r.get('producer_repo')}", r["pipeline"]) in own
-        else r
-        for r in rows
-    ]
+    key = lambda r: (f"{ORG}/{r.get('producer_repo')}", r["pipeline"])  # noqa: E731
+    scored_on = iso(orch["generated_at"]).date() if rows else today
+    rows = [orch_rejudge(r, own[key(r)], scored_on) if key(r) in own else r for r in rows]
+    for repo, name in sorted(set(own) - {key(r) for r in rows} if rows else ()):
+        warn(f"producers.json: {repo} orch_windows '{name}' matches no pipeline in the sdv-orch feed")
     if orch and not fresh:
         warn(
             f"orch-coverage feed generated {orch['generated_at']} is "
