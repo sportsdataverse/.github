@@ -175,13 +175,13 @@ That half alone gives `present`/`missing` for "the key exists with *a* column li
 "matches the release parquet's current columns" half needs a network read of the release
 parquet. Fetch only a GitHub release asset, by owner/repo, tag and file name parsed from the
 loader's `https://github.com/<owner>/<repo>/releases/download/<tag>/<file>` URL (any other URL
-form, or `gh` not logged in: leave the half `unverifiable-offline`). With
-in one shell call, `D=$(mktemp -d); trap 'rm -rf "$D"' EXIT; if command -v cygpath >/dev/null; then D=$(cygpath -m "$D"); fi`
-(a `C:/...` path on Windows, so
-`gh` and `polars` see the same folder), run
-`gh release download <tag> -R <owner>/<repo> -p <file> -D "$D" --clobber`, then
-`polars --format csv -c "DESCRIBE '$D/<file>'"`; the trap removes `$D` even when a step fails (polars CLI, `sdv-polars`
-`references/polars_cli.md`), comparing column names only (DESCRIBE prints SQL types, the key
+form, or `gh` not logged in: leave the half `unverifiable-offline`). In one shell call (`$D`
+does not survive between calls), run
+`D=$(mktemp -d); trap 'rm -rf "$D"' EXIT; if command -v cygpath >/dev/null; then D=$(cygpath -m "$D"); fi`
+(a `C:/...` path on Windows, so `gh` and `polars` see the same folder; the trap removes it even
+when a step fails), then `gh release download <tag> -R <owner>/<repo> -p <file> -D "$D" --clobber`
+and `polars --format csv -c "DESCRIBE '$D/<file>'"` (polars CLI, `sdv-polars`
+`references/polars_cli.md`). Compare column names only (DESCRIBE prints SQL types, the key
 lists polars dtypes). The download is the whole file; for a large asset read only the footer
 with the fsspec route in `sdv-polars` SKILL.md, on the URL rebuilt from those same parsed
 parts and nothing else (polars' native 2.x reader, `scan_parquet` or `read_parquet` without
