@@ -2,8 +2,7 @@
 
 "Has this been tried, and what happened?" Distilled from five SDV-model-program
 documents in the maintainers' internal notes (roadmap, two survey bundles,
-an NBA mimicry-gap
-spec, a program-status snapshot) plus two sections of the `sdv-py/dev/apm-research/`
+an NBA mimicry-gap spec, a program-status snapshot) plus two sections of the `sdv-py/dev/apm-research/`
 survey bundle (gitignored, no other copy exists — same corpus `methods.md` draws
 its method mechanics from). Every claim below cites the source file it came
 from. Where the roadmap and the later status note disagree, the status note

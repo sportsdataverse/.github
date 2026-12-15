@@ -34,7 +34,7 @@ FAIL a row when:
    thing with the same sign in body, abstract, tables, CSVs and axes.
    *Paper A: a "blend minus line" difference is called a "gain", and a CSV prints it with the opposite sign.*
    The converse also holds: one name means one quantity. *Paper B: "consensus"
-   meant both the market median and the four-system mean.*
+   meant both the market median and the multi-system mean.*
 5. **Out-of-sample leads.** Any in-sample champion number in the abstract,
    introduction or conclusion has its holdout counterpart in the same
    sentence, and is labelled "selected from k configurations on these games".
@@ -58,12 +58,12 @@ FAIL a row when:
 12. **One sentence, one sample.** Numbers sharing a sentence come from the
     same sample (seasons, units, filters), or the sentence names each sample.
     *Paper B: team-weeks and games from different season ranges under one
-    "same games" count.*
+    shared game count.*
 13. **No post-hoc reinstatement.** A result left out of an earlier draft (for
     example as "suggestive only") may not return to the abstract once its
     value is known, unless the paper says so. The same goes for a correction
     family or test chosen after the p-value was seen. *Paper C: a spread
-    result dropped on 09-30 came back with a contrast family picked after
+    result dropped from an earlier draft came back with a contrast family picked after
     the fact.*
 14. **"Only" is a universal.** "Only in X" needs the same test run on every
     other unit and on both sides of each market, using the paper's own rule.

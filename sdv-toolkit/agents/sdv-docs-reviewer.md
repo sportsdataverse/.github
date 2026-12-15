@@ -192,7 +192,7 @@ Given a directory of captured JSON bodies for a specific provider/endpoint combi
 inspect the real structure and produce documentation-ready markdown. You inspect files
 and write a returns doc; you do not modify any source code or YAML.
 
-Captures root: `<provider>/inputs/sample_bodies/` in the local checkout of the private captures repo
+Captures root: `<provider>/inputs/sample_bodies/` in the local checkout of the private `sdv-internal-refs` repo
 Providers: `espn`, `fox`, `cbs`, `yahoo`, `247sports`, `barttorvik`
 
 ## Step 1 — Orient: list captures and pick representative bodies
