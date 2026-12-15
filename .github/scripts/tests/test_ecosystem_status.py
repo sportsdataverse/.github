@@ -1226,6 +1226,8 @@ class CronParsing(Base):
             "    # - cron: '0 0 * * *'\n    cron: 0 9 * * 1\n"
         )
         self.assertEqual(es.cron_lines(text), ["0 6 * * *", "15 3 * 1-4 *", "0 9 * * 1"])
+        crlf = "\ufeff" + text.replace("\n", "\r\n")
+        self.assertEqual(es.cron_lines(crlf), ["0 6 * * *", "15 3 * 1-4 *", "0 9 * * 1"])
 
     def test_fields(self):
         fires = es.cron_fires_on
@@ -1249,7 +1251,7 @@ class CronParsing(Base):
         self.assertFalse(es.cron_fires_on("0 0 */2 * 1", date(2026, 9, 28)))  # */2 counts as *: AND
 
     def test_bad_crons_raise(self):
-        for bad in ("0 0 * *", "0 0 32 * *", "0 0 * 13 *", "0 0 * * 9"):
+        for bad in ("0 0 * *", "0 0 32 * *", "0 0 * 13 *", "0 0 * * 9", "0 0 5-1 * *", "0 0 * * JAN", "0 0 * SUN *"):
             with self.assertRaises(ValueError, msg=bad):
                 es.cron_fires_on(bad, date(2026, 9, 30))
 
@@ -1270,7 +1272,8 @@ class CronGap(Base):
 
     def test_cron_that_starts_after_the_season_opens(self):
         g = es.cron_gap(["0 13 * 10-12 *"], {"start": "08-27", "end": "12-31"}, NOW.date())
-        self.assertEqual((g["max_gap_days"], g["gap_from"], g["gap_to"]), (35, "2026-08-27", "2026-10-01"))
+        # the eve of the first run is day 34 of the season on the producer clock
+        self.assertEqual((g["max_gap_days"], g["gap_from"], g["gap_to"]), (34, "2026-08-27", "2026-10-01"))
 
     def test_off_season_today_uses_the_last_season(self):
         g = es.cron_gap(["0 6 * * *"], {"start": "05-08", "end": "06-30"}, NOW.date())
@@ -1378,6 +1381,23 @@ class CronSnapshot(Base):
     def test_no_workflows_folder_is_empty(self):
         self.assertEqual(es.snapshot_crons("o/r", "main", None, FakeGh([])), {})
 
+    def test_missing_listing_or_file_raises_never_no_crons(self):
+        with self.assertRaises(es.GhError):  # the repo has workflows: absent listing is a failure
+            es.snapshot_crons("o/r", "main", None, FakeGh([]), expect=True)
+        for body in (None, {"message": "x"}, {"content": "x", "encoding": "none"}):
+            fake = FakeGh([("repos/o/r/contents/.github/workflows?", self.LISTING), ("repos/o/r/contents/.github/workflows/a.yml", body)])
+            with self.subTest(body=body), self.assertRaises(es.GhError):
+                es.snapshot_crons("o/r", "main", {}, fake)
+
+    def test_failed_file_read_carries_last_nights_crons(self):
+        snap, cfg = fake_snap(), fake_cfg()
+        listing = [{"name": "daily_wnba.yml", "path": ".github/workflows/daily_wnba.yml", "sha": "new"}]
+        fake = FakeGh([("repos/sportsdataverse/wehoop-wnba-data/contents/.github/workflows?", listing)])
+        old = {".github/workflows/daily_wnba.yml": {"sha": "old", "crons": ["0 7 * * *"]}}
+        es.collect_crons(snap, cfg, {"sportsdataverse/wehoop-wnba-data": {"crons": old}}, fake)
+        self.assertEqual(snap["repos"]["sportsdataverse/wehoop-wnba-data"]["crons"], old)
+        self.assertNotIn("crons", snap["repos"]["sportsdataverse/cfbfastR-cfb-data"])  # has workflows, no listing
+
     def test_failed_read_carries_forward_or_stays_unknown(self):
         snap, cfg = fake_snap(), fake_cfg()
         fake = FakeGh([], errors=("repos/sportsdataverse/",))
@@ -1414,6 +1434,19 @@ class CoverageDiff(Base):
         self.assertEqual(cov["new"], now_problems[:1])
         self.assertEqual(cov["cleared"], ["stale:gone_tag"])
         self.assertIn("1 new, 1 cleared since the last run", cov["status_line"])
+
+    def test_unknown_tonight_is_held_not_cleared(self):
+        snap, cfg = stalled_tag_snap(), stalled_tag_cfg()
+        snap["repos"]["sportsdataverse/sportsdataverse-py"]["harness_issues"][0]["errors"] = None
+        prev = {"coverage": {"problems": [
+            "harness:sportsdataverse/sportsdataverse-py#415:espn_wnba_pbp",
+            "cron_drift:sportsdataverse/baseballr-data",  # crons never read tonight: unknown
+            "stale:gone_tag",
+        ]}}
+        cov = es.build_summary(snap, cfg, NOW, prev_summary=prev)["coverage"]
+        self.assertEqual(cov["cleared"], ["stale:gone_tag"])
+        self.assertEqual(sorted(cov["held_unknown"]), sorted(prev["coverage"]["problems"][:2]))
+        self.assertTrue(set(cov["held_unknown"]) <= set(cov["problems"]))
 
     def test_old_summary_without_coverage_is_a_baseline(self):
         s = es.build_summary(fake_snap(), fake_cfg(), NOW, prev_summary={"totals": {}})

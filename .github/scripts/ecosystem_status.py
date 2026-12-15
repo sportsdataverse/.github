@@ -57,10 +57,8 @@ HARNESS_LABEL = "validation:drift"
 HARNESS_RE = re.compile(r"^##\s+`([^`]+)`\s+\S+\s+(\d+)\s+ERROR finding", re.M)
 # `- cron: '0 6 * * *'` lines of a workflow file; a commented-out line starts with #
 CRON_RE = re.compile(r"^[ \t]*-?[ \t]*cron:[ \t]*[\"']?([^\"'#\n]+?)[\"']?[ \t]*(?:#.*)?$", re.M)
-CRON_NAMES = {
-    **{n: i for i, n in enumerate(("SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"))},
-    **{n: i + 1 for i, n in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split())},
-}
+CRON_DOW = {n: i for i, n in enumerate(("SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"))}
+CRON_MON = {n: i + 1 for i, n in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split())}
 # what the public-only coverage check cannot see; printed with every status line
 BLIND_SPOTS = (
     "droplet (sdv-orch) crons and repository_dispatch chains are not read",
@@ -208,10 +206,11 @@ def days_since_season_start(season: dict, today: date) -> int:
 
 def cron_lines(text: str) -> list:
     """The schedule crons of one workflow file (no YAML parser: the stdlib has none)."""
-    return [c.strip() for c in CRON_RE.findall(text or "")]
+    text = (text or "").lstrip("\ufeff").replace("\r\n", "\n")
+    return [c.strip() for c in CRON_RE.findall(text)]
 
 
-def _cron_field(f: str, lo: int, hi: int) -> set | None:
+def _cron_field(f: str, lo: int, hi: int, names: dict | None = None) -> set | None:
     """Values one cron field allows; None for a bare * (unrestricted)."""
     if f == "*":
         return None
@@ -222,8 +221,9 @@ def _cron_field(f: str, lo: int, hi: int) -> set | None:
             a, b = lo, hi
         else:
             a_s, _, b_s = rng.partition("-")
-            a = int(CRON_NAMES.get(a_s.upper(), a_s))
-            b = int(CRON_NAMES.get(b_s.upper(), b_s)) if b_s else (hi if step else a)
+            names = names or {}
+            a = int(names.get(a_s.upper(), a_s))
+            b = int(names.get(b_s.upper(), b_s)) if b_s else (hi if step else a)
         if not (lo <= a <= b <= hi):
             raise ValueError(f"cron field {f!r} outside {lo}-{hi}")
         out.update(range(a, b + 1, int(step or 1)))
@@ -236,9 +236,9 @@ def cron_fires_on(expr: str, day: date) -> bool:
     f = expr.split()
     if len(f) != 5:
         raise ValueError(f"cron {expr!r} needs 5 fields")
-    months = _cron_field(f[3], 1, 12)
+    months = _cron_field(f[3], 1, 12, CRON_MON)
     dom = _cron_field(f[2], 1, 31)
-    dow = _cron_field(f[4], 0, 7)
+    dow = _cron_field(f[4], 0, 7, CRON_DOW)
     if months is not None and day.month not in months:
         return False
     dom_ok = dom is None or day.day in dom
@@ -260,7 +260,10 @@ def cron_gap(crons: list, season: dict, today: date) -> dict:
     days = [start + timedelta(i) for i in range((end - start).days + 1)]
     fires = [x for x in days if any(cron_fires_on(c, x) for c in crons)]
     marks = [start] + fires + [end]
-    gap, a, b = max(((y - x).days, x, y) for x, y in zip(marks, marks[1:]))
+    spans = [((y - x).days, x, y) for x, y in zip(marks, marks[1:])]
+    if fires:  # the clock starts at the season start: the eve of the first run is day first - start - 1
+        spans[0] = (max(spans[0][0] - 1, 0), spans[0][1], spans[0][2])
+    gap, a, b = max(spans)
     return {"max_gap_days": gap, "gap_from": a.isoformat(), "gap_to": b.isoformat(), "run_days": len(fires)}
 
 
@@ -789,12 +792,14 @@ def collect(repos: list, backfill: set, prev: dict, snapshot=None) -> tuple:
     return out, failed
 
 
-def snapshot_crons(full: str, default: str, prev: dict | None, fetch=None) -> dict:
+def snapshot_crons(full: str, default: str, prev: dict | None, fetch=None, expect: bool = False) -> dict:
     """{workflow path: {sha, crons}} for one repo. One listing call; a file is read
     again only when its blob sha moved, so a quiet night costs one call per repo."""
     fetch = fetch or gh
     listing = fetch(f"repos/{full}/contents/.github/workflows?ref={default}")
     if not isinstance(listing, list):
+        if expect:  # the repo has workflows (or had crons): a missing folder is a failed read
+            raise GhError(f"repos/{full}/contents/.github/workflows: no listing")
         return {}
     prev = prev or {}
     out = {}
@@ -805,8 +810,10 @@ def snapshot_crons(full: str, default: str, prev: dict | None, fetch=None) -> di
         if old and old.get("sha") == x["sha"]:
             out[x["path"]] = old
             continue
-        body = fetch(f"repos/{full}/contents/{x['path']}?ref={default}") or {}
-        text = base64.b64decode(body.get("content") or "").decode("utf-8", "replace")
+        body = fetch(f"repos/{full}/contents/{x['path']}?ref={default}")
+        if not isinstance(body, dict) or "content" not in body or body.get("encoding", "base64") != "base64":
+            raise GhError(f"repos/{full}/contents/{x['path']}: unreadable file")  # never cached as no crons
+        text = base64.b64decode(body["content"] or "").decode("utf-8", "replace")
         out[x["path"]] = {"sha": x["sha"], "crons": cron_lines(text)}
     return out
 
@@ -821,7 +828,8 @@ def collect_crons(snap: dict, cfg: dict, prev: dict, fetch=None) -> None:
             continue
         old = (prev.get(full) or {}).get("crons")
         try:
-            d["crons"] = snapshot_crons(full, d.get("default_branch", "main"), old, fetch)
+            expect = bool(old) or bool(d.get("workflows"))
+            d["crons"] = snapshot_crons(full, d.get("default_branch", "main"), old, fetch, expect)
         except Exception as e:  # noqa: BLE001 -- one repo must not kill the snapshot
             reason = f"{type(e).__name__}: {str(e)[:160]}"
             if old is not None:
@@ -1028,6 +1036,17 @@ def build_summary(
         + [f"harness:{h['repo']}#{h['issue']}:{h['dataset']}" for h in harness if h["errors"]]
     )
     before = ((prev_summary or {}).get("coverage") or {}).get("problems")
+    # a problem whose source can't be read tonight stays listed: unknown is not cleared
+    harness_unknown = {h["repo"] for h in harness if h["errors"] is None} | {
+        full for full, d in repos.items() if d.get("carried_forward") and "harness_issues" not in d
+    }
+    held = [
+        k
+        for k in before or []
+        if (k.startswith("cron_drift:") and k.split(":", 1)[1] in cron["unknown"])
+        or (k.startswith("harness:") and k.split(":", 1)[1].split("#")[0] in harness_unknown)
+    ]
+    problems = sorted(set(problems) | set(held))
     new = [] if before is None else sorted(set(problems) - set(before))
     cleared = [] if before is None else sorted(set(before) - set(problems))
     n = {k.split(":")[0]: sum(x.startswith(k.split(":")[0] + ":") for x in problems) for k in ("stale:", "empty:", "season_gap:")}
@@ -1043,6 +1062,7 @@ def build_summary(
     coverage = {
         "status_line": status_line,
         "problems": problems,
+        "held_unknown": held,
         "new": new,
         "cleared": cleared,
         "baseline": before is None,
