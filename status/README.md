@@ -60,18 +60,28 @@ Public repositories only: the generator drops private repos explicitly.
     `errors` `null`, a warning and a `harness_unreadable` count, never as zero.
   - `coverage` — the nightly coverage check (public-only v1): `status_line` (the one line
     printed at the top of `ecosystem.md`), `problems[]` (`stale:<tag>`, `empty:<tag>`,
-    `season_gap:<tag>`, `cron_drift:<repo>`, `harness:<repo>:<dataset>`), `new[]` /
+    `season_gap:<tag>`, `cron_drift:<repo>`, `harness:<repo>:<dataset>`, and from sdv-orch's
+    report `rollover_gap:<pipeline>`, `inactive:<pipeline>`, `orch_cron_drift:<pipeline>`), `new[]` /
     `cleared[]` against the previous run's `problems` (`baseline: true` when there is none;
     a problem whose source can't be read tonight stays listed and is named in
     `held_unknown[]`, so a failed read never shows as cleared),
     `cron_drift[]`, `no_public_cron[]`, `off_github[]` (every producer with an `off_github`
     reason), `cron_unknown[]` (producer repos) and
-    `blind_spots[]`: droplet (sdv-orch) crons and repository_dispatch chains are not read,
-    and sdv-orch's season rollover and `schedule_active` are not checked, so a quiet line
-    is not proof that those producers are covered. Each producer also gets `cron_window`:
+    `blind_spots[]`: without a fresh sdv-orch report, droplet (sdv-orch) crons and
+    repository_dispatch chains are not read and sdv-orch's season rollover and
+    `schedule_active` are not checked, so a quiet line is not proof that those producers
+    are covered; with one, what is still unread is named (repository_dispatch chains,
+    off-GitHub producers no sdv-orch pipeline publishes, pipelines without a season check).
+    `orch`: `fresh`, `generated_at` and `unknown[]` of sdv-orch's report
+    (`https://data.sportsdataverse.org/status/orch-coverage.json`, used when under 36 h old;
+    otherwise last night's sdv-orch keys are held, as are an unknown pipeline's).
+    Each producer also gets `cron_window`:
     `state` (`ok|drift|no_public_cron|off_github|unknown`), `workflows[]`, `off_github`,
     `window` (the window scored: `public_window` or the season), and
-    when it has crons `max_gap_days`, `gap_from`, `gap_to`, `run_days`; totals add
+    when it has crons `max_gap_days`, `gap_from`, `gap_to`, `run_days`, and with a fresh
+    sdv-orch report `orch` (`state`: the worst of its pipelines' states, `pipelines[]`;
+    a pipeline's `window` is the season the page re-scored it on from `orch_windows`, null
+    when it was not re-scored), beside `state`, which stays the public-cron check; totals add
     `cron_drift`, `no_public_cron`, `off_github`.
   - The schema only grows: fields are added, never renamed or removed (sdv-db's
     hourly staleness alert and sportsdataverse.org/status parse it).
@@ -138,17 +148,26 @@ Append `&label=<text>` to override the label (shields query parameter).
   staleness and the `failing` comparison, so a pre-season schedule file cannot
   claim the next season and an unrelated daily output cannot hide stalled
   play-by-play. Optional `tag_windows` — `[{prefix, stale_after_days, current_season?,
-  note}]`, first matching prefix wins (an empty prefix covers every tag; a prefix must
+  season?, note}]`, first matching prefix wins (an empty prefix covers every tag; a prefix must
   route to this producer and may not be shadowed by an earlier one): a tag's own
   staleness window, `null` for annual or on-retrain outputs (unwatched, and by default
   not checked for the current season either), and `current_season: false` for a tag
-  that is not expected to carry the producer's current season. Tags without an entry use the producer's `stale_after_days`.
+  that is not expected to carry the producer's current season, and `season` (`start`/`end`
+  MM-DD) for tags on their own calendar inside the producer (baseballr-data's
+  `ncaa_baseball_` tags). Tags without an entry use the producer's `stale_after_days`.
   Optional `off_github` — a short reason (droplet cron, sdv-orch, dispatch from the raw
   repo, manual) when publishing is driven partly or fully from outside the producer's
   public crons: the cron check then reads `off_github` (vouching for nothing; the public
   gap is still reported), unless `public_window` (`start`/`end` MM-DD) holds the public
   crons to the part of the season they own, which is then checked like any producer
   (baseballr-data: MLB on public crons, college baseball on sdv-orch).
+  Optional `orch_windows` — `{<sdv-orch pipeline>: {season: {start, end} MM-DD,
+  stale_after_days, note}}` for a pipeline whose calendar is not the producer's: sdv-orch
+  scores every pipeline of a producer on the producer's season, so the page re-scores that
+  pipeline's row on its own window with the same crons, gap and state order (states the
+  window does not decide, such as `unknown` or `on_github`, are kept). baseballr-data's
+  `ncaa_baseball` runs on the college calendar (02-13..06-30), not the producer's
+  02-13..11-02, which runs to the World Series.
 - `package_repos` — package repositories listed in `summary.json` `packages[]`.
   Their workflows, and those of every producer and `raw_repo`, are backfilled: an
   active workflow with no completed default-branch run among the latest 100 gets
