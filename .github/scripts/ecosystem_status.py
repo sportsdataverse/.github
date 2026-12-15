@@ -237,6 +237,7 @@ def cron_fires_on(expr: str, day: date) -> bool:
     f = expr.split()
     if len(f) != 5:
         raise ValueError(f"cron {expr!r} needs 5 fields")
+    _cron_field(f[0], 0, 59), _cron_field(f[1], 0, 23)  # time fields: validated, not scored
     months = _cron_field(f[3], 1, 12, CRON_MON)
     dom = _cron_field(f[2], 1, 31)
     dow = _cron_field(f[4], 0, 7, CRON_DOW)
@@ -380,7 +381,10 @@ def load_producers(path: Path) -> dict:
         pw = p.get("public_window")
         if pw is not None:
             try:
-                _md(pw["start"]), _md(pw["end"])
+                for k in ("start", "end"):  # a real calendar day (2000 is a leap year)
+                    if not isinstance(pw[k], str) or len(pw[k].split("-")) != 2:
+                        raise ValueError(pw[k])
+                    date(2000, *_md(pw[k]))
             except (TypeError, KeyError, ValueError):
                 raise SystemExit(f"producers.json: {p['repo']} public_window needs start and end as MM-DD") from None
         windows = p.get("tag_windows", [])
@@ -1058,7 +1062,9 @@ def build_summary(
     held = [
         k
         for k in before or []
-        if (k.startswith("cron_drift:") and k.split(":", 1)[1] in cron["unknown"])
+        # a repo missing from tonight's snapshot (failed, nothing to carry forward) is unknown too
+        if (k.startswith(("cron_drift:", "harness:")) and k.split(":")[1] not in repos)
+        or (k.startswith("cron_drift:") and k.split(":", 1)[1] in cron["unknown"])
         or (k.startswith("harness:") and k.split(":")[1] in harness_unknown)
     ]
     problems = sorted(set(problems) | set(held))

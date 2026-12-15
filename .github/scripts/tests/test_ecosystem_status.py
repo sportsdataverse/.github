@@ -1251,7 +1251,8 @@ class CronParsing(Base):
         self.assertFalse(es.cron_fires_on("0 0 */2 * 1", date(2026, 9, 28)))  # */2 counts as *: AND
 
     def test_bad_crons_raise(self):
-        for bad in ("0 0 * *", "0 0 32 * *", "0 0 * 13 *", "0 0 * * 9", "0 0 5-1 * *", "0 0 * * JAN", "0 0 * SUN *"):
+        for bad in ("0 0 * *", "0 0 32 * *", "0 0 * 13 *", "0 0 * * 9", "0 0 5-1 * *", "0 0 * * JAN", "0 0 * SUN *",
+                    "99 99 * * *", "0 24 * * *", "60 0 * * *"):
             with self.assertRaises(ValueError, msg=bad):
                 es.cron_fires_on(bad, date(2026, 9, 30))
 
@@ -1345,7 +1346,9 @@ class CronWindow(Base):
         self.assertIn("ok (public 09-01–12-31)", es.render_md(with_crons(fake_snap(), crons), s))
 
     def test_bad_public_window_is_refused(self):
-        for bad in ({"start": "09-01"}, {"start": "9/1", "end": "12-31"}, "09-01"):
+        for bad in ({"start": "09-01"}, {"start": "9/1", "end": "12-31"}, "09-01",
+                    {"start": "13-01", "end": "12-31"}, {"start": "09-01-02", "end": "12-31"},
+                    {"start": "02-30", "end": "12-31"}, {"start": 901, "end": "12-31"}):
             cfg = fake_cfg()
             cfg["producers"][0]["public_window"] = bad
             with tempfile.TemporaryDirectory() as d, self.subTest(bad=bad), self.assertRaises(SystemExit):
@@ -1480,6 +1483,18 @@ class CoverageDiff(Base):
         self.assertEqual(cov["cleared"], ["stale:gone_tag"])
         self.assertEqual(sorted(cov["held_unknown"]), sorted(prev["coverage"]["problems"][:2]))
         self.assertTrue(set(cov["held_unknown"]) <= set(cov["problems"]))
+
+    def test_repo_missing_from_the_snapshot_is_held(self):
+        snap, cfg = stalled_tag_snap(), stalled_tag_cfg()
+        del snap["repos"]["sportsdataverse/sportsdataverse-py"]
+        del snap["repos"]["sportsdataverse/baseballr-data"]
+        prev = {"coverage": {"problems": [
+            "harness:sportsdataverse/sportsdataverse-py:espn_wnba_pbp",
+            "cron_drift:sportsdataverse/baseballr-data",
+        ]}}
+        cov = es.build_summary(snap, cfg, NOW, prev_summary=prev)["coverage"]
+        self.assertEqual(cov["cleared"], [])
+        self.assertEqual(sorted(cov["held_unknown"]), sorted(prev["coverage"]["problems"]))
 
     def test_old_summary_without_coverage_is_a_baseline(self):
         s = es.build_summary(fake_snap(), fake_cfg(), NOW, prev_summary={"totals": {}})
