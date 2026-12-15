@@ -47,6 +47,13 @@ WARNINGS: list = []  # surfaced in summary.json warnings[] and ecosystem.md
 # (20260929, 120255). A span 2025-26 / 2025_26 reads as its END year (2026).
 SEASON_RE = re.compile(r"(?<!\d)(19[5-9]\d|20[0-4]\d)(?:[-_](\d\d))?(?!\d)")
 FAILING = {"failure", "timed_out", "startup_failure"}
+# One-off copies taken before a rebuild (espn_nba_pbp_pre_order_2026-12,
+# nfl_model_pbp_backup_rev7_20261027): never updated again, so never stale.
+SNAPSHOT_TAG_RE = re.compile(r"_(pre_order|backup)_")
+# The sdv-py validation harness keeps one open issue under this label and posts
+# each recurrence as a comment ("## `cfb_model_pbp` — 16 ERROR finding(s)").
+HARNESS_LABEL = "validation:drift"
+HARNESS_RE = re.compile(r"^##\s+`([^`]+)`\s+\S+\s+(\d+)\s+ERROR finding", re.M)
 COLORS = {
     "passing": "brightgreen",
     "fresh": "brightgreen",
@@ -139,8 +146,7 @@ def age_days(s, now: datetime | None = None):
     return max(0.0, round(((now or NOW) - d).total_seconds() / 86400, 1)) if d else None
 
 
-def max_season(names) -> int | None:
-    """Max season year across asset file names (spans read as their end year)."""
+def _seasons(names) -> list:
     years = []
     for n in names:
         for m in SEASON_RE.finditer(n):
@@ -148,7 +154,22 @@ def max_season(names) -> int | None:
             if m.group(2) and int(m.group(2)) == (y + 1) % 100:
                 y += 1
             years.append(y)
-    return max(years) if years else None
+    return years
+
+
+def max_season(names) -> int | None:
+    """Max season year across asset file names (spans read as their end year)."""
+    return max(_seasons(names), default=None)
+
+
+def min_season(names) -> int | None:
+    """Min season year across asset file names (spans read as their end year)."""
+    return min(_seasons(names), default=None)
+
+
+def harness_errors(text: str) -> dict:
+    """{dataset: ERROR count} from one validation-harness report (issue body or comment)."""
+    return {m.group(1): int(m.group(2)) for m in HARNESS_RE.finditer(text or "")}
 
 
 def _md(s: str) -> tuple:
@@ -236,6 +257,22 @@ def load_producers(path: Path) -> dict:
         missing = set(p["packages"]) - bare_pkgs
         if missing:
             raise SystemExit(f"producers.json: {p['repo']} packages not in package_repos: {missing}")
+        windows = p.get("tag_windows", [])
+        for i, w in enumerate(windows):
+            where = f"producers.json: {p['repo']} tag_windows '{w.get('prefix')}'"
+            if not isinstance(w.get("prefix"), str) or "stale_after_days" not in w:
+                raise SystemExit(f"{where} needs a prefix and stale_after_days (a number, or null)")
+            days = w["stale_after_days"]
+            if days is not None and (isinstance(days, bool) or not isinstance(days, int) or days < 1):
+                raise SystemExit(f"{where}: stale_after_days must be a positive integer or null")
+            if not isinstance(w.get("current_season", True), bool):
+                raise SystemExit(f"{where}: current_season must be true or false")
+            owner = match_rule(w["prefix"], rules) if w["prefix"] else {"repo": p["repo"]}
+            if (owner or {}).get("repo") != p["repo"]:
+                raise SystemExit(f"{where} routes to {(owner or {}).get('repo')}, not to this producer")
+            for earlier in windows[:i]:
+                if w["prefix"].startswith(earlier["prefix"]):
+                    raise SystemExit(f"{where} is shadowed by '{earlier['prefix']}'")
     return cfg
 
 
@@ -245,6 +282,59 @@ def match_rule(tag: str, rules: list) -> dict | None:
         if tag.startswith(r["prefix"]):
             return r
     return None
+
+
+def tag_window(tag: str, p: dict) -> dict:
+    """{stale_after_days, current_season} for one of a producer's tags: the first
+    matching tag_windows prefix (an empty prefix covers every tag), else the
+    producer's own window."""
+    for w in p.get("tag_windows", []):
+        if tag.startswith(w["prefix"]):
+            return {"stale_after_days": w["stale_after_days"], "current_season": w.get("current_season", True)}
+    return {"stale_after_days": p["stale_after_days"], "current_season": True}
+
+
+def tag_state(t: dict, p: dict | None, today: date, now: datetime) -> str:
+    """empty | snapshot | unwatched | idle | dormant | stale | fresh, for one hub tag.
+
+    Season-aware like data_state, on the producer's season window: out of season a
+    tag is idle; in season, a tag with no asset since the window opened is dormant
+    (it has not started this season, which the current-season check reports), and
+    one that has published this season is stale once its newest asset is older than
+    its tag window. A null window (annual or on-retrain outputs) is unwatched, and
+    so is a tag no producer owns."""
+    if not t["assets"]:
+        return "empty"
+    if SNAPSHOT_TAG_RE.search(t["tag"]):
+        return "snapshot"
+    days = tag_window(t["tag"], p)["stale_after_days"] if p else None
+    if days is None or not t["newest_asset_at"]:
+        return "unwatched"
+    if not in_season(p["season"], today):
+        return "idle"
+    opened = today - timedelta(days=days_since_season_start(p["season"], today))
+    if iso(t["newest_asset_at"]).date() < opened:
+        return "dormant"
+    return "stale" if age_days(t["newest_asset_at"], now) > days else "fresh"
+
+
+def harness_issue(full: str, issue: dict, fetch=None) -> dict:
+    """An open validation-harness issue with the ERROR counts of its latest report:
+    the newest comment that carries one, else the body (one call per issue)."""
+    fetch = fetch or gh
+    texts = [issue.get("body") or ""]
+    n = issue.get("comments") or 0
+    if n:
+        last_page = (n + 99) // 100
+        texts += [c.get("body") or "" for c in fetch(f"repos/{full}/issues/{issue['number']}/comments?per_page=100&page={last_page}") or []]
+    errors = next((e for e in map(harness_errors, reversed(texts)) if e), {})
+    return {
+        "number": issue["number"],
+        "title": issue["title"],
+        "url": issue["html_url"],
+        "updated_at": issue["updated_at"],
+        "errors": errors,
+    }
 
 
 def data_state(updated_at, season: dict, stale_after_days: int, today: date, now: datetime):
@@ -492,6 +582,9 @@ def snapshot_repo(r: dict, backfill: bool = False, prev: dict | None = None) -> 
         if "pull_request" not in i
     ]
     out["open_issues"] = len(issues)
+    out["harness_issues"] = [
+        harness_issue(full, i) for i in issues if HARNESS_LABEL in {lb.get("name") for lb in i.get("labels") or []}
+    ]
     cutoff = NOW - timedelta(days=STALE_DAYS)
     out["stale_unassigned_issues"] = [
         {
@@ -528,6 +621,7 @@ def snapshot_repo(r: dict, backfill: bool = False, prev: dict | None = None) -> 
             "asset_bytes": sum(a.get("size", 0) for a in assets),
             "newest_asset_at": mx,
             "max_season": max_season(a["name"] for a in assets),
+            "min_season": min_season(a["name"] for a in assets),
         }
     out["latest_release_tag"] = rels[0]["tag_name"] if rels else None
     out["newest_asset_at"] = newest_asset
@@ -600,20 +694,47 @@ def build_summary(snap: dict, cfg: dict, now: datetime, dirs: dict | None = None
 
     hub = repos.get(HUB, {}).get("releases", {})
     owner = {t: match_rule(t, cfg["rules"]) for t in hub}
+    prod_cfg = {p["repo"]: p for p in cfg["producers"]}
+
+    def tag_row(t: str, x: dict) -> dict:
+        p = prod_cfg.get((owner[t] or {}).get("repo"))
+        row = {
+            "tag": t,
+            "producer": (owner[t] or {}).get("repo"),
+            "assets": x["assets"],
+            "newest_asset_at": x["newest_asset_at"],
+            "max_season": x.get("max_season"),
+            "min_season": x.get("min_season"),
+            "age_days": age_days(x["newest_asset_at"], now),
+            "stale_after_days": tag_window(t, p)["stale_after_days"] if p else None,
+            "current_season": None,  # set per producer below: None = not checked
+        }
+        row["state"] = tag_state(row, p, today, now)
+        return row
+
     release_tags = sorted(
-        (
-            {
-                "tag": t,
-                "producer": (owner[t] or {}).get("repo"),
-                "assets": x["assets"],
-                "newest_asset_at": x["newest_asset_at"],
-                "max_season": x.get("max_season"),
-            }
-            for t, x in hub.items()
-        ),
+        (tag_row(t, x) for t, x in hub.items()),
         # R-SV-10: stalest first; empty tags (no assets) are not "stale", so they go last
         key=lambda d: (d["newest_asset_at"] is None, d["newest_asset_at"] or "", d["tag"]),
     )
+    rows = {r["tag"]: r for r in release_tags}
+    harness = []
+    for full, d in sorted(repos.items()):
+        for h in d.get("harness_issues", []):
+            if not h["errors"]:
+                warn(f"{full}#{h['number']}: open {HARNESS_LABEL} issue with no readable ERROR counts")
+            for ds, n in sorted(h["errors"].items()) or [(None, None)]:
+                harness.append(
+                    {
+                        "repo": full,
+                        "issue": h["number"],
+                        "url": h["url"],
+                        "updated_at": h["updated_at"],
+                        "dataset": ds,
+                        "errors": n,
+                        "producer": (match_rule(ds, cfg["rules"]) or {}).get("repo") if ds else None,
+                    }
+                )
     producers = []
     for p in cfg["producers"]:
         d = repos.get(p["repo"])
@@ -643,6 +764,22 @@ def build_summary(snap: dict, cfg: dict, now: datetime, dirs: dict | None = None
                 continue
             wfs.append(pub(p["repo"], w))
         ds, age = data_state(updated_at, p["season"], p["stale_after_days"], today, now)
+        through = max(seasons, default=None)
+        mine = [rows[t] for t in tags]
+        for w in p.get("tag_windows", []):
+            if not any(t.startswith(w["prefix"]) for t in tags):
+                warn(f"{p['repo']}: tag_windows prefix '{w['prefix']}' matches none of its tags")
+        # a tag that lacks the season the producer's play-level tags have reached;
+        # freshness-false tags (other leagues' snapshots) keep their own seasons
+        for r in mine:
+            if (
+                through
+                and r["max_season"]
+                and r["state"] not in ("empty", "snapshot")
+                and owner[r["tag"]].get("freshness", True)
+                and tag_window(r["tag"], p)["current_season"]
+            ):
+                r["current_season"] = r["max_season"] >= through
         producers.append(
             {
                 "repo": p["repo"],
@@ -657,7 +794,7 @@ def build_summary(snap: dict, cfg: dict, now: datetime, dirs: dict | None = None
                 "updated_at": updated_at,
                 "any_updated_at": newest(tags),
                 "age_days": age,
-                "through_season": max(seasons, default=None),
+                "through_season": through,
                 "through_tags": p.get("through_tags"),
                 "data_state": ds,
                 "state": producer_state(ds, wfs, updated_at),
@@ -666,6 +803,11 @@ def build_summary(snap: dict, cfg: dict, now: datetime, dirs: dict | None = None
                 "badge_dir": dirs[p["repo"]],
                 "carried_forward": bool(d.get("carried_forward")),
                 "workflows": wfs,
+                # tag-level problems sit beside state; they never change it
+                "stale_tags": [r["tag"] for r in mine if r["state"] == "stale"],
+                "empty_tags": [r["tag"] for r in mine if r["state"] == "empty"],
+                "season_gap_tags": [r["tag"] for r in mine if r["current_season"] is False],
+                "harness_errors": sum(h["errors"] or 0 for h in harness if h["producer"] == p["repo"]),
             }
         )
     packages = []
@@ -695,8 +837,13 @@ def build_summary(snap: dict, cfg: dict, now: datetime, dirs: dict | None = None
             "release_tags": len(release_tags),
             "unmapped_tags": len(unmapped),
             "producers": states,
+            "stale_tags": len([r for r in release_tags if r["state"] == "stale"]),
+            "empty_tags": len([r for r in release_tags if r["state"] == "empty"]),
+            "season_gap_tags": len([r for r in release_tags if r["current_season"] is False]),
+            "harness_errors": sum(h["errors"] or 0 for h in harness),
         },
         "release_tags": release_tags,
+        "harness_errors": harness,
         "producers": producers,
         "packages": packages,
         "red_workflows": red,
@@ -759,17 +906,22 @@ def render_md(snap: dict, summary: dict) -> str:
         "",
         f"{len(rt)} tags on `{HUB}`, stalest first (tags with no assets last). "
         "`producer` comes from "
-        "`producers.json`; `through season` is the newest season year in the "
-        "tag's asset names (SDV end-year convention).",
+        "`producers.json`; `first season` / `through season` are the oldest / newest season "
+        "year in the tag's asset names (SDV end-year convention). `state` is per tag, on the "
+        "producer's season window and the tag's `window (d)`: stale, empty, dormant (nothing "
+        "since the season opened), idle (off-season), snapshot (a one-off pre-rebuild copy) or "
+        "unwatched (no producer, or a window of null for annual and on-retrain outputs). "
+        "`current season` is no when the tag lacks the season its producer's play-by-play has reached.",
         "",
-        "| tag | producer | assets | newest asset | age (d) | through season |",
-        "|---|---|---|---|---|---|",
+        "| tag | producer | state | assets | newest asset | age (d) | window (d) | first season | through season | current season |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for t in rt:
+        cur = {True: "yes", False: "**no**"}.get(t.get("current_season"), "")
         L.append(
-            f"| {t['tag']} | {bare(t['producer'])} | {t['assets']} | "
+            f"| {t['tag']} | {bare(t['producer'])} | {_cell(t.get('state'))} | {t['assets']} | "
             f"{(t['newest_asset_at'] or 'empty')[:16]} | {_cell(age_days(t['newest_asset_at']))} | "
-            f"{_cell(t['max_season'])} |"
+            f"{_cell(t.get('stale_after_days'))} | {_cell(t.get('min_season'))} | {_cell(t['max_season'])} | {cur} |"
         )
     L += [
         "",
@@ -778,10 +930,12 @@ def render_md(snap: dict, summary: dict) -> str:
         "One row per repo that publishes to `sportsdataverse-data` (config: "
         "`producers.json`). `data updated` and `through season` follow the play-by-play "
         "tags; `any tag updated` is the newest asset across all of the producer's tags. "
-        "`idle` = out of season, never an alarm.",
+        "`idle` = out of season, never an alarm. The last four columns count tag-level "
+        "problems (detail under Tag problems); they sit beside `state` and never change it.",
         "",
-        "| repo | state | in season | data updated | any tag updated | through season | update workflows |",
-        "|---|---|---|---|---|---|---|",
+        "| repo | state | in season | data updated | any tag updated | through season | update workflows "
+        "| stale tags | empty tags | season gaps | harness ERRORs |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for p in summary["producers"]:
         wfs = "<br>".join(
@@ -793,8 +947,49 @@ def render_md(snap: dict, summary: dict) -> str:
         L.append(
             f"| [{bare(p['repo'])}](https://github.com/{p['repo']}) | {p['state']} | "
             f"{'yes' if p['in_season'] else 'no'} | {(p['updated_at'] or '')[:10]} | "
-            f"{(p['any_updated_at'] or '')[:10]} | {_cell(p['through_season'])} | {wfs or '—'} |"
+            f"{(p['any_updated_at'] or '')[:10]} | {_cell(p['through_season'])} | {wfs or '—'} | "
+            f"{len(p.get('stale_tags', []))} | {len(p.get('empty_tags', []))} | "
+            f"{len(p.get('season_gap_tags', []))} | {p.get('harness_errors', 0)} |"
         )
+    problems = [
+        (what, t)
+        for t in rt
+        for what in (
+            ["stale"] * (t.get("state") == "stale")
+            + ["empty"] * (t.get("state") == "empty")
+            + ["behind the current season"] * (t.get("current_season") is False)
+        )
+    ]
+    L += [
+        "",
+        "## Tag problems",
+        "",
+        "Stale, empty and behind-the-current-season tags on the hub, and the open "
+        f"validation-harness ERRORs (`{HARNESS_LABEL}` issues). A fresh producer can hide any of them.",
+        "",
+        "| problem | tag | producer | newest asset | age (d) | window (d) | through season |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for what, t in problems:
+        L.append(
+            f"| {what} | {t['tag']} | {bare(t['producer'])} | {(t['newest_asset_at'] or '')[:10]} | "
+            f"{_cell(t.get('age_days'))} | {_cell(t.get('stale_after_days'))} | {_cell(t['max_season'])} |"
+        )
+    if not problems:
+        L.append("| — | none | | | | | |")
+    hz = summary.get("harness_errors", [])
+    L += [
+        "",
+        "| harness issue | dataset | ERRORs | producer | updated |",
+        "|---|---|---|---|---|",
+    ]
+    for h in hz:
+        L.append(
+            f"| [{bare(h['repo'])}#{h['issue']}]({h['url']}) | {_cell(h['dataset'] or 'unreadable')} | "
+            f"{_cell(h['errors'])} | {bare(h['producer'])} | {(h['updated_at'] or '')[:10]} |"
+        )
+    if not hz:
+        L.append("| — | no open harness issue | | | |")
     red = sorted((n, w) for n, d in repos.items() for w in d["red_workflows"])
     L += [
         "",

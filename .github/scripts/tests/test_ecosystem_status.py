@@ -11,6 +11,8 @@ Ruling map (each has at least one test that goes red when the rule is broken):
   R-SV-12 freshness from play-level tags ........ Summary.test_freshness_follows_play_level_tags
   R-SV-13 API errors never become output ........ GhErrors, Collect
   R-SV-14 completion time, disabled, forks, drafts StateMachine.test_compares_completion_*, Snapshot*
+  R-SV-16 per-tag state never changes producer state TagLevel.test_stalled_tag_inside_fresh_producer
+  R-SV-17 schema is additive (sdv-db #416, sdv-web) . TagLevel.test_existing_fields_unchanged
 """
 
 from __future__ import annotations
@@ -748,7 +750,9 @@ class Summary(Base):
                 "zzz_new",
             ],
         )
-        self.assertEqual(set(rt[0]), {"tag", "producer", "assets", "newest_asset_at", "max_season"})
+        self.assertTrue(
+            {"tag", "producer", "assets", "newest_asset_at", "max_season"} <= set(rt[0])
+        )  # additive: consumers read these five
         self.assertIsNone(rt[0]["producer"])
         self.assertEqual(rt[4]["producer"], "sportsdataverse/wehoop-wnba-data")
         self.assertEqual(rt[3]["max_season"], 2027)  # per-tag max_season stays raw
@@ -856,6 +860,214 @@ class CranDownloads(Base):
 
     def test_human_count(self):
         self.assertEqual([es.human_count(n) for n in (999, 287_487, 1_234_567)], ["999", "287k", "1.2M"])
+
+
+def stalled_tag_snap():
+    """A fresh WNBA producer hiding one stalled tag, plus every other tag state."""
+    snap = fake_snap()
+    snap["repos"]["sportsdataverse/sportsdataverse-data"]["releases"] = {
+        "espn_wnba_pbp": rel("2026-09-29T00:00:00Z", 2026),  # keeps the producer fresh
+        "espn_wnba_player_impact": rel("2026-09-15T00:00:00Z", 2026),  # stalled 15 d, window 7
+        "espn_wnba_team_impact": rel("2026-09-15T00:00:00Z", 2026),  # same age, window 30
+        "espn_wnba_rosters": rel("2026-04-30T00:00:00Z", 2026),  # nothing since 05-08
+        "espn_wnba_draft": rel("2026-05-20T00:00:00Z", 2026),  # annual: window null
+        "espn_wnba_pbp_pre_order_2026-09": rel("2026-09-01T00:00:00Z", 2026),  # one-off copy
+        "espn_wnba_standings": rel("2026-09-29T00:00:00Z", 2025),  # fresh but a season behind
+        "espn_wnba_officials": rel(None, None, 0),  # no assets
+        "espn_wnba_injuries": rel("2026-09-30T00:00:00Z", 2025),  # freshness false: own season
+        "mlb_pbp": rel("2026-09-29T00:00:00Z", 2026),
+    }
+    snap["repos"]["sportsdataverse/sportsdataverse-py"] = {
+        **repo("sportsdataverse/sportsdataverse-py", []),
+        "harness_issues": [
+            {
+                "number": 415,
+                "title": "validation drift detected (2026-08-31)",
+                "url": "https://github.com/sportsdataverse/sportsdataverse-py/issues/415",
+                "updated_at": "2026-09-28T00:56:18Z",
+                "errors": {"espn_wnba_pbp": 3, "mlb_pbp": 1},
+            }
+        ],
+    }
+    return snap
+
+
+def stalled_tag_cfg():
+    cfg = fake_cfg()
+    cfg["producers"][0]["tag_windows"] = [
+        {"prefix": "espn_wnba_team_impact", "stale_after_days": 30},
+        {"prefix": "espn_wnba_draft", "stale_after_days": None, "note": "annual"},
+    ]
+    return cfg
+
+
+class TagLevel(Base):
+    def setUp(self):
+        super().setUp()
+        self.summary = es.build_summary(stalled_tag_snap(), stalled_tag_cfg(), NOW)
+        self.tags = {t["tag"]: t for t in self.summary["release_tags"]}
+
+    def test_stalled_tag_inside_fresh_producer(self):
+        wnba = find(self.summary, "wehoop-wnba-data")
+        self.assertEqual(wnba["state"], "fresh")
+        self.assertEqual(wnba["data_state"], "fresh")
+        self.assertEqual(wnba["stale_tags"], ["espn_wnba_player_impact"])
+        self.assertEqual(self.tags["espn_wnba_player_impact"]["state"], "stale")
+        self.assertEqual(self.tags["espn_wnba_player_impact"]["stale_after_days"], 7)
+
+    def test_every_tag_state(self):
+        got = {t: self.tags[t]["state"] for t in self.tags}
+        self.assertEqual(got["espn_wnba_pbp"], "fresh")
+        self.assertEqual(got["espn_wnba_team_impact"], "fresh")  # its own 30-day window
+        self.assertEqual(got["espn_wnba_rosters"], "dormant")
+        self.assertEqual(got["espn_wnba_draft"], "unwatched")
+        self.assertEqual(got["espn_wnba_pbp_pre_order_2026-09"], "snapshot")
+        self.assertEqual(got["espn_wnba_officials"], "empty")
+        self.assertEqual(self.tags["espn_wnba_draft"]["stale_after_days"], None)
+
+    def test_current_season_gap(self):
+        wnba = find(self.summary, "wehoop-wnba-data")
+        self.assertEqual(wnba["season_gap_tags"], ["espn_wnba_standings"])
+        self.assertIs(self.tags["espn_wnba_standings"]["current_season"], False)
+        self.assertIs(self.tags["espn_wnba_pbp"]["current_season"], True)
+        # another league's snapshot (freshness false) keeps its own season: not checked
+        self.assertIsNone(self.tags["espn_wnba_injuries"]["current_season"])
+        cfg = stalled_tag_cfg()
+        cfg["producers"][0]["tag_windows"].append(
+            {"prefix": "espn_wnba_standings", "stale_after_days": 7, "current_season": False}
+        )
+        s = es.build_summary(stalled_tag_snap(), cfg, NOW)
+        self.assertEqual(find(s, "wehoop-wnba-data")["season_gap_tags"], [])
+
+    def test_empty_tags_and_totals(self):
+        wnba = find(self.summary, "wehoop-wnba-data")
+        self.assertEqual(wnba["empty_tags"], ["espn_wnba_officials"])
+        t = self.summary["totals"]
+        self.assertEqual((t["stale_tags"], t["empty_tags"], t["season_gap_tags"], t["harness_errors"]), (1, 1, 1, 4))
+
+    def test_harness_errors_attributed_by_rules(self):
+        rows = self.summary["harness_errors"]
+        self.assertEqual([(r["dataset"], r["errors"], r["producer"]) for r in rows], [
+            ("espn_wnba_pbp", 3, "sportsdataverse/wehoop-wnba-data"),
+            ("mlb_pbp", 1, "sportsdataverse/baseballr-data"),
+        ])
+        self.assertEqual(find(self.summary, "wehoop-wnba-data")["harness_errors"], 3)
+        self.assertEqual(find(self.summary, "cfbfastR-cfb-data")["harness_errors"], 0)
+
+    def test_unreadable_harness_issue_is_listed_not_zeroed(self):
+        snap = stalled_tag_snap()
+        snap["repos"]["sportsdataverse/sportsdataverse-py"]["harness_issues"][0]["errors"] = {}
+        s = es.build_summary(snap, stalled_tag_cfg(), NOW)
+        self.assertEqual([(r["dataset"], r["errors"]) for r in s["harness_errors"]], [(None, None)])
+        self.assertTrue(any("no readable ERROR counts" in w for w in es.WARNINGS))
+
+    def test_off_season_tags_are_idle(self):
+        s = es.build_summary(stalled_tag_snap(), stalled_tag_cfg(), datetime(2026, 12, 14, tzinfo=timezone.utc))
+        tags = {t["tag"]: t["state"] for t in s["release_tags"]}
+        self.assertEqual(tags["espn_wnba_player_impact"], "idle")
+        self.assertEqual(find(s, "wehoop-wnba-data")["stale_tags"], [])
+
+    def test_existing_fields_unchanged(self):
+        # what sdv-db's staleness alert (#416) and sportsdataverse.org/status parse
+        wnba = find(self.summary, "wehoop-wnba-data")
+        for k in ("repo", "label", "season", "updated_at", "age_days", "stale_after_days", "schedule",
+                  "data_state", "state", "in_season", "any_updated_at", "through_season", "tags", "workflows"):
+            self.assertIn(k, wnba)
+        self.assertIn(wnba["state"], {"fresh", "idle", "stale", "failing", "unknown"})
+        self.assertIsInstance(wnba["tags"], int)
+        for k in ("generated_at", "producers", "packages", "red_workflows", "unmapped_tags", "release_tags", "warnings"):
+            self.assertIn(k, self.summary)
+
+    def test_markdown_shows_tag_problems(self):
+        md = es.render_md(stalled_tag_snap(), self.summary)
+        self.assertIn("## Tag problems", md)
+        self.assertIn("| stale | espn_wnba_player_impact | wehoop-wnba-data |", md)
+        self.assertIn("| empty | espn_wnba_officials |", md)
+        self.assertIn("| behind the current season | espn_wnba_standings |", md)
+        self.assertIn("| espn_wnba_pbp | 3 | wehoop-wnba-data |", md)
+        self.assertIn("| stale tags | empty tags | season gaps | harness ERRORs |", md)
+
+    def test_window_prefix_that_matches_no_tag_warns(self):
+        cfg = stalled_tag_cfg()
+        cfg["producers"][0]["tag_windows"].append({"prefix": "espn_wnba_gone", "stale_after_days": 7})
+        es.build_summary(stalled_tag_snap(), cfg, NOW)
+        self.assertTrue(any("espn_wnba_gone" in w for w in es.WARNINGS))
+
+
+class TagWindowConfig(Base):
+    def _load(self, windows):
+        cfg = stalled_tag_cfg()
+        cfg["producers"][0]["tag_windows"] = windows
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "producers.json"
+            p.write_text(json.dumps(cfg), encoding="utf-8")
+            return es.load_producers(p)
+
+    def test_valid_windows_load(self):
+        self._load([{"prefix": "espn_wnba_draft", "stale_after_days": None}, {"prefix": "", "stale_after_days": 9}])
+
+    def test_rejects_bad_windows(self):
+        bad = [
+            [{"prefix": "mlb_pbp", "stale_after_days": 7}],  # another producer's tag
+            [{"prefix": "espn_wnba_", "stale_after_days": 7}, {"prefix": "espn_wnba_draft", "stale_after_days": None}],
+            [{"prefix": "espn_wnba_draft", "stale_after_days": 0}],
+            [{"prefix": "espn_wnba_draft", "stale_after_days": "7"}],
+            [{"prefix": "espn_wnba_draft"}],
+            [{"prefix": "espn_wnba_draft", "stale_after_days": 7, "current_season": "no"}],
+        ]
+        for windows in bad:
+            with self.subTest(windows=windows), self.assertRaises(SystemExit):
+                self._load(windows)
+
+
+class Harness(Base):
+    REPORT = "Run: x\n\n## `cfb_model_pbp` — 16 ERROR finding(s)\n\n| a |\n\n## `nfl_model_pbp` — 1 ERROR finding(s)\n"
+
+    def issue(self, comments):
+        return {
+            "number": 415,
+            "title": "validation drift detected (2026-08-31)",
+            "html_url": "https://github.com/sportsdataverse/sportsdataverse-py/issues/415",
+            "updated_at": "2026-12-08T00:56:18Z",
+            "body": "## `cfb_model_pbp` — 1 ERROR finding(s)\n",
+            "comments": comments,
+        }
+
+    def test_parse(self):
+        self.assertEqual(es.harness_errors(self.REPORT), {"cfb_model_pbp": 16, "nfl_model_pbp": 1})
+        self.assertEqual(es.harness_errors(None), {})
+
+    def test_latest_report_wins_and_human_comment_is_skipped(self):
+        calls = []
+
+        def fetch(path):
+            calls.append(path)
+            return [{"body": "older"}, {"body": self.REPORT}, {"body": "looking into it"}]
+
+        h = es.harness_issue("sportsdataverse/sportsdataverse-py", self.issue(103), fetch)
+        self.assertEqual(h["errors"], {"cfb_model_pbp": 16, "nfl_model_pbp": 1})
+        self.assertEqual(calls, ["repos/sportsdataverse/sportsdataverse-py/issues/415/comments?per_page=100&page=2"])
+
+    def test_no_comments_reads_the_body_without_a_call(self):
+        h = es.harness_issue("o/r", self.issue(0), lambda path: self.fail("no call expected"))
+        self.assertEqual(h["errors"], {"cfb_model_pbp": 1})
+
+    def test_snapshot_attaches_labelled_issues_only(self):
+        issues = [
+            {**self.issue(0), "labels": [{"name": es.HARNESS_LABEL}], "assignees": []},
+            {**self.issue(0), "number": 9, "labels": [{"name": "bug"}], "assignees": []},
+        ]
+        fake = FakeGh([("repos/o/r/issues?", issues)])
+        with mock.patch.object(es, "gh", fake):
+            snap = es.snapshot_repo({"full_name": "o/r", "default_branch": "main"})
+        self.assertEqual([h["number"] for h in snap["harness_issues"]], [415])
+
+
+class MinSeason(Base):
+    def test_min_season(self):
+        self.assertEqual(es.min_season(["x_2024.parquet", "x_2010.parquet", "x_2025-26.parquet"]), 2010)
+        self.assertEqual(es.min_season(["x_2025-26.parquet"]), 2026)  # end-year convention
+        self.assertIsNone(es.min_season(["models.zip"]))
 
 
 if __name__ == "__main__":
