@@ -96,6 +96,7 @@ ORCH_STATES = ("unknown", "inactive_in_season", "cron_drift", "rollover_gap", "u
 # row state -> problem key prefix. orch_cron_drift, not cron_drift: the held rule in
 # build_summary reads what follows cron_drift: as a repo name.
 ORCH_PROBLEMS = {"rollover_gap": "rollover_gap", "inactive_in_season": "inactive", "cron_drift": "orch_cron_drift"}
+ORCH_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 ORCH_ROW = ("pipeline", "state", "season_now", "season_max", "rollover_gap", "schedule_active", "running", "max_gap_days")
 
 
@@ -551,6 +552,11 @@ def human_count(n: int) -> str:
     return f"{n // 1000}k" if n >= 1000 else str(n)
 
 
+def fetch_json(url: str, headers: dict):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as r:
+        return json.load(r)
+
+
 def cran_downloads_badge(package_repos, fetch=None) -> dict | None:
     """Combined all-time CRAN downloads of the package repos (repo name = package
     name; non-R names such as sportsdataverse-py are skipped). None when cranlogs
@@ -558,10 +564,10 @@ def cran_downloads_badge(package_repos, fetch=None) -> dict | None:
     pkgs = sorted({r.split("/")[-1] for r in package_repos if R_PKG_RE.match(r.split("/")[-1])})
     # cranlogs answers 403 to urllib's default "Python-urllib" User-Agent
     ua = {"User-Agent": "sportsdataverse-ecosystem-status (+https://sportsdataverse.org/status)"}
-    fetch = fetch or (lambda url: json.load(urllib.request.urlopen(urllib.request.Request(url, headers=ua), timeout=30)))
+    fetch = fetch or (lambda url: fetch_json(url, ua))
     try:
         total = sum(int(row.get("downloads") or 0) for row in fetch(CRANLOGS + ",".join(pkgs)))
-    except (OSError, ValueError, TypeError, AttributeError) as e:
+    except Exception as e:  # best-effort: nothing it can raise may abort the page
         warn(f"cranlogs downloads not read: {e}")
         return None
     return {**badge("CRAN downloads", human_count(total), "blue"), "namedLogo": "r"}
@@ -572,16 +578,23 @@ def orch_coverage(fetch=None) -> dict | None:
     not the schema this reads: the page then keeps the droplet blind spots. Freshness is
     build_summary's call."""
     ua = {"User-Agent": "sportsdataverse-ecosystem-status (+https://sportsdataverse.org/status)"}
-    fetch = fetch or (lambda url: json.load(urllib.request.urlopen(urllib.request.Request(url, headers=ua), timeout=30)))
+    fetch = fetch or (lambda url: fetch_json(url, ua))
     try:
         feed = fetch(ORCH_FEED)
         if feed.get("schema") != 1 or not isinstance(feed.get("pipelines"), list):
             raise ValueError(f"schema {feed.get('schema')!r}")
-        if not all(isinstance(r, dict) and isinstance(r.get("pipeline"), str) for r in feed["pipelines"]):
-            raise ValueError("a pipeline row without a name")
+        # names and states reach the status line and the markdown table: plain tokens only
+        if not all(
+            isinstance(r, dict)
+            and isinstance(r.get("pipeline"), str)
+            and ORCH_NAME_RE.match(r["pipeline"])
+            and (r.get("state") is None or isinstance(r["state"], str) and ORCH_NAME_RE.match(r["state"]))
+            for r in feed["pipelines"]
+        ):
+            raise ValueError("a pipeline row without a plain name or state")
         if iso(feed["generated_at"]).tzinfo is None:
             raise ValueError("generated_at without a time zone")
-    except (OSError, ValueError, TypeError, AttributeError, KeyError) as e:
+    except Exception as e:  # best-effort: nothing it can raise may abort the page
         warn(f"orch-coverage feed not read: {e}")
         return None
     return feed
@@ -1064,7 +1077,7 @@ def build_summary(
         )
     # sdv-orch's report, when fresh: the droplet side of each producer, beside (never in)
     # cron_window.state, which stays the public-cron check it always was
-    fresh = bool(orch) and (now - iso(orch["generated_at"])).total_seconds() < ORCH_FRESH_H * 3600
+    fresh = bool(orch) and -3600 <= (now - iso(orch["generated_at"])).total_seconds() < ORCH_FRESH_H * 3600
     rows = orch["pipelines"] if fresh else []
     if orch and not fresh:
         warn(f"orch-coverage feed generated {orch['generated_at']} is over {ORCH_FRESH_H} h old: not used")
@@ -1129,9 +1142,10 @@ def build_summary(
     if fresh:
         oc = {s: sum(r.get("state") == s for r in rows) for s in ORCH_STATES}
         orch_note = (
-            f" · droplet (sdv-orch {orch['generated_at'][:10]}): {oc['rollover_gap']} rollover gaps · "
-            f"{oc['inactive_in_season']} inactive in season · {oc['cron_drift']} droplet cron gaps · "
-            f"{len(orch_unknown)} pipelines unknown · not checked: repository_dispatch chains"
+            f" · droplet (sdv-orch {orch['generated_at'][:10]}): {oc['rollover_gap']} rollover "
+            f"gap{'' if oc['rollover_gap'] == 1 else 's'} · {oc['inactive_in_season']} inactive in season · "
+            f"{oc['cron_drift']} droplet cron gap{'' if oc['cron_drift'] == 1 else 's'} · "
+            f"{len(orch_unknown)} unknown · not checked: repository_dispatch chains"
             + (f", season rollover for {', '.join(unchecked)}" if unchecked else "")
         )
         blind = ["repository_dispatch chains are not read"] + (
@@ -1222,7 +1236,7 @@ def write_json(path: Path, obj) -> None:
 
 
 def _cell(s) -> str:
-    return str(s if s is not None else "").replace("|", "\\|")
+    return " ".join(str(s if s is not None else "").split()).replace("|", "\\|")
 
 
 def render_md(snap: dict, summary: dict) -> str:

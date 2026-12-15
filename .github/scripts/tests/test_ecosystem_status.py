@@ -1596,7 +1596,7 @@ class OrchFeed(Base):
         line = cov["status_line"]
         self.assertNotIn("not checked: droplet crons", line)
         self.assertIn(
-            "droplet (sdv-orch 2026-09-30): 1 rollover gaps · 1 inactive in season · 1 droplet cron gaps",
+            "droplet (sdv-orch 2026-09-30): 1 rollover gap · 1 inactive in season · 1 droplet cron gap",
             line,
         )
         self.assertIn(
@@ -1609,6 +1609,31 @@ class OrchFeed(Base):
                 "season rollover is not checked for mbb (no season_expr result)",
             ],
         )
+
+    def test_a_hostile_or_broken_feed_is_none_never_a_crash(self):
+        import http.client
+
+        def truncated(url):
+            raise http.client.IncompleteRead(b"{")
+
+        def nested(url):
+            raise RecursionError("maximum recursion depth exceeded")
+
+        for fetch in (truncated, nested):
+            self.assertIsNone(es.orch_coverage(fetch))
+            self.assertIsNone(es.cran_downloads_badge(["sportsdataverse/hoopR"], fetch))
+        for bad in ({"state": ["x"]}, {"state": {"a": 1}}, {"pipeline": "a|b\n## x"}, {"state": "ok\n## x"}):
+            feed = orch_feed()
+            feed["pipelines"][0].update(bad)
+            self.assertIsNone(es.orch_coverage(lambda url, feed=feed: feed), bad)
+        self.assertEqual(es._cell("a\nb|c"), "a b\\|c")
+
+    def test_freshness_is_under_36_hours_and_never_from_the_future(self):
+        fresh = lambda feed: es.build_summary(fake_snap(), fake_cfg(), NOW, orch=feed)["coverage"]["orch"]["fresh"]  # noqa: E731
+        self.assertTrue(fresh(orch_feed(hours_old=35)))
+        self.assertFalse(fresh(orch_feed(hours_old=36)))
+        self.assertTrue(fresh(orch_feed(hours_old=-0.5)))  # clock skew
+        self.assertFalse(fresh(orch_feed(hours_old=-24 * 400)))
 
     def test_a_producers_droplet_state_is_its_worst_pipeline_in_sdv_orch_order(self):
         """rollover_gap is advisory in sdv-orch: a pipeline that does not run outranks it."""
