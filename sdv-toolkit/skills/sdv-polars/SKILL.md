@@ -252,6 +252,7 @@ For comprehensive I/O documentation, load `references/io_guide.md`.
 
 For an agent's interactive look at a local parquet (schema, row and null counts, a group-by over season
 files), the `polars` CLI runs Polars SQL with no Python env in about 0.8 s: `polars -c "DESCRIBE 'f.parquet'"`.
+On the Windows box it is installed as `~/.local/bin/polars.exe`; elsewhere use `uvx --from polars-cli polars`.
 Download a release asset first (its URL fails with 501); never use it in CI or scripts (its options are
 unstable). Recipes, install, caveats and the matching test: `references/polars_cli.md`.
 
