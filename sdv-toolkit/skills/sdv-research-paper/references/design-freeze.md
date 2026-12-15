@@ -9,7 +9,7 @@ deciding before looking, and recording every look.
 then scored on held-out data) takes all of the checks below. A *descriptive*
 study (no model selection, no holdout) skips 2–4 and 12. It still owes 1 for every
 window it compares to a benchmark that an earlier run of yours already scored
-(paper B's window had been scored by a 09-27 refit), plus 5–11 and 13–14.
+(paper B's window had been scored by an earlier refit), plus 5–11 and 13–14.
 
 ## Checks (each one a FAIL)
 

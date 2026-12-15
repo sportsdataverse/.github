@@ -43,7 +43,7 @@ paper, not the abstract.
    HEAD sha plus any uncommitted changes to the files you read, since other
    sessions may be editing.
 1. **Find the record, not just the prose.** For `design`, search git logs
-   and sibling repos (`ClaudeCowork/`, predecessor paper repos) for any
+   and sibling repos (the maintainers' notes repo, predecessor paper repos) for any
    earlier scoring of the holdout seasons. For `claims` and `inference`, open
    the script that computes each headline key and confirm it computes what the
    sentence says, including the cluster unit.

@@ -2,10 +2,10 @@
 
 `methods.md` explicitly does not cover NFL rating systems, EP/WP/CP/xYAC, or simulation ("Not covered" / "The corpus does not cover this family") — this file is the only place those three method families are documented. Ported from the shipped T4.2 ratings/market spine (`plan.md`/`design.md`) and verified against the code that shipped, which now exceeds both.
 
-| Shorthand | Path (under `GitHub-Data/sdv-dev/`) |
+| Shorthand | Source (repo path, or an internal note) |
 |---|---|
-| `plan.md` | `ClaudeCowork/plans/2026-07-07-nfl-ratings-market.md` |
-| `design.md` | `ClaudeCowork/specs/2026-07-07-nfl-ratings-market-design.md` |
+| `plan.md` | the maintainers' NFL ratings/market plan (internal, 2026-07-07) |
+| `design.md` | the maintainers' NFL ratings/market design (internal, 2026-07-07) |
 | `CLAUDE.md` | `sdv-py/CLAUDE.md` ("ep_wp model application" section) |
 | `ratings-oracle.py` | `sdv-py/tests/nfl/test_nfl_ratings_oracle.py` |
 | `backtest.py` | `sdv-py/tests/nfl/test_nfl_prediction_backtest.py` |

@@ -10,8 +10,8 @@ A -raw repo's finals are stamped `<sdv-py version>+<sdv-py commit>.<SCHEMA_REV>`
 the lock re-stales every final; the reprocess rebuilds them season by season, then the -data
 repo recompiles and republishes every dataset from them. A full CFB run is ~23 seasons at
 ~25-30 min each for the raw side, then hours per season for -data. Every step below cost a
-restart on 2026-10-01 (rev 13); the incidents are in the ClaudeCowork ledger
-`ledgers/2026-09-30-cfbd-return-docs/LEDGER.md`.
+restart on 2026-10-01 (rev 13); the incidents are in the maintainers'
+internal ledger for that rebuild.
 
 ## Three rules for every -raw / -data repo
 

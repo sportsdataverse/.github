@@ -30,9 +30,9 @@ a prioritized fill-list. You never edit files.
 
 ## Scope
 
-`sdv-py` root: `c:\Users\saiem\Documents\GitHub-Data\sdv-dev\sdv-py`
-R siblings (check whichever the user names, default cfbfastR):
-`c:\Users\saiem\Documents\GitHub-Data\sdv-dev\cfbfastR-dev\cfbfastR`
+`sdv-py` root: the local `sdv-py` checkout (a sibling of this org checkout)
+R siblings (check whichever the user names, default cfbfastR): the local
+`cfbfastR` checkout
 
 ## Check A — Endpoints with `parser:` but no `returns_schema:`
 
@@ -192,7 +192,7 @@ Given a directory of captured JSON bodies for a specific provider/endpoint combi
 inspect the real structure and produce documentation-ready markdown. You inspect files
 and write a returns doc; you do not modify any source code or YAML.
 
-Captures root: `c:\Users\saiem\Documents\sdv-internal-refs\<provider>\inputs\sample_bodies\`
+Captures root: `<provider>/inputs/sample_bodies/` in the local checkout of the private captures repo
 Providers: `espn`, `fox`, `cbs`, `yahoo`, `247sports`, `barttorvik`
 
 ## Step 1 — Orient: list captures and pick representative bodies

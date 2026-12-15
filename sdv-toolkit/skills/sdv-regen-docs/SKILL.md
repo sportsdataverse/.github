@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 ## Purpose
 
-Keep the generated reference docs in sync after adding or changing endpoints, parsers, or schemas. All commands run from the repo root (`c:\Users\saiem\Documents\GitHub-Data\sdv-dev\sdv-py`) unless noted.
+Keep the generated reference docs in sync after adding or changing endpoints, parsers, or schemas. All commands run from the `sdv-py` repo root unless noted.
 
 ---
 

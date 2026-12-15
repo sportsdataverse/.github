@@ -1,10 +1,10 @@
 # MBB / WBB
 
-Shorthand: `roadmap.md` = `ClaudeCowork/notes/model-build-roadmap.md` (the
+Shorthand: `roadmap.md` = the maintainers' model-build roadmap (internal; the
 25-spine build roadmap this file cites throughout, verified against its
 L12/L14/L20-26/L129 content below — **not** the same-named shorthand in
 `prior-art.md`, which points at the unrelated six-workstream
-`ClaudeCowork/plans/2026-07-17-sdv-model-roadmap.md`; don't conflate the
+SDV model roadmap (internal, 2026-07-17); don't conflate the
 two). `audit.md` = see `data-sources.md:15`.
 
 25-spine roadmap Tier 1 (`roadmap.md` L20-26): T1.0 Prediction & Tournament,

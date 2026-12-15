@@ -33,7 +33,7 @@ stop for each case before the first pass runs.
 | `budget` | `{"max_iterations": int, "time_budget": "90m" \| "6h" \| "2d"}` | The ceiling, with at least one of the two keys. Reaching it stops the loop and triggers the hand-back. It is never a reason to lower the done condition. |
 | `halt_when` | list of strings | Conditions that stop the loop before it is done and hand the decision to a human: a change nobody approved, the same failure twice in a row, a lock held by someone else's job. After a halt the loop does not retry; it waits for the decision. |
 | `hand_back` | string | What an early stop (halt or budget) returns: the pass number, the evidence so far, what is blocking, the exact next step, and the question if there is one. |
-| `state` | string | Where progress persists so a restart resumes instead of redoing: a ClaudeCowork ledger, `ledgers/<slug>/progress.md`, with one line per pass and a DO-NOT-REDO list. |
+| `state` | string | Where progress persists so a restart resumes instead of redoing: a ledger in the maintainers' notes repo, `<notes-repo>/ledgers/<slug>/progress.md`, with one line per pass and a DO-NOT-REDO list. |
 
 ## The pass
 
@@ -68,7 +68,7 @@ Catalog row (append it; don't reformat the file):
     "budget": {"max_iterations": 4, "time_budget": "24h"},
     "halt_when": ["<condition>", "<condition>"],
     "hand_back": "<what an early stop returns>",
-    "state": "ClaudeCowork/ledgers/<slug>/progress.md"
+    "state": "<notes-repo>/ledgers/<slug>/progress.md"
   }
 }
 ```
@@ -86,7 +86,7 @@ the section:
 - **budget**: 4 passes or 24h, whichever comes first
 - **halt_when**: <the same conditions>
 - **hand_back**: <the same hand-back>
-- **state**: `ClaudeCowork/ledgers/<slug>/progress.md`
+- **state**: `<notes-repo>/ledgers/<slug>/progress.md`
 ```
 
 Then `uv run --with pyyaml python tools/check_catalog.py .` and `python tools/release.py render`.
@@ -99,7 +99,7 @@ Then `uv run --with pyyaml python tools/check_catalog.py .` and `python tools/re
 - `budget` has `max_iterations` (an int of at least 1) or `time_budget` (`<N>m`, `<N>h` or
   `<N>d`), or both. A malformed key, `null` included, is an error even when the other one
   is valid.
-- `state` names a `ClaudeCowork/ledgers/<slug>/` path.
+- `state` names a `<notes-repo>/ledgers/<slug>/` path (the maintainers' notes repo).
 - The `SKILL.md` has a `## Completion contract` section (outside any ``` or ~~~ fence) that
   labels all six fields, and its budget bullet says `<N> passes` and the `time_budget`
   string from the row, so the budget cannot drift between the two. The other fields'

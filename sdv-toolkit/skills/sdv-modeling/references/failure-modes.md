@@ -26,13 +26,13 @@ where the two overlap.
 
 Shorthand used in citations:
 
-| Shorthand | Full path (under `GitHub-Data/sdv-dev/`) |
+| Shorthand | Source (repo path, or an internal note) |
 |---|---|
 | `reviewer.md` | `sportsdataverse-org/sdv-toolkit/agents/sdv-model-reviewer.md` |
-| `higher-order-models.md` | `ClaudeCowork/notes/2026-08-03-cfb-higher-order-models.md` |
-| `higher-models-HANDOFF.md` | `ClaudeCowork/notes/2026-08-03-cfb-higher-models-HANDOFF.md` |
-| `bayesian-evaluation.md` | `ClaudeCowork/notes/2026-08-03-cfb-bayesian-evaluation.md` |
-| `ratings-phase2-openq.md` | `ClaudeCowork/notes/2026-07-16-cfb-ratings-phase2-openq-findings.md` |
+| `higher-order-models.md` | the maintainers' CFB higher-order models note (internal, 2026-08-03) |
+| `higher-models-HANDOFF.md` | the maintainers' CFB higher-order models handoff (internal, 2026-08-03) |
+| `bayesian-evaluation.md` | the maintainers' CFB Bayesian evaluation note (internal, 2026-08-03) |
+| `ratings-phase2-openq.md` | the maintainers' CFB ratings phase-2 open-questions findings (internal, 2026-07-16) |
 | `t5-xg-findings.md` | `sdv-py/dev/t5_xg_reevaluation/2026-07-12-findings.md` |
 | `possession-reconciliation.md` | `sdv-py/dev/bigballr_port/possession_engine_reconciliation.md` |
 | `checks.py` | `cfbfastR-dev/cfbfastR-cfb-data/python/cfb_data_build/checks.py` |

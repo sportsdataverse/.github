@@ -1,7 +1,8 @@
 # Prior art — has this been tried?
 
 "Has this been tried, and what happened?" Distilled from five SDV-model-program
-documents in `ClaudeCowork/` (roadmap, two survey bundles, an NBA mimicry-gap
+documents in the maintainers' internal notes (roadmap, two survey bundles,
+an NBA mimicry-gap
 spec, a program-status snapshot) plus two sections of the `sdv-py/dev/apm-research/`
 survey bundle (gitignored, no other copy exists — same corpus `methods.md` draws
 its method mechanics from). Every claim below cites the source file it came
@@ -10,13 +11,13 @@ wins — flagged explicitly below each time it happens.
 
 Shorthand used in citations:
 
-| Shorthand | Full path (under `GitHub-Data/sdv-dev/`) |
+| Shorthand | Source (repo path, or an internal note) |
 |---|---|
-| `roadmap.md` | `ClaudeCowork/plans/2026-07-17-sdv-model-roadmap.md` |
-| `survey-reports.md` | `ClaudeCowork/notes/2026-07-17-sdv-model/survey-reports.md` |
-| `reference-port-surveys.md` | `ClaudeCowork/notes/2026-07-17-sdv-model/2026-07-22-reference-port-surveys.md` |
-| `model-zoo-v2-gap-analysis.md` | `ClaudeCowork/nba_data/specs/2026-07-02-model-zoo-v2-mimicry-gap-analysis.md` |
-| `program-status.md` | `ClaudeCowork/notes/2026-07-17-sdv-model/program-status-2026-07-21.md` |
+| `roadmap.md` | the maintainers' SDV model roadmap (internal, 2026-07-17) |
+| `survey-reports.md` | the maintainers' SDV model survey reports (internal, 2026-07-17) |
+| `reference-port-surveys.md` | the maintainers' reference-port surveys (internal, 2026-07-22) |
+| `model-zoo-v2-gap-analysis.md` | the maintainers' NBA model-zoo v2 mimicry-gap analysis (internal, 2026-07-02) |
+| `program-status.md` | the maintainers' SDV model program-status snapshot (internal, 2026-07-21) |
 | `apm-research/deep-research-report.md` | `sdv-py/dev/apm-research/deep-research-report.md` (gitignored) |
 | `apm-research/code-catalog.md` | `sdv-py/dev/apm-research/code-catalog.md` (gitignored) |
 

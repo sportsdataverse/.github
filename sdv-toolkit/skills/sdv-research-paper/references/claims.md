@@ -54,16 +54,17 @@ FAIL a row when:
     measure is biased and replaces it, the abstract reports the replacement.
     *Paper B: the abstract's convergence week came from a self-correlation the
     body says flatters a slow-moving rater; the corrected measure moved one
-    rater's convergence from week 2 to week 8.*
+    rater's convergence several weeks later.*
 12. **One sentence, one sample.** Numbers sharing a sentence come from the
     same sample (seasons, units, filters), or the sentence names each sample.
-    *Paper B: team-weeks 2015–25 and games 2016–25 under one "same 6,082 games".*
+    *Paper B: team-weeks and games from different season ranges under one
+    "same games" count.*
 13. **No post-hoc reinstatement.** A result left out of an earlier draft (for
     example as "suggestive only") may not return to the abstract once its
     value is known, unless the paper says so. The same goes for a correction
     family or test chosen after the p-value was seen. *Paper C: a spread
-    result dropped on 09-30 came back with a three-contrast family picked after
-    the fact (adjusted p 0.08).*
+    result dropped on 09-30 came back with a contrast family picked after
+    the fact.*
 14. **"Only" is a universal.** "Only in X" needs the same test run on every
     other unit and on both sides of each market, using the paper's own rule.
     *Paper C: "only in league X", while league Y passed the paper's own

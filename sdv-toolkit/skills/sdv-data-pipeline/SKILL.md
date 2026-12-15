@@ -40,14 +40,14 @@ Do not substitute `general-purpose`.
 
 ## Phase 1 — Standardize the repo onto the template
 
-Authoritative spec: `ClaudeCowork/specs/2026-08-01-data-raw-repo-standardization-design.md`
+Authoritative spec: the maintainers' raw-repo standardization design (internal, 2026-08-01)
 (decisions D1–D43 + lessons §12.5–12.7). This phase is the executed ORDER with
 the traps inlined, from pilots 1–10 (wehoop-wbb pair, hoopR-nba-stats pair,
 wehoop-wnba-stats pair, the NCAA campaign pilots) plus the ESPN `-data`
 fan-out. A multi-repo standardization needs an **execution ledger** — one
 roadmap doc listing every repo × every decision with its verified state;
-`ClaudeCowork/plans/2026-08-07-standardization-completion-roadmap.md` is the
-worked example. Work on `main` via small verified commits (or PRs per
+the maintainers' standardization completion roadmap (internal, 2026-08-07) is
+the worked example. Work on `main` via small verified commits (or PRs per
 repo protection); the pilots proved 20-file PRs get real bot reviews and
 2,000-file ones get silently skipped — split accordingly.
 
@@ -293,7 +293,7 @@ repo publish them, and never let a missing bundle block a per-file consumer.
 Measured 2026-08-28 across all 43 `*-raw`/`*-data` repos, then rolled out
 through 2026-09-01: the automation-status block, the two-diagram convention AND
 the reports section now ship from renderers (31/34 in-scope repos done; the
-ledger `ClaudeCowork/ledgers/2026-08-28-repo-standardization-status.md` tracks
+maintainers' standardization-status ledger (internal) tracks
 the remainder). A standardized repo is not done until its README answers four
 questions a newcomer actually asks.
 
@@ -471,7 +471,7 @@ model-bearing repos (31 writeups); the per-repo pattern:
 ## Phase 2 — Placement: where scripts live and what they must promise
 
 Read this BEFORE creating any new script. Distilled from the 2026-08-02
-30-repo audit (`ClaudeCowork/notes/2026-08-02-raw-data-repo-script-audit.md`):
+30-repo audit (a maintainers' internal note):
 703 scripts, 85 orphans, ~55% of recent adds twin-repo copy-paste. The
 disease is **indistinguishability** — load-bearing stages that look like
 one-offs, and one-offs that live forever beside package code. Placement +

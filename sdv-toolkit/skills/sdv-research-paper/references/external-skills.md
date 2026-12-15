@@ -2,9 +2,8 @@
 
 Evaluated 2026-10-01 by applying each one, read-only, to a 2026 conference
 submission ("paper A"). There were six lens clusters, with full reports in
-`ClaudeCowork/notes/research-paper-skills/eval/A–F`. The packs are Orchestra
-(`~/.orchestra/skills/20-ml-paper-writing`, `21-research-ideation`,
-`0-autoresearch-skill`) and K-Dense scientific (`~/.agents/skills/*`).
+the maintainers' internal notes. The packs are Orchestra (`20-ml-paper-writing`,
+`21-research-ideation`, `0-autoresearch-skill`) and K-Dense scientific.
 
 What paid off in every cluster was a **lens** (a question that fails a paper), not
 the skill's tooling. The rules worth keeping are folded into this skill's other
@@ -39,7 +38,7 @@ references; this table is for deciding whether to load a skill directly.
 
 Seven clusters reviewed paper A **blind** (without sweep 1's findings or this skill)
 and were scored against its 22 known defects. Details are in
-`ClaudeCowork/notes/research-paper-skills/benchmark/`.
+the maintainers' internal notes.
 
 - **Per-cluster recall was low:** 3–5 of 22 known defects each. No external cluster
   caught the unclustered t, the calibration-test failure or the holdout power,
@@ -64,7 +63,7 @@ why `sdv-paper-reviewer` is dispatched once per lens.
 | science-superpowers `verifying-results-before-claiming`, `requesting-red-team-review`, `receiving-critical-review`, `designing-the-analysis`, `framing-research-questions`, `establishing-feasibility-first`, `surveying-prior-work`, `setting-up-reproducible-analysis`, `reporting-and-archiving-findings` | lens only | their questions, now folded in here | `reporting-and-archiving` ends with a git menu (local merge, `branch -D`); the setup skill uses venv/pip/chmod |
 | science-superpowers `using-science-superpowers` | **disable** | — | SessionStart hook injecting "1% chance, you MUST invoke" into every session, which gates routine pipeline work |
 | science-superpowers `executing-analysis`, `subagent-driven-analysis`, `dispatching-parallel-investigations`, `writing-science-skills` | skip for papers | — | duplicates superpowers/sdv workflows |
-| `claude-scientific-writer` plugin 2.22.0 | **uninstall** | — | older duplicates of the `~/.agents` K-Dense skills, with all 5 hazards still present; `scientific-writer-init` writes a 23.7 KB CLAUDE.md that routes web search through a paid service. Keep only `pptx-posters` (local) and `markitdown` (local; it runs words together, so use `.qmd` for our own papers) |
+| `claude-scientific-writer` plugin 2.22.0 | **uninstall** | — | older duplicates of the K-Dense scientific skills, with all 5 hazards still present; `scientific-writer-init` writes a 23.7 KB CLAUDE.md that routes web search through a paid service. Keep only `pptx-posters` (local) and `markitdown` (local; it runs words together, so use `.qmd` for our own papers) |
 | persona `statistician` | **keep** | 7 of 10 findings at about 4.5k tokens | — |
 | persona `causal-inference-scientist` | **keep** | 7 of 9 findings in its cluster: rival explanations, causal verbs | — |
 | persona `data-scientist`, `research-software-engineer` | **keep** | benchmark-side and reproducibility defects | RSE is about half HPC material |

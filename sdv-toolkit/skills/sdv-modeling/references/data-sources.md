@@ -10,12 +10,12 @@ uncited claim in this file should be treated as invented.
 
 Shorthand used in citations:
 
-| Shorthand | Full path (under `GitHub-Data/sdv-dev/`) |
+| Shorthand | Source (repo path, or an internal note) |
 |---|---|
 | `audit.md` | `sdv-py/dev/model-training-data-audit-2026-07-28.md` |
-| `pub-plan.md` | `ClaudeCowork/notes/2026-07-12-model-dataset-publication-plan.md` |
-| `loader_map.json` | `ClaudeCowork/notes/2026-07-11-release-dataset-season-audit/out/loader_map.json` (155 entries) |
-| `release_coverage.json` | `ClaudeCowork/notes/2026-07-11-release-dataset-season-audit/out/release_coverage.json` (`releases` + `trees` top-level keys) |
+| `pub-plan.md` | the maintainers' model-dataset publication plan (internal, 2026-07-12) |
+| `loader_map.json` | the maintainers' release-dataset season audit output (internal, 2026-07-11; 155 entries) |
+| `release_coverage.json` | the same internal 2026-07-11 season audit output (`releases` + `trees` top-level keys) |
 | `recruiting.py` | `cfbfastR-cfb-data/python/cfb_data_build/recruiting.py` |
 | `scrape_cfb_recruits.py` | `cfbfastR-cfb-raw/python/scrape_cfb_recruits.py` |
 | `cfb_prediction/README.md` | `sdv-py/tests/fixtures/cfb_prediction/README.md` |
@@ -420,8 +420,8 @@ warns about — cast one side first and assert the join actually matched rows.
 | MoneyPuck (NHL goalie GSAx) | `tests/fixtures/nhl_player_impact/mp_gsax.parquet` | `player_id, goalie, gsax` (`gsax = xGoals - goals`) | 2024-25 regular season, 103 goalies | Spearman vs internal GSAx, floor 0.65 (`nhl_player_impact/README.md`) |
 | MoneyPuck (per-shot xG) | `tests/fixtures/nhl_player_impact/mp_shots_sample.parquet` | `game_id, period, shooter_id, game_seconds, mp_xgoal, mp_goal` | 3 games, 266 shots | NHL-booster-vs-MoneyPuck agreement gate (corr 0.66, 97% match) |
 | EvolvingHockey RAPM/WAR (secondary NHL oracle) | `tests/fixtures/nhl_player_impact/eh_skaters.parquet` | `player_id, player, xg_rapm, war` (name-keyed crosswalk, not a real id join) | 2024-25, 72 skaters | needs `EVOLVING_HOCKEY_USER`/`EVOLVING_HOCKEY_PASS` (`~/.Renviron`) to re-capture; Pro-Subscriber paywall |
-| Published RAPM (Ryan Davis) | `tests/fixtures/nba_oracle/rapm_ryan_davis_sample.csv` | 3-row byte-quoted sample only | 2009-10 season | full file in `ClaudeCowork/nba_data/data_metrics/rapm_ryan_davis.csv` (gitignored, no other copy) |
-| Published EPM (Dunks & Threes) | `tests/fixtures/nba_oracle/epm_sample.csv`, `dunks_threes_sample.csv` | 3-row samples | 2025 season | full files `2025_EPM_data.csv`, `2025_Dunks_&_Threes_Stats.csv` in the same `ClaudeCowork` dir |
+| Published RAPM (Ryan Davis) | `tests/fixtures/nba_oracle/rapm_ryan_davis_sample.csv` | 3-row byte-quoted sample only | 2009-10 season | full file `rapm_ryan_davis.csv` held in the maintainers' internal notes (no other copy) |
+| Published EPM (Dunks & Threes) | `tests/fixtures/nba_oracle/epm_sample.csv`, `dunks_threes_sample.csv` | 3-row samples | 2025 season | full files `2025_EPM_data.csv`, `2025_Dunks_&_Threes_Stats.csv` in the same internal notes directory |
 | Published DARKO DPM | `tests/fixtures/nba_oracle/darko_dpm_sample.csv` | 3-row sample, sign-prefixed int columns, UTF-8 BOM header preserved | 2026 | full file `2026-darko-dpm-leaderboard.csv` |
 | Published LEBRON | `tests/fixtures/nba_oracle/lebron_season_sample.csv`, `lebron_daily_sample.csv` | 3-row samples | 2026 season / one daily snapshot | full files `lebron-data-2026.csv`, `lebron_daily_2026-07-02.csv` |
 

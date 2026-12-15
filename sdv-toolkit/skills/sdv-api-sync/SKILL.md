@@ -166,7 +166,7 @@ So:
 
 ## 7. Commit, push, PR, hand back
 
-- **Identity first, unconditionally:** `git config user.name "Saiem Gilani" && git config user.email "saiem.gilani@gmail.com"`
+- **Identity first, unconditionally:** `git config user.name "<maintainer name>" && git config user.email "<maintainer email>"`
   (repo-local). A cloud checkout ships a default identity of `Claude <noreply@anthropic.com>`, so a
   "set only if unset" guard is defeated and every commit would carry an AI author (and a squash-merge
   would add an AI `Co-authored-by` trailer). The human maintainer is the sole author.

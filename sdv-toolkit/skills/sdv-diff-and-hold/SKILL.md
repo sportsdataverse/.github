@@ -43,7 +43,7 @@ The loop shape and the contract fields are in
 - **hand_back**: the pass number, the gate table, each OUTSIDE finding with counts and two
   or three real example rows, the options (A publish the full rebuild, B fix or narrow it
   and rebuild, C hold), the stamp built, and the exact command that resumes the loop.
-- **state**: `ClaudeCowork/ledgers/<slug>/progress.md`: a `pass N started` line before
+- **state**: `<notes-repo>/ledgers/<slug>/progress.md` (the maintainers' notes repo): a `pass N started` line before
   each rebuild, its result line after the gate (time, stamp, OUTSIDE count, gate table
   path), the approved classes with the owner's words and time for each, and a DO-NOT-REDO
   list of every tag-season already published.
