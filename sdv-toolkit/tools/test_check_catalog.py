@@ -79,6 +79,31 @@ class CatalogVersionTest(unittest.TestCase):
         problems = self.problems({"version": None, "entries": []}, plugin_version=None)
         self.assertTrue(any("version None" in p for p in problems), problems)
 
+    def test_equal_versions_that_are_not_x_y_z_fail(self):
+        for bad in ("latest", "1.2", "v1.2.3", "1.2.3-rc1", 123):
+            problems = self.problems({"entries": []}, plugin_version=bad)
+            self.assertTrue(any("is not X.Y.Z" in p for p in problems), (bad, problems))
+
+    def test_plugin_json_that_is_not_utf8_is_a_problem_not_a_crash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            build(root, [], [], {"entries": []})
+            (root / ".claude-plugin" / "plugin.json").write_bytes(
+                b'{"version": "\xff"}'
+            )
+            problems = check_catalog.check(root)
+        self.assertTrue(
+            any("cannot read the plugin version" in p for p in problems), problems
+        )
+
+    def test_catalog_json_that_is_not_utf8_is_a_problem_not_a_crash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            build(root, [], [], {"entries": []})
+            (root / "catalog.json").write_bytes(b'{"version": "\xff"}')
+            problems = check_catalog.check(root)
+        self.assertTrue(any("not valid UTF-8 JSON" in p for p in problems), problems)
+
     def test_missing_plugin_json_fails(self):
         problems = self.problems({"entries": []}, plugin_json=False)
         self.assertTrue(any("plugin.json" in p for p in problems), problems)

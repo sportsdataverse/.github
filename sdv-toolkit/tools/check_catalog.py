@@ -277,6 +277,9 @@ def contract_problems(entry: dict, skill_text: str) -> list:
     return problems
 
 
+_RELEASE_VERSION = re.compile(r"\d+\.\d+\.\d+")
+
+
 def check(root: pathlib.Path) -> list:
     """Return a list of problem strings. Empty list means the catalog is bound."""
     problems = []
@@ -286,15 +289,15 @@ def check(root: pathlib.Path) -> list:
 
     try:
         catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        return ["catalog.json is not valid JSON: %s" % exc]
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        return ["catalog.json is not valid UTF-8 JSON: %s" % exc]
 
     # catalog.json's "version" is the plugin release it describes, so it must equal
     # plugin.json's; release.py bump rewrites both.
     plugin_path = root / ".claude-plugin" / "plugin.json"
     try:
         plugin = json.loads(plugin_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
         problems.append(
             "cannot read the plugin version from %s: %s" % (plugin_path, exc)
         )
@@ -304,6 +307,14 @@ def check(root: pathlib.Path) -> list:
             problems.append(
                 "catalog.json version %r != .claude-plugin/plugin.json version %r "
                 "(release.py bump sets both)" % (catalog.get("version"), plugin_version)
+            )
+        elif not (
+            isinstance(plugin_version, str)
+            and _RELEASE_VERSION.fullmatch(plugin_version)
+        ):
+            problems.append(
+                "plugin.json and catalog.json version %r is not X.Y.Z "
+                "(the only form release.py bump accepts)" % (plugin_version,)
             )
 
     entries = catalog.get("entries", [])

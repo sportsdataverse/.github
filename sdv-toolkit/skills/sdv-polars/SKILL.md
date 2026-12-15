@@ -3,7 +3,7 @@ name: sdv-polars
 description: High-performance DataFrame library for Python ETL, analytics, and pandas migration. Use for expression-based data manipulation with lazy query optimization, parallel execution, streaming out-of-core processing, Arrow interoperability, and optional GPU execution.
 license: https://github.com/pola-rs/polars/blob/main/LICENSE
 allowed-tools: Read
-compatibility: polars 2.0 requires Python 3.10+ and 2.1+ requires 3.11+ (1.36 is the last release for 3.9); SDV code must run on every version its lock resolves (sdv-py 2.0 and 2.2; a repo still on 1.x is bumped to 2.x, lock too, in the PR that touches it). Install with uv pip install; optional extras enable Excel, database, cloud, pandas/NumPy, and GPU integrations.
+compatibility: polars 2.0 requires Python 3.10+ and 2.1+ requires 3.11+ (1.36 is the last release for 3.9); SDV code must run on every version its lock resolves (sdv-py 2.0 and 2.2; a repo still on 1.x is bumped to 2.x, lock too, in the PR that touches it, and drops Python 3.9, end-of-life since October 2025, if it still lists it). Install with uv pip install; optional extras enable Excel, database, cloud, pandas/NumPy, and GPU integrations.
 metadata:
   version: "1.1"
   skill-author: K-Dense Inc.
