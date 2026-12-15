@@ -102,7 +102,23 @@ class CatalogVersionTest(unittest.TestCase):
             build(root, [], [], {"entries": []})
             (root / "catalog.json").write_bytes(b'{"version": "\xff"}')
             problems = check_catalog.check(root)
-        self.assertTrue(any("not valid UTF-8 JSON" in p for p in problems), problems)
+        self.assertTrue(
+            any("cannot read catalog.json as UTF-8 JSON" in p for p in problems),
+            problems,
+        )
+
+    def test_catalog_json_that_is_not_an_object_is_a_problem_not_a_crash(self):
+        for doc in ("[]", '"x"', "1"):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = pathlib.Path(tmp)
+                build(root, [], [], {"entries": []})
+                (root / "catalog.json").write_text(doc, encoding="utf-8")
+                problems = check_catalog.check(root)
+            self.assertEqual(problems, ["catalog.json is not a JSON object"], doc)
+
+    def test_non_ascii_digits_are_not_x_y_z(self):
+        problems = self.problems({"entries": []}, plugin_version="١.٢.٣")
+        self.assertTrue(any("is not X.Y.Z" in p for p in problems), problems)
 
     def test_missing_plugin_json_fails(self):
         problems = self.problems({"entries": []}, plugin_json=False)

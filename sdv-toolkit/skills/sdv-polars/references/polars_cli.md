@@ -44,8 +44,9 @@ A GitHub release URL fails with HTTP 501 "Unsupported client range", the same fa
 2.x reader: the release CDN refuses the suffix range request for the footer. Download, then query:
 
 ```bash
-gh release download <tag> -R <owner>/<repo> -p <file>.parquet -D <tmpdir>   # talks only to GitHub
-polars -c "DESCRIBE '<tmpdir>/<file>.parquet'"
+D=$(cygpath -m "$(mktemp -d)" 2>/dev/null || mktemp -d)   # C:/... on Windows: polars doesn't see /tmp
+gh release download <tag> -R <owner>/<repo> -p <file>.parquet -D "$D" --clobber   # talks only to GitHub
+polars -c "DESCRIBE '$D/<file>.parquet'"
 # or, for a URL you already trust: curl -sL -o f.parquet <release_url>
 ```
 

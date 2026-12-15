@@ -277,7 +277,7 @@ def contract_problems(entry: dict, skill_text: str) -> list:
     return problems
 
 
-_RELEASE_VERSION = re.compile(r"\d+\.\d+\.\d+")
+_RELEASE_VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
 
 
 def check(root: pathlib.Path) -> list:
@@ -289,8 +289,10 @@ def check(root: pathlib.Path) -> list:
 
     try:
         catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-        return ["catalog.json is not valid UTF-8 JSON: %s" % exc]
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+        return ["cannot read catalog.json as UTF-8 JSON: %s" % exc]
+    if not isinstance(catalog, dict):
+        return ["catalog.json is not a JSON object"]
 
     # catalog.json's "version" is the plugin release it describes, so it must equal
     # plugin.json's; release.py bump rewrites both.

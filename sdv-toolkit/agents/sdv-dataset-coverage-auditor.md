@@ -175,13 +175,16 @@ That half alone gives `present`/`missing` for "the key exists with *a* column li
 "matches the release parquet's current columns" half needs a network read of the release
 parquet. Fetch only a GitHub release asset, by owner/repo, tag and file name parsed from the
 loader's `https://github.com/<owner>/<repo>/releases/download/<tag>/<file>` URL (any other URL
-form: leave the half `unverifiable-offline`):
-`gh release download <tag> -R <owner>/<repo> -p <file> -D <tmpdir>`, then
-`polars --format csv -c "DESCRIBE '<tmpdir>/<file>'"` (polars CLI, `sdv-polars`
+form, or `gh` not logged in: leave the half `unverifiable-offline`). With
+`D=$(cygpath -m "$(mktemp -d)" 2>/dev/null || mktemp -d)` (a `C:/...` path on Windows, so
+`gh` and `polars` see the same folder), run
+`gh release download <tag> -R <owner>/<repo> -p <file> -D "$D" --clobber`, then
+`polars --format csv -c "DESCRIBE '$D/<file>'"` (polars CLI, `sdv-polars`
 `references/polars_cli.md`), comparing column names only (DESCRIBE prints SQL types, the key
-lists polars dtypes). The download is the whole file; for a large asset read only the footer with
-the fsspec route in `sdv-polars` SKILL.md (polars' native 2.x reader, `scan_parquet` or
-`read_parquet` without `use_pyarrow`, fails on the URL with HTTP 501). Report that
+lists polars dtypes). The download is the whole file; for a large asset read only the footer
+with the fsspec route in `sdv-polars` SKILL.md, on the URL rebuilt from those same parsed
+parts and nothing else (polars' native 2.x reader, `scan_parquet` or `read_parquet` without
+`use_pyarrow`, fails on the URL with HTTP 501). Report that
 half as `unverifiable-offline` unless you actually performed the network read (note it
 explicitly when you do), and never claim schema-agreement from the key's mere existence.
 
