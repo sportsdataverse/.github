@@ -99,7 +99,10 @@ ORCH_STATES = ("unknown", "inactive_in_season", "cron_drift", "rollover_gap", "u
 ORCH_PROBLEMS = {"inactive_in_season": "inactive", "cron_drift": "orch_cron_drift"}
 ORCH_KEYS = ("rollover_gap:", "inactive:", "orch_cron_drift:")
 ORCH_NAME_RE = re.compile(r"[A-Za-z0-9_.-]{1,64}")  # fullmatch: $ would pass a trailing newline
-ORCH_ROW = ("pipeline", "state", "season_now", "season_max", "rollover_gap", "schedule_active", "running", "max_gap_days")
+ORCH_ROW = ("pipeline", "state", "season_now", "season_max", "rollover_gap", "schedule_active", "running", "max_gap_days", "window")
+# states the season window decides; the page re-decides them for a pipeline that
+# producers.json gives its own window (orch_windows). The rest never read the window.
+ORCH_WINDOWED = ("inactive_in_season", "cron_drift", "rollover_gap", "ok")
 
 
 def warn(msg: str) -> None:
@@ -402,6 +405,23 @@ def load_producers(path: Path) -> dict:
                     date(2000, *_md(pw[k]))
             except (TypeError, KeyError, ValueError):
                 raise SystemExit(f"producers.json: {p['repo']} public_window needs start and end as MM-DD") from None
+        ows = p.get("orch_windows", {})
+        if not isinstance(ows, dict):
+            raise SystemExit(f"producers.json: {p['repo']} orch_windows must be an object")
+        for name, ow in ows.items():
+            where = f"producers.json: {p['repo']} orch_windows '{name}'"
+            if not ORCH_NAME_RE.fullmatch(name) or not isinstance(ow, dict):
+                raise SystemExit(f"{where} must map an sdv-orch pipeline name to an object")
+            try:
+                for k in ("start", "end"):
+                    if not isinstance(ow["season"][k], str) or len(ow["season"][k].split("-")) != 2:
+                        raise ValueError(ow["season"][k])
+                    date(2000, *_md(ow["season"][k]))
+            except (TypeError, KeyError, ValueError):
+                raise SystemExit(f"{where} season needs start and end as MM-DD") from None
+            sad = ow.get("stale_after_days")
+            if not isinstance(sad, int) or isinstance(sad, bool) or sad < 1:
+                raise SystemExit(f"{where} stale_after_days must be a positive integer")
         windows = p.get("tag_windows", [])
         if not isinstance(windows, list):
             raise SystemExit(f"producers.json: {p['repo']} tag_windows must be a list")
@@ -601,6 +621,40 @@ def orch_coverage(fetch=None) -> dict | None:
         warn(f"orch-coverage feed not read: {e}")
         return None
     return feed
+
+
+def orch_rejudge(row: dict, ow: dict, today: date) -> dict:
+    """A feed row re-scored against the pipeline's own window from producers.json
+    `orch_windows` (sdv-orch scores every pipeline of a producer on the producer's season):
+    the same crons sdv-orch scored (the Prefect crons when the schedule is active, plus the
+    droplet crontab's), the same cron_gap and the same state order as sdv_orch.coverage.score.
+    States the window does not decide are kept; so is a row whose crons are not a list of
+    strings (a broken feed is the feed's problem, never this page's crash)."""
+    if row.get("state") not in ORCH_WINDOWED:
+        return row
+    prefect = row.get("crons") if row.get("schedule_active") else []
+    crons = [*(prefect or []), *(row.get("crontab_crons") or [])]
+    if not all(isinstance(c, str) for c in crons):
+        return row
+    scored = []
+    for c in crons:
+        try:
+            cron_fires_on(c, today)
+            scored.append(c)
+        except ValueError:
+            pass  # unreadable: sdv-orch counts it as running, not scored
+    gap = cron_gap(scored, ow["season"], today)
+    r = {**row, "in_season": in_season(ow["season"], today), "window": ow["season"]}
+    r.update({k: gap[k] for k in ("max_gap_days", "gap_from", "gap_to")})
+    if r["in_season"] and not r.get("running"):
+        r["state"] = "inactive_in_season"
+    elif r["max_gap_days"] > ow["stale_after_days"]:
+        r["state"] = "cron_drift"
+    elif r.get("rollover_gap") and r.get("running"):
+        r["state"] = "rollover_gap"
+    else:
+        r["state"] = "ok"
+    return r
 
 
 def wf_badge(wf: dict) -> dict:
@@ -1083,6 +1137,13 @@ def build_summary(
     orch_age = (now - iso(orch["generated_at"])).total_seconds() if orch else None
     fresh = orch_age is not None and -3600 <= orch_age < ORCH_FRESH_H * 3600  # an hour of clock skew
     rows = orch["pipelines"] if fresh else []
+    own = {(p["repo"], k): w for p in cfg["producers"] for k, w in p.get("orch_windows", {}).items()}
+    rows = [
+        orch_rejudge(r, own[(f"{ORG}/{r.get('producer_repo')}", r["pipeline"])], today)
+        if (f"{ORG}/{r.get('producer_repo')}", r["pipeline"]) in own
+        else r
+        for r in rows
+    ]
     if orch and not fresh:
         warn(
             f"orch-coverage feed generated {orch['generated_at']} is "

@@ -288,10 +288,11 @@
    "packages": ["baseballr", "sportsdataverse-py"],
    "raw_repo": null,
    "schedule": "MLB models daily Apr-Oct; college baseball from the Python stage 07 producer (sdv-orch); the R daily_ncaa_baseball.yml is disabled, kept as a manual fallback",
-   "off_github": "college baseball comes from the sdv-orch stage 07 producer on the droplet",
+   "off_github": "college baseball comes from the droplet crontab's daily capture (sdv-orch pipeline ncaa_baseball)",
    "public_window": {"start": "03-26", "end": "11-02"},
    "season": {"start": "02-13", "end": "11-02"},
    "stale_after_days": 7,
+   "orch_windows": {"ncaa_baseball": {"season": {"start": "02-13", "end": "06-30"}, "stale_after_days": 7, "note": "college baseball, opening weekend to the College World Series: the producer's season is MLB's"}},
    "update_workflows": ["mlb_models_cron.yml"],
    "through_tags": ["mlb_pbp", "ncaa_baseball_pbp"]
   },

@@ -1741,5 +1741,105 @@ class OrchFeed(Base):
         self.assertIn("droplet (sdv-orch 2026-09-30)", md)
 
 
+class OrchWindows(Base):
+    """producers.json orch_windows: an sdv-orch pipeline judged on its own season window."""
+
+    LIVE = HERE / "fixtures" / "orch-coverage-2026-12-15.json"  # the served feed, 09:56Z
+
+    @staticmethod
+    def _baseball(state="cron_drift"):
+        # sdv-orch's 2026-12-15 row: daily Feb-Jun plus the 1st of Jan and Jul-Dec
+        return {
+            "pipeline": "ncaa_baseball", "producer_repo": "baseballr-data", "state": state,
+            "rollover_gap": False, "season_now": 2026, "season_max": 2026,
+            "schedule_active": False, "running": True, "max_gap_days": 31,
+            "crons": ["0 11 * 2-6 *", "0 11 1 1,7-12 *"],
+            "crontab_crons": ["30 9 * 2-6 *", "30 9 1 1,7-12 *"],
+        }
+
+    @staticmethod
+    def _cfg(ow):
+        cfg = fake_cfg()
+        bb = next(p for p in cfg["producers"] if p["repo"].endswith("baseballr-data"))
+        bb["orch_windows"] = ow
+        return cfg
+
+    COLLEGE = {"ncaa_baseball": {"season": {"start": "02-13", "end": "06-30"}, "stale_after_days": 7}}
+
+    def test_a_pipeline_with_its_own_window_is_judged_on_it(self):
+        feed = orch_feed(rows=[self._baseball()])
+        s = es.build_summary(fake_snap(), self._cfg(self.COLLEGE), NOW, orch=feed)
+        row = find(s, "baseballr-data")["cron_window"]["orch"]["pipelines"][0]
+        self.assertEqual(row["state"], "ok")
+        self.assertEqual(row["window"], {"start": "02-13", "end": "06-30"})
+        self.assertLessEqual(row["max_gap_days"], 7)
+        self.assertNotIn("orch_cron_drift:ncaa_baseball", s["coverage"]["problems"])
+        # without the entry the producer's MLB window stands, as sdv-orch scored it
+        s = es.build_summary(fake_snap(), fake_cfg(), NOW, orch=orch_feed(rows=[self._baseball()]))
+        row = find(s, "baseballr-data")["cron_window"]["orch"]["pipelines"][0]
+        self.assertEqual((row["state"], row["window"]), ("cron_drift", None))
+        self.assertIn("orch_cron_drift:ncaa_baseball", s["coverage"]["problems"])
+
+    def test_its_own_window_still_finds_a_gap_and_a_stopped_pipeline(self):
+        row = self._baseball()
+        row["crontab_crons"] = ["30 9 * 2-4 *"]  # stops in April: May-June unscraped
+        s = es.build_summary(fake_snap(), self._cfg(self.COLLEGE), NOW, orch=orch_feed(rows=[row]))
+        got = find(s, "baseballr-data")["cron_window"]["orch"]["pipelines"][0]
+        self.assertEqual(got["state"], "cron_drift")
+        self.assertGreater(got["max_gap_days"], 7)
+        stopped = {**self._baseball(), "running": False, "crontab_crons": []}
+        spring = NOW.replace(month=4, day=1)
+        feed = orch_feed(rows=[stopped])
+        feed["generated_at"] = spring.strftime("%Y-%m-%dT%H:%M:%SZ")
+        s = es.build_summary(fake_snap(), self._cfg(self.COLLEGE), spring, orch=feed)
+        self.assertIn("inactive:ncaa_baseball", s["coverage"]["problems"])
+
+    def test_states_the_window_does_not_decide_and_broken_crons_are_kept(self):
+        for state in ("unknown", "unscored", "on_github"):
+            row = self._baseball(state)
+            self.assertIs(es.orch_rejudge(row, self.COLLEGE["ncaa_baseball"], NOW.date()), row)
+        row = {**self._baseball(), "crontab_crons": [7]}
+        self.assertIs(es.orch_rejudge(row, self.COLLEGE["ncaa_baseball"], NOW.date()), row)
+
+    def test_rejudging_on_the_producers_own_window_reproduces_sdv_orch(self):
+        """The page's re-score is sdv_orch.coverage.score's: every live row it may re-decide,
+        scored on its producer's own season, comes out as sdv-orch wrote it."""
+        feed = json.loads(self.LIVE.read_text(encoding="utf-8"))
+        today = es.iso(feed["generated_at"]).date()
+        prods = {p["repo"]: p for p in es.load_producers(PRODUCERS)["producers"]}
+        n = 0
+        for row in feed["pipelines"]:
+            p = prods.get(f"sportsdataverse/{row['producer_repo']}")
+            if p is None or row["state"] not in es.ORCH_WINDOWED:
+                continue
+            got = es.orch_rejudge(row, {"season": p["season"], "stale_after_days": p["stale_after_days"]}, today)
+            with self.subTest(pipeline=row["pipeline"]):
+                self.assertEqual((got["state"], got["max_gap_days"], got["in_season"]),
+                                 (row["state"], row["max_gap_days"], row["in_season"]))
+            n += 1
+        self.assertGreaterEqual(n, 10)
+
+    def test_the_live_feed_judges_college_baseball_on_its_own_calendar(self):
+        feed = json.loads(self.LIVE.read_text(encoding="utf-8"))
+        bb = next(p for p in es.load_producers(PRODUCERS)["producers"] if p["repo"].endswith("baseballr-data"))
+        row = next(r for r in feed["pipelines"] if r["pipeline"] == "ncaa_baseball")
+        self.assertEqual(row["state"], "cron_drift")  # sdv-orch, on the MLB window
+        got = es.orch_rejudge(row, bb["orch_windows"]["ncaa_baseball"], es.iso(feed["generated_at"]).date())
+        self.assertEqual(got["state"], "ok")
+
+    def test_bad_orch_windows_are_refused(self):
+        good = {"season": {"start": "02-13", "end": "06-30"}, "stale_after_days": 7}
+        for bad in ([], {"bad name!": good}, {"ncaa_baseball": []},
+                    {"ncaa_baseball": {**good, "season": {"start": "02-13"}}},
+                    {"ncaa_baseball": {**good, "season": {"start": "02-30", "end": "06-30"}}},
+                    {"ncaa_baseball": {**good, "stale_after_days": 0}},
+                    {"ncaa_baseball": {**good, "stale_after_days": True}},
+                    {"ncaa_baseball": {"season": good["season"]}}):
+            with tempfile.TemporaryDirectory() as d, self.subTest(bad=bad), self.assertRaises(SystemExit):
+                p = Path(d) / "producers.json"
+                p.write_text(json.dumps(self._cfg(bad)), encoding="utf-8")
+                es.load_producers(p)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -79,8 +79,9 @@ Public repositories only: the generator drops private repos explicitly.
     `state` (`ok|drift|no_public_cron|off_github|unknown`), `workflows[]`, `off_github`,
     `window` (the window scored: `public_window` or the season), and
     when it has crons `max_gap_days`, `gap_from`, `gap_to`, `run_days`, and with a fresh
-    sdv-orch report `orch` (`state`: the worst of its pipelines' states, `pipelines[]`),
-    beside `state`, which stays the public-cron check; totals add
+    sdv-orch report `orch` (`state`: the worst of its pipelines' states, `pipelines[]`;
+    a pipeline's `window` is the season it was judged on when `orch_windows` gives it its
+    own, else null), beside `state`, which stays the public-cron check; totals add
     `cron_drift`, `no_public_cron`, `off_github`.
   - The schema only grows: fields are added, never renamed or removed (sdv-db's
     hourly staleness alert and sportsdataverse.org/status parse it).
@@ -158,6 +159,12 @@ Append `&label=<text>` to override the label (shields query parameter).
   gap is still reported), unless `public_window` (`start`/`end` MM-DD) holds the public
   crons to the part of the season they own, which is then checked like any producer
   (baseballr-data: MLB on public crons, college baseball on sdv-orch).
+  Optional `orch_windows` — `{<sdv-orch pipeline>: {season: {start, end} MM-DD,
+  stale_after_days, note}}` for a pipeline whose calendar is not the producer's: sdv-orch
+  scores every pipeline of a producer on the producer's season, so the page re-scores that
+  pipeline's row on its own window with the same crons, gap and state order (states the
+  window does not decide, such as `unknown` or `on_github`, are kept). baseballr-data's
+  `ncaa_baseball` runs on the college calendar, not MLB's.
 - `package_repos` — package repositories listed in `summary.json` `packages[]`.
   Their workflows, and those of every producer and `raw_repo`, are backfilled: an
   active workflow with no completed default-branch run among the latest 100 gets
