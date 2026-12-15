@@ -138,14 +138,19 @@ start, so opening day is not an alarm); else `idle` if out of season (never red)
 else `fresh`; `unknown` without data. Every mapping was verified against the
 producer's own code; add a rule only with that evidence.
 
-Tag state (`release_tags[].state`), on the owning producer's season window: `empty`
-(no assets); `snapshot` (a one-off `_pre_order_` / `_backup_` copy); `unwatched` (no
-producer, or a `null` window); `idle` (off-season); `dormant` (in season, but no asset
-since the window opened: it has not started this season, which the current-season check
-reports); `stale` (published this season, newest asset older than its window); else
-`fresh`. `current_season` is `false` when the tag's newest season is behind the
-producer's `through_season`; it is checked only for counted tags (not `freshness: false`)
-with a season in their asset names.
+Tag state (`release_tags[].state`): `empty` (no assets); `snapshot` (a one-off
+`_pre_order_` / `_backup_` copy); `unwatched` (no producer, no asset date, a `null`
+window, or a `freshness: false` tag without its own `tag_windows` entry, since those
+are other leagues' snapshots on this producer's calendar); otherwise the producer
+state rule above, on the producer's `season` with the tag's window: `idle` off-season,
+`stale` once the later of the tag's newest asset and the season start is older than
+its window (so a tag that has not published since the season opened turns stale when
+its window has passed), else `fresh`. `current_season` is `false` when the tag's newest
+season is behind the producer's `through_season`. It is checked only when the producer
+has a `through_season`, the tag is counted (not `freshness: false`), is not empty or a
+snapshot, has a season in its asset names and its window does not set
+`current_season: false`; otherwise it is `null`. A harness issue whose comments can't
+be read is listed with `errors: null`, never as zero, and never fails its repo.
 
 API failures never become output: only a genuine 404/410 (or a 403 that is not a
 rate limit) reads as "absent"; a rate limit, a 5xx or a failed later page raises.

@@ -911,7 +911,7 @@ class TagLevel(Base):
         wnba = find(self.summary, "wehoop-wnba-data")
         self.assertEqual(wnba["state"], "fresh")
         self.assertEqual(wnba["data_state"], "fresh")
-        self.assertEqual(wnba["stale_tags"], ["espn_wnba_player_impact"])
+        self.assertEqual(wnba["stale_tags"], ["espn_wnba_player_impact", "espn_wnba_rosters"])
         self.assertEqual(self.tags["espn_wnba_player_impact"]["state"], "stale")
         self.assertEqual(self.tags["espn_wnba_player_impact"]["stale_after_days"], 7)
 
@@ -919,7 +919,8 @@ class TagLevel(Base):
         got = {t: self.tags[t]["state"] for t in self.tags}
         self.assertEqual(got["espn_wnba_pbp"], "fresh")
         self.assertEqual(got["espn_wnba_team_impact"], "fresh")  # its own 30-day window
-        self.assertEqual(got["espn_wnba_rosters"], "dormant")
+        self.assertEqual(got["espn_wnba_rosters"], "stale")  # nothing since 05-08, window long passed
+        self.assertEqual(got["espn_wnba_injuries"], "unwatched")  # freshness false: another league's calendar
         self.assertEqual(got["espn_wnba_draft"], "unwatched")
         self.assertEqual(got["espn_wnba_pbp_pre_order_2026-09"], "snapshot")
         self.assertEqual(got["espn_wnba_officials"], "empty")
@@ -943,7 +944,7 @@ class TagLevel(Base):
         wnba = find(self.summary, "wehoop-wnba-data")
         self.assertEqual(wnba["empty_tags"], ["espn_wnba_officials"])
         t = self.summary["totals"]
-        self.assertEqual((t["stale_tags"], t["empty_tags"], t["season_gap_tags"], t["harness_errors"]), (1, 1, 1, 4))
+        self.assertEqual((t["stale_tags"], t["empty_tags"], t["season_gap_tags"], t["harness_errors"]), (2, 1, 1, 4))
 
     def test_harness_errors_attributed_by_rules(self):
         rows = self.summary["harness_errors"]
@@ -966,6 +967,53 @@ class TagLevel(Base):
         tags = {t["tag"]: t["state"] for t in s["release_tags"]}
         self.assertEqual(tags["espn_wnba_player_impact"], "idle")
         self.assertEqual(find(s, "wehoop-wnba-data")["stale_tags"], [])
+
+    def test_tag_windows_never_change_producer_fields(self):
+        base = es.build_summary(stalled_tag_snap(), fake_cfg(), NOW)
+        keys = ("state", "data_state", "updated_at", "any_updated_at", "age_days", "through_season", "tags", "in_season")
+        for a, b in zip(base["producers"], self.summary["producers"]):
+            self.assertEqual({k: a[k] for k in keys}, {k: b[k] for k in keys})
+        legacy = ("tag", "producer", "assets", "newest_asset_at", "max_season")
+        self.assertEqual(
+            [{k: r[k] for k in legacy} for r in base["release_tags"]],
+            [{k: r[k] for k in legacy} for r in self.summary["release_tags"]],
+        )
+
+    def test_window_boundary_and_opening_grace(self):
+        p = {"season": {"start": "05-08", "end": "10-20"}, "stale_after_days": 7}
+        rule = {"repo": "x"}
+
+        def st(newest, now):
+            return es.tag_state({"tag": "t", "assets": 1, "newest_asset_at": newest}, rule, p, now.date(), now)
+
+        self.assertEqual(st("2026-09-23T12:00:00Z", NOW), "fresh")  # exactly 7.0 days
+        self.assertEqual(st("2026-09-23T09:00:00Z", NOW), "stale")  # 7.1 days
+        opening = datetime(2026, 5, 10, 12, tzinfo=timezone.utc)
+        self.assertEqual(st("2026-04-01T00:00:00Z", opening), "fresh")  # 2 days into the season
+        self.assertEqual(st("2026-04-01T00:00:00Z", datetime(2026, 5, 16, 12, tzinfo=timezone.utc)), "stale")
+
+    def test_wrapping_season_window(self):
+        p = {"season": {"start": "08-27", "end": "01-22"}, "stale_after_days": 12}
+        now = datetime(2027, 1, 10, 12, tzinfo=timezone.utc)
+
+        def st(newest):
+            return es.tag_state({"tag": "t", "assets": 1, "newest_asset_at": newest}, {}, p, now.date(), now)
+
+        self.assertEqual(st("2026-12-20T00:00:00Z"), "stale")
+        self.assertEqual(st("2027-01-05T00:00:00Z"), "fresh")
+        later = datetime(2027, 2, 1, tzinfo=timezone.utc)
+        self.assertEqual(
+            es.tag_state({"tag": "t", "assets": 1, "newest_asset_at": "2026-12-20T00:00:00Z"}, {}, p, later.date(), later),
+            "idle",
+        )
+
+    def test_carried_forward_repo_without_harness_key_warns(self):
+        snap = stalled_tag_snap()
+        py = snap["repos"]["sportsdataverse/sportsdataverse-py"]
+        del py["harness_issues"]
+        py["carried_forward"] = True
+        es.build_summary(snap, stalled_tag_cfg(), NOW)
+        self.assertTrue(any("harness ERRORs are unknown" in w for w in es.WARNINGS))
 
     def test_existing_fields_unchanged(self):
         # what sdv-db's staleness alert (#416) and sportsdataverse.org/status parse
@@ -1014,6 +1062,9 @@ class TagWindowConfig(Base):
             [{"prefix": "espn_wnba_draft", "stale_after_days": "7"}],
             [{"prefix": "espn_wnba_draft"}],
             [{"prefix": "espn_wnba_draft", "stale_after_days": 7, "current_season": "no"}],
+            [{"prefix": "espn_wnba_draft", "stale_after_days": True}],
+            [{"prefix": "espn_wnba_draft", "stale_after_days": -3}],
+            ["espn_wnba_draft"],
         ]
         for windows in bad:
             with self.subTest(windows=windows), self.assertRaises(SystemExit):
@@ -1047,6 +1098,28 @@ class Harness(Base):
         h = es.harness_issue("sportsdataverse/sportsdataverse-py", self.issue(103), fetch)
         self.assertEqual(h["errors"], {"cfb_model_pbp": 16, "nfl_model_pbp": 1})
         self.assertEqual(calls, ["repos/sportsdataverse/sportsdataverse-py/issues/415/comments?per_page=100&page=2"])
+
+    def test_report_on_the_page_before_a_human_only_last_page(self):
+        pages = {2: [{"body": "looking into it"}], 1: [{"body": self.REPORT}] + [{"body": "x"}] * 99}
+
+        def fetch(path):
+            return pages[int(path.rsplit("=", 1)[1])]
+
+        h = es.harness_issue("o/r", self.issue(101), fetch)
+        self.assertEqual(h["errors"], {"cfb_model_pbp": 16, "nfl_model_pbp": 1})
+
+    def test_failed_comments_call_is_unreadable_not_the_body(self):
+        def boom(path):
+            raise es.GhError("rate limit")
+
+        h = es.harness_issue("o/r", self.issue(3), boom)
+        self.assertIsNone(h["errors"])
+        self.assertIsNone(es.harness_issue("o/r", self.issue(3), lambda path: None)["errors"])
+        self.assertTrue(any("harness comments not read" in w for w in es.WARNINGS))
+
+    def test_no_report_anywhere_is_none(self):
+        issue = {**self.issue(1), "body": "no report here"}
+        self.assertIsNone(es.harness_issue("o/r", issue, lambda path: [{"body": "hi"}])["errors"])
 
     def test_no_comments_reads_the_body_without_a_call(self):
         h = es.harness_issue("o/r", self.issue(0), lambda path: self.fail("no call expected"))
