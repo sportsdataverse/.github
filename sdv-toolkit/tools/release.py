@@ -53,7 +53,7 @@ _BARE_LF = re.compile(rb"(?<!\r)\n")
 
 
 def next_version(old: str, spec: str) -> str:
-    if re.fullmatch(r"\d+\.\d+\.\d+", spec):
+    if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", spec):
         return spec
     major, minor, patch = (int(x) for x in old.split("."))
     if spec == "major":

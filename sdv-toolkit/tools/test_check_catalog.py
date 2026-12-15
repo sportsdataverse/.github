@@ -79,6 +79,81 @@ class CatalogVersionTest(unittest.TestCase):
         problems = self.problems({"version": None, "entries": []}, plugin_version=None)
         self.assertTrue(any("version None" in p for p in problems), problems)
 
+    def test_equal_versions_that_are_not_x_y_z_fail(self):
+        for bad in ("latest", "1.2", "v1.2.3", "1.2.3-rc1", 123):
+            problems = self.problems({"entries": []}, plugin_version=bad)
+            self.assertTrue(any("is not X.Y.Z" in p for p in problems), (bad, problems))
+
+    def test_plugin_json_that_is_not_utf8_is_a_problem_not_a_crash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            build(root, [], [], {"entries": []})
+            (root / ".claude-plugin" / "plugin.json").write_bytes(
+                b'{"version": "\xff"}'
+            )
+            problems = check_catalog.check(root)
+        self.assertTrue(
+            any("cannot read the plugin version" in p for p in problems), problems
+        )
+
+    def test_catalog_json_that_is_not_utf8_is_a_problem_not_a_crash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            build(root, [], [], {"entries": []})
+            (root / "catalog.json").write_bytes(b'{"version": "\xff"}')
+            problems = check_catalog.check(root)
+        self.assertTrue(
+            any("cannot read catalog.json as UTF-8 JSON" in p for p in problems),
+            problems,
+        )
+
+    def test_catalog_json_that_is_not_an_object_is_a_problem_not_a_crash(self):
+        for doc in ("[]", '"x"', "1"):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = pathlib.Path(tmp)
+                build(root, [], [], {"entries": []})
+                (root / "catalog.json").write_text(doc, encoding="utf-8")
+                problems = check_catalog.check(root)
+            self.assertEqual(problems, ["catalog.json is not a JSON object"], doc)
+
+    def test_malformed_entries_are_problems_not_crashes(self):
+        cases = [
+            (None, 'catalog.json "entries" is not a list'),
+            (5, 'catalog.json "entries" is not a list'),
+            ({"a": 1}, 'catalog.json "entries" is not a list'),
+            (["x"], "entry 0 is not a JSON object"),
+            ([{"name": ["a"], "kind": "skill"}], "entry 0: name ['a'] is not a string"),
+        ]
+        for entries, expected in cases:
+            problems = self.problems({"entries": entries})
+            self.assertIn(expected, problems, entries)
+
+    def test_a_bad_name_still_gets_its_field_checks(self):
+        for name in (["a"], {"a": 1}, 5):
+            problems = self.problems({"entries": [{"name": name, "kind": "loop"}]})
+            self.assertIn("entry 0: name %r is not a string" % (name,), problems)
+            self.assertTrue(any("missing required field 'purpose'" in p for p in problems), problems)
+
+    def test_a_null_name_is_a_missing_field_not_a_type_error(self):
+        problems = self.problems({"entries": [{"name": None, "kind": "skill"}]})
+        self.assertTrue(any("missing required field 'name'" in p for p in problems), problems)
+        self.assertFalse(any("is not a string" in p for p in problems), problems)
+
+    def test_unreadable_catalog_json_is_a_problem_not_a_crash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            build(root, [], [], {"entries": []})
+            (root / "catalog.json").unlink()
+            (root / "catalog.json").mkdir()
+            problems = check_catalog.check(root)
+        self.assertTrue(
+            any("cannot read catalog.json" in p for p in problems), problems
+        )
+
+    def test_non_ascii_digits_are_not_x_y_z(self):
+        problems = self.problems({"entries": []}, plugin_version="١.٢.٣")
+        self.assertTrue(any("is not X.Y.Z" in p for p in problems), problems)
+
     def test_missing_plugin_json_fails(self):
         problems = self.problems({"entries": []}, plugin_json=False)
         self.assertTrue(any("plugin.json" in p for p in problems), problems)

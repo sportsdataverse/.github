@@ -277,6 +277,9 @@ def contract_problems(entry: dict, skill_text: str) -> list:
     return problems
 
 
+_RELEASE_VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
+
+
 def check(root: pathlib.Path) -> list:
     """Return a list of problem strings. Empty list means the catalog is bound."""
     problems = []
@@ -286,15 +289,17 @@ def check(root: pathlib.Path) -> list:
 
     try:
         catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        return ["catalog.json is not valid JSON: %s" % exc]
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+        return ["cannot read catalog.json as UTF-8 JSON: %s" % exc]
+    if not isinstance(catalog, dict):
+        return ["catalog.json is not a JSON object"]
 
     # catalog.json's "version" is the plugin release it describes, so it must equal
     # plugin.json's; release.py bump rewrites both.
     plugin_path = root / ".claude-plugin" / "plugin.json"
     try:
         plugin = json.loads(plugin_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
         problems.append(
             "cannot read the plugin version from %s: %s" % (plugin_path, exc)
         )
@@ -305,9 +310,30 @@ def check(root: pathlib.Path) -> list:
                 "catalog.json version %r != .claude-plugin/plugin.json version %r "
                 "(release.py bump sets both)" % (catalog.get("version"), plugin_version)
             )
+        elif not (
+            isinstance(plugin_version, str)
+            and _RELEASE_VERSION.fullmatch(plugin_version)
+        ):
+            problems.append(
+                "plugin.json and catalog.json version %r is not X.Y.Z "
+                "(the only form release.py bump accepts)" % (plugin_version,)
+            )
 
-    entries = catalog.get("entries", [])
-    for i, entry in enumerate(entries):
+    raw_entries = catalog.get("entries", [])
+    if not isinstance(raw_entries, list):
+        return problems + ['catalog.json "entries" is not a list']
+    indexed = []
+    for i, entry in enumerate(raw_entries):
+        if not isinstance(entry, dict):
+            problems.append("entry %d is not a JSON object" % i)
+        else:
+            if entry.get("name") is not None and not isinstance(entry["name"], str):
+                problems.append(
+                    "entry %d: name %r is not a string" % (i, entry["name"])
+                )
+            indexed.append((i, entry))
+    entries = [entry for _, entry in indexed]
+    for i, entry in indexed:
         for field in REQUIRED_FIELDS:
             if not entry.get(field):
                 problems.append(
@@ -322,10 +348,14 @@ def check(root: pathlib.Path) -> list:
             )
 
     catalog_skills = {
-        e["name"] for e in entries if e.get("kind") in SKILL_KINDS and e.get("name")
+        e["name"]
+        for e in entries
+        if e.get("kind") in SKILL_KINDS and isinstance(e.get("name"), str) and e["name"]
     }
     catalog_agents = {
-        e["name"] for e in entries if e.get("kind") == "agent" and e.get("name")
+        e["name"]
+        for e in entries
+        if e.get("kind") == "agent" and isinstance(e.get("name"), str) and e["name"]
     }
     disk_skills, disk_agents = discover(root)
 
@@ -340,7 +370,11 @@ def check(root: pathlib.Path) -> list:
         text = (root / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
         problems.extend(frontmatter_problems(name, text))
     for e in entries:
-        if e.get("kind") == "loop" and e.get("name") in disk_skills:
+        if (
+            e.get("kind") == "loop"
+            and isinstance(e.get("name"), str)
+            and e["name"] in disk_skills
+        ):
             text = (root / "skills" / e["name"] / "SKILL.md").read_text(
                 encoding="utf-8"
             )
