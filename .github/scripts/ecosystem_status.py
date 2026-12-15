@@ -265,41 +265,37 @@ def cron_gap(crons: list, season: dict, today: date) -> dict:
 
 
 def producer_cron_window(p: dict, repos: dict, today: date) -> dict:
-    """ok | drift | no_public_cron | unknown, from the schedule crons of the producer's
-    update workflows and of every workflow in its raw repo (a raw scrape dispatches the
-    publish). drift = some stretch of the season longer than stale_after_days has no
-    run. Disabled workflows do not fire. Droplet crons are invisible here (BLIND_SPOTS)."""
-    crons, sources, unread = [], set(), []
-    for full, only in ((p["repo"], set(p["update_workflows"])), (p.get("raw_repo"), None)):
-        if not full:
-            continue
-        d = repos.get(full)
-        if d is None or "crons" not in d:
-            unread.append(full)
-            continue
-        off = {w["file"] for w in d["workflows"].values() if is_disabled(w)}
-        for path, x in sorted(d["crons"].items()):
-            name = PurePosixPath(path).name
-            if path in off or (only is not None and name not in only):
-                continue
-            for c in x["crons"]:
-                try:
-                    cron_fires_on(c, today)
-                except ValueError as e:
-                    warn(f"{full}/{name}: unreadable cron, skipped ({e})")
-                    continue
-                crons.append(c)
-                sources.add(f"{full.split('/')[-1]}/{name}")
-    out = {"state": None, "workflows": sorted(sources), "unread": unread}
-    if not crons:
-        out["state"] = "unknown" if unread else "no_public_cron"
+    """ok | drift | no_public_cron | off_github | unknown, from the public schedule crons
+    of the producer's update workflows (a disabled workflow does not fire). drift = a
+    stretch of the season longer than stale_after_days with no scheduled run. A producer
+    whose producers.json `off_github` names an outside driver (a droplet cron, sdv-orch,
+    a repository_dispatch from its raw repo) reads off_github instead of drift or
+    no_public_cron: its coverage is a blind spot of this check, not a pass."""
+    d = repos.get(p["repo"])
+    out = {"state": "unknown", "workflows": [], "off_github": p.get("off_github")}
+    if d is None or "crons" not in d:  # never read: unknown, never ok
         return out
-    out.update(cron_gap(crons, p["season"], today))
-    # a repo we could not read might cover the gap, so a gap with unread sources is unknown
-    if out["max_gap_days"] > p["stale_after_days"]:
-        out["state"] = "unknown" if unread else "drift"
-    else:
-        out["state"] = "ok"
+    off = {w["file"] for w in d["workflows"].values() if is_disabled(w)}
+    crons, sources = [], set()
+    for path, x in sorted(d["crons"].items()):
+        name = PurePosixPath(path).name
+        if path in off or name not in p["update_workflows"]:
+            continue
+        for c in x["crons"]:
+            try:
+                cron_fires_on(c, today)
+            except ValueError as e:
+                warn(f"{p['repo']}/{name}: unreadable cron, skipped ({e})")
+                continue
+            crons.append(c)
+            sources.add(name)
+    out["workflows"] = sorted(sources)
+    if crons:
+        out.update(cron_gap(crons, p["season"], today))
+        if out["max_gap_days"] <= p["stale_after_days"]:
+            out["state"] = "ok"
+            return out
+    out["state"] = "off_github" if p.get("off_github") else ("drift" if crons else "no_public_cron")
     return out
 
 
@@ -367,6 +363,9 @@ def load_producers(path: Path) -> dict:
         missing = set(p["packages"]) - bare_pkgs
         if missing:
             raise SystemExit(f"producers.json: {p['repo']} packages not in package_repos: {missing}")
+        reason = p.get("off_github", "set")
+        if not isinstance(reason, str) or not reason.strip():
+            raise SystemExit(f"producers.json: {p['repo']} off_github must name what drives it (a non-empty string)")
         windows = p.get("tag_windows", [])
         if not isinstance(windows, list):
             raise SystemExit(f"producers.json: {p['repo']} tag_windows must be a list")
@@ -813,11 +812,10 @@ def snapshot_crons(full: str, default: str, prev: dict | None, fetch=None) -> di
 
 
 def collect_crons(snap: dict, cfg: dict, prev: dict, fetch=None) -> None:
-    """Add `crons` to every producer and raw repo in the snapshot (R-SV-13: a failed
+    """Add `crons` to every producer repo in the snapshot (R-SV-13: a failed
     read keeps last night's crons with a warning; with none, the key stays absent and
     the producer's cron window reads unknown, never ok)."""
-    wanted = {p["repo"] for p in cfg["producers"]} | {p["raw_repo"] for p in cfg["producers"] if p.get("raw_repo")}
-    for full in sorted(wanted):
+    for full in sorted(p["repo"] for p in cfg["producers"]):
         d = snap["repos"].get(full)
         if d is None or d.get("carried_forward"):  # a carried-forward repo keeps its old crons
             continue
@@ -1021,7 +1019,7 @@ def build_summary(
     states: dict = {}
     for p in producers:
         states[p["state"]] = states.get(p["state"], 0) + 1
-    cron = {k: [p["repo"] for p in producers if p["cron_window"]["state"] == k] for k in ("drift", "no_public_cron", "unknown")}
+    cron = {k: [p["repo"] for p in producers if p["cron_window"]["state"] == k] for k in ("drift", "no_public_cron", "off_github", "unknown")}
     problems = sorted(
         [f"stale:{r['tag']}" for r in release_tags if r["state"] == "stale"]
         + [f"empty:{r['tag']}" for r in release_tags if r["state"] == "empty"]
@@ -1037,7 +1035,8 @@ def build_summary(
         f"{sum(p['in_season'] for p in producers)}/{len(producers)} producers in season · "
         f"{n['stale']} stale tags · {n['empty']} empty tags · {n['season_gap']} behind the season · "
         f"{len(cron['drift'])} cron gaps · {len(cron['no_public_cron'])} with no public cron · "
-        f"{len(cron['unknown'])} cron windows unknown · {sum(h['errors'] or 0 for h in harness)} harness ERRORs · "
+        f"{len(cron['off_github'])} publishing off GitHub (not checked) · {len(cron['unknown'])} cron windows unknown · "
+        f"{sum(h['errors'] or 0 for h in harness)}{'+' if harness_unreadable else ''} harness ERRORs · "
         + (f"{len(new)} new, {len(cleared)} cleared since the last run" if before is not None else "first run, no diff yet")
         + " · not checked: droplet crons, season rollover, schedule_active"
     )
@@ -1049,6 +1048,7 @@ def build_summary(
         "baseline": before is None,
         "cron_drift": cron["drift"],
         "no_public_cron": cron["no_public_cron"],
+        "off_github": cron["off_github"],
         "cron_unknown": cron["unknown"],
         "blind_spots": list(BLIND_SPOTS),
     }
@@ -1066,6 +1066,7 @@ def build_summary(
             "harness_unreadable": harness_unreadable,
             "cron_drift": len(cron["drift"]),
             "no_public_cron": len(cron["no_public_cron"]),
+            "off_github": len(cron["off_github"]),
         },
         "release_tags": release_tags,
         "harness_errors": harness,
@@ -1228,11 +1229,12 @@ def render_md(snap: dict, summary: dict) -> str:
         "",
         "## Coverage: cron windows vs season",
         "",
-        "Public `schedule:` crons of each producer's update workflows and of its raw repo, "
-        "checked over the current (or last) season window: `longest gap` is the most days the "
-        "season goes without a scheduled run. `drift` = a gap longer than the producer's "
-        "window, so data cannot stay fresh on schedule alone; `no public cron` = nothing "
-        "scheduled in public (droplet- or dispatch-driven); `unknown` = a repo could not be read. "
+        "Public `schedule:` crons of each producer's update workflows, checked over the "
+        "current (or last) season window: `longest gap` is the most days the season goes "
+        "without a scheduled run. `drift` = a gap longer than the producer's window, so data "
+        "cannot stay fresh on schedule alone; `no_public_cron` = nothing scheduled in public; "
+        "`off_github` = publishing is driven from outside public crons (reason shown), so this "
+        "check cannot vouch for it; `unknown` = the workflows could not be read. "
         "Blind spots, so green does not overclaim: " + "; ".join(cov.get("blind_spots", [])) + ".",
         "",
         "| producer | in season | cron window | window (d) | longest gap (d) | gap | crons from |",
@@ -1244,7 +1246,8 @@ def render_md(snap: dict, summary: dict) -> str:
         L.append(
             f"| {bare(p['repo'])} | {'yes' if p['in_season'] else 'no'} | {_cell(cw.get('state'))} | "
             f"{p['stale_after_days']} | {_cell(cw.get('max_gap_days'))} | {gap} | "
-            f"{'<br>'.join(cw.get('workflows', [])) or '—'} |"
+            f"{'<br>'.join(cw.get('workflows', [])) or '—'}"
+            f"{'<br>off GitHub: ' + _cell(cw['off_github']) if cw.get('off_github') else ''} |"
         )
     if cov.get("baseline"):
         L += ["", "First run of the coverage diff: no previous problem list to compare with."]

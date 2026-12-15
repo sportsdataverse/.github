@@ -58,6 +58,17 @@ Public repositories only: the generator drops private repos explicitly.
     newest open issue of a repo counts (the harness reports on that one; a warning names
     any others). An issue whose report can't be read is listed with `dataset` and
     `errors` `null`, a warning and a `harness_unreadable` count, never as zero.
+  - `coverage` — the nightly coverage check (public-only v1): `status_line` (the one line
+    printed at the top of `ecosystem.md`), `problems[]` (`stale:<tag>`, `empty:<tag>`,
+    `season_gap:<tag>`, `cron_drift:<repo>`, `harness:<repo>#<issue>:<dataset>`), `new[]` /
+    `cleared[]` against the previous run's `problems` (`baseline: true` when there is none),
+    `cron_drift[]`, `no_public_cron[]`, `off_github[]`, `cron_unknown[]` (producer repos) and
+    `blind_spots[]`: droplet (sdv-orch) crons and repository_dispatch chains are not read,
+    and sdv-orch's season rollover and `schedule_active` are not checked, so a quiet line
+    is not proof that those producers are covered. Each producer also gets `cron_window`:
+    `state` (`ok|drift|no_public_cron|off_github|unknown`), `workflows[]`, `off_github`, and
+    when it has crons `max_gap_days`, `gap_from`, `gap_to`, `run_days`; totals add
+    `cron_drift`, `no_public_cron`, `off_github`.
   - The schema only grows: fields are added, never renamed or removed (sdv-db's
     hourly staleness alert and sportsdataverse.org/status parse it).
 - `producers.json` — **hand-curated config, not generated** (see below).
@@ -127,7 +138,10 @@ Append `&label=<text>` to override the label (shields query parameter).
   route to this producer and may not be shadowed by an earlier one): a tag's own
   staleness window, `null` for annual or on-retrain outputs (unwatched, and by default
   not checked for the current season either), and `current_season: false` for a tag
-  that is not expected to carry the producer's current season. Tags without an entry use the producer's `stale_after_days`.
+  that is not expected to carry the producer's current season.   current season. Tags without an entry use the producer's `stale_after_days`.
+  Optional `off_github` — a short reason (droplet cron, sdv-orch, dispatch from the raw
+  repo, manual) when publishing is driven from outside the producer's public crons;
+  the cron check then reads `off_github` instead of `drift`/`no_public_cron`.
 - `package_repos` — package repositories listed in `summary.json` `packages[]`.
   Their workflows, and those of every producer and `raw_repo`, are backfilled: an
   active workflow with no completed default-branch run among the latest 100 gets
