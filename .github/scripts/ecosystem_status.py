@@ -258,6 +258,8 @@ def load_producers(path: Path) -> dict:
         if missing:
             raise SystemExit(f"producers.json: {p['repo']} packages not in package_repos: {missing}")
         windows = p.get("tag_windows", [])
+        if not isinstance(windows, list):
+            raise SystemExit(f"producers.json: {p['repo']} tag_windows must be a list")
         for i, w in enumerate(windows):
             if not isinstance(w, dict):
                 raise SystemExit(f"producers.json: {p['repo']} tag_windows entries must be objects")
@@ -292,7 +294,9 @@ def tag_window(tag: str, p: dict) -> dict:
     producer's own window."""
     for w in p.get("tag_windows", []):
         if tag.startswith(w["prefix"]):
-            return {"stale_after_days": w["stale_after_days"], "current_season": w.get("current_season", True)}
+            # a null window (annual / on-retrain output) does not track the current season
+            current = w.get("current_season", w["stale_after_days"] is not None)
+            return {"stale_after_days": w["stale_after_days"], "current_season": current}
     return {"stale_after_days": p["stale_after_days"], "current_season": True}
 
 
@@ -336,10 +340,12 @@ def harness_issue(full: str, issue: dict, fetch=None) -> dict:
     for page in range(last, max(0, last - 2), -1):
         try:
             got = fetch(f"repos/{full}/issues/{issue['number']}/comments?per_page=100&page={page}")
-        except GhError as e:
+        except (GhError, ValueError) as e:
             got = None
             warn(f"{full}#{issue['number']}: harness comments not read ({str(e)[:120]})")
-        if got is None:
+        if not isinstance(got, list) or not all(isinstance(c, dict) for c in got):
+            if got is not None:
+                warn(f"{full}#{issue['number']}: harness comments page {page} is not a list of comments")
             failed = True
             break
         errors = next((e for e in map(harness_errors, reversed([c.get("body") or "" for c in got])) if e), None)
@@ -601,9 +607,11 @@ def snapshot_repo(r: dict, backfill: bool = False, prev: dict | None = None) -> 
         if "pull_request" not in i
     ]
     out["open_issues"] = len(issues)
-    out["harness_issues"] = [
-        harness_issue(full, i) for i in issues if HARNESS_LABEL in {lb.get("name") for lb in i.get("labels") or []}
-    ]
+    labeled = [i for i in issues if HARNESS_LABEL in {lb.get("name") for lb in i.get("labels") or []}]
+    labeled.sort(key=lambda i: i.get("created_at") or "", reverse=True)
+    if len(labeled) > 1:  # the harness reports on the newest; older ones are frozen
+        warn(f"{full}: {len(labeled)} open {HARNESS_LABEL} issues; counting only #{labeled[0]['number']}")
+    out["harness_issues"] = [harness_issue(full, i) for i in labeled[:1]]
     cutoff = NOW - timedelta(days=STALE_DAYS)
     out["stale_unassigned_issues"] = [
         {
@@ -729,6 +737,8 @@ def build_summary(snap: dict, cfg: dict, now: datetime, dirs: dict | None = None
             "current_season": None,  # set per producer below: None = not checked
         }
         row["state"] = tag_state(row, owner[t], p, today, now)
+        if row["state"] in ("unwatched", "snapshot"):
+            row["stale_after_days"] = None
         return row
 
     release_tags = sorted(
@@ -738,12 +748,15 @@ def build_summary(snap: dict, cfg: dict, now: datetime, dirs: dict | None = None
     )
     rows = {r["tag"]: r for r in release_tags}
     harness = []
+    harness_unreadable = 0  # issues (or carried-forward repos) whose ERROR counts are unknown
     for full, d in sorted(repos.items()):
         if d.get("carried_forward") and "harness_issues" not in d:
             warn(f"{full}: carried forward from a snapshot without harness issues; its harness ERRORs are unknown")
+            harness_unreadable += 1
         for h in d.get("harness_issues", []):
             if not h["errors"]:
                 warn(f"{full}#{h['number']}: open {HARNESS_LABEL} issue with no readable ERROR counts")
+                harness_unreadable += 1
             for ds, n in sorted((h["errors"] or {}).items()) or [(None, None)]:
                 harness.append(
                     {
@@ -754,6 +767,7 @@ def build_summary(snap: dict, cfg: dict, now: datetime, dirs: dict | None = None
                         "dataset": ds,
                         "errors": n,
                         "producer": (match_rule(ds, cfg["rules"]) or {}).get("repo") if ds else None,
+                        "carried_forward": bool(d.get("carried_forward")),  # last good snapshot's counts
                     }
                 )
     producers = []
@@ -862,6 +876,7 @@ def build_summary(snap: dict, cfg: dict, now: datetime, dirs: dict | None = None
             "empty_tags": len([r for r in release_tags if r["state"] == "empty"]),
             "season_gap_tags": len([r for r in release_tags if r["current_season"] is False]),
             "harness_errors": sum(h["errors"] or 0 for h in harness),
+            "harness_unreadable": harness_unreadable,
         },
         "release_tags": release_tags,
         "harness_errors": harness,
@@ -1008,10 +1023,14 @@ def render_md(snap: dict, summary: dict) -> str:
     for h in hz:
         L.append(
             f"| [{bare(h['repo'])}#{h['issue']}]({h['url']}) | {_cell(h['dataset'] or 'unreadable')} | "
-            f"{_cell(h['errors'])} | {bare(h['producer'])} | {(h['updated_at'] or '')[:10]} |"
+            f"{_cell('?' if h['errors'] is None else h['errors'])} | {bare(h['producer'])} | "
+            f"{(h['updated_at'] or '')[:10]}{' (carried forward)' if h.get('carried_forward') else ''} |"
         )
     if not hz:
         L.append("| — | no open harness issue | | | |")
+    if summary["totals"].get("harness_unreadable"):
+        L += ["", f"**{summary['totals']['harness_unreadable']} harness report(s) unreadable**: "
+              "the ERROR counts above are a floor, not a total."]
     red = sorted((n, w) for n, d in repos.items() for w in d["red_workflows"])
     L += [
         "",

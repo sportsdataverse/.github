@@ -31,7 +31,8 @@ Public repositories only: the generator drops private repos explicitly.
     tags with no assets last: `tag`, `producer` (repo full name, or `null` when
     unmapped), `assets`, `newest_asset_at`, `max_season` (raw, per tag), `min_season`,
     `age_days`, `state` (per tag, see below), `stale_after_days` (the tag's window, `null`
-    when unwatched) and `current_season` (`true`/`false`; `null` when not checked).
+    when the tag is unwatched or a snapshot) and `current_season` (`true`/`false`; `null`
+    when not checked).
   - `producers[]` — `repo`, `label`, `sport`, `packages[]`, `raw_repo`, `schedule`,
     `season`, `stale_after_days`, `in_season`, `updated_at` (newest play-level
     asset), `any_updated_at` (newest asset across all its tags), `age_days`,
@@ -48,11 +49,15 @@ Public repositories only: the generator drops private repos explicitly.
   - `red_workflows[]` (same fields plus `repo`; disabled workflows excluded),
     `unmapped_tags[]`, `warnings[]` (config and collection problems as strings),
     `generated_at`, `totals` (adds `stale_tags`, `empty_tags`, `season_gap_tags`,
-    `harness_errors` counts).
+    `harness_errors` counts, and `harness_unreadable`: open harness issues, or
+    carried-forward repos, whose counts are unknown, so `harness_errors` is a floor
+    whenever it is above zero).
   - `harness_errors[]` — one row per dataset of each open `validation:drift` issue:
     `repo`, `issue`, `url`, `updated_at`, `dataset`, `errors`, `producer` (by the tag
-    rules). An issue whose report can't be read is listed with `dataset` and `errors`
-    `null` and a warning, never as zero.
+    rules), `carried_forward` (the counts are the last good snapshot's). Only the
+    newest open issue of a repo counts (the harness reports on that one; a warning names
+    any others). An issue whose report can't be read is listed with `dataset` and
+    `errors` `null`, a warning and a `harness_unreadable` count, never as zero.
   - The schema only grows: fields are added, never renamed or removed (sdv-db's
     hourly staleness alert and sportsdataverse.org/status parse it).
 - `producers.json` — **hand-curated config, not generated** (see below).
@@ -120,9 +125,9 @@ Append `&label=<text>` to override the label (shields query parameter).
   play-by-play. Optional `tag_windows` — `[{prefix, stale_after_days, current_season?,
   note}]`, first matching prefix wins (an empty prefix covers every tag; a prefix must
   route to this producer and may not be shadowed by an earlier one): a tag's own
-  staleness window, `null` for annual or on-retrain outputs (unwatched), and
-  `current_season: false` for a tag that is not expected to carry the producer's
-  current season. Tags without an entry use the producer's `stale_after_days`.
+  staleness window, `null` for annual or on-retrain outputs (unwatched, and by default
+  not checked for the current season either), and `current_season: false` for a tag
+  that is not expected to carry the producer's current season. Tags without an entry use the producer's `stale_after_days`.
 - `package_repos` — package repositories listed in `summary.json` `packages[]`.
   Their workflows, and those of every producer and `raw_repo`, are backfilled: an
   active workflow with no completed default-branch run among the latest 100 gets

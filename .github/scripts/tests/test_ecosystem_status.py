@@ -926,6 +926,31 @@ class TagLevel(Base):
         self.assertEqual(got["espn_wnba_officials"], "empty")
         self.assertEqual(self.tags["espn_wnba_draft"]["stale_after_days"], None)
 
+    def test_unwatched_and_snapshot_tags_have_no_window(self):
+        for t in ("espn_wnba_injuries", "espn_wnba_pbp_pre_order_2026-09"):
+            self.assertIsNone(self.tags[t]["stale_after_days"], t)
+        self.assertEqual(self.tags["espn_wnba_officials"]["stale_after_days"], 7)  # empty keeps its window
+
+    def test_null_window_is_not_checked_for_the_current_season(self):
+        snap = stalled_tag_snap()
+        snap["repos"]["sportsdataverse/sportsdataverse-data"]["releases"]["espn_wnba_draft"] = rel(
+            "2026-05-20T00:00:00Z", 2025
+        )
+        tags = {t["tag"]: t for t in es.build_summary(snap, stalled_tag_cfg(), NOW)["release_tags"]}
+        self.assertIsNone(tags["espn_wnba_draft"]["current_season"])
+        cfg = stalled_tag_cfg()
+        cfg["producers"][0]["tag_windows"][1]["current_season"] = True  # explicit opt-in still checks
+        tags = {t["tag"]: t for t in es.build_summary(snap, cfg, NOW)["release_tags"]}
+        self.assertIs(tags["espn_wnba_draft"]["current_season"], False)
+
+    def test_freshness_false_tag_with_its_own_window_is_watched(self):
+        cfg = stalled_tag_cfg()
+        cfg["producers"][1]["tag_windows"] = [{"prefix": "espn_wnba_injuries", "stale_after_days": 3}]
+        tags = {t["tag"]: t for t in es.build_summary(stalled_tag_snap(), cfg, NOW)["release_tags"]}
+        self.assertEqual(tags["espn_wnba_injuries"]["state"], "fresh")
+        self.assertEqual(tags["espn_wnba_injuries"]["stale_after_days"], 3)
+        self.assertIsNone(tags["espn_wnba_injuries"]["current_season"])  # still another league's season
+
     def test_current_season_gap(self):
         wnba = find(self.summary, "wehoop-wnba-data")
         self.assertEqual(wnba["season_gap_tags"], ["espn_wnba_standings"])
@@ -1065,6 +1090,7 @@ class TagWindowConfig(Base):
             [{"prefix": "espn_wnba_draft", "stale_after_days": True}],
             [{"prefix": "espn_wnba_draft", "stale_after_days": -3}],
             ["espn_wnba_draft"],
+            None,  # "tag_windows": null
         ]
         for windows in bad:
             with self.subTest(windows=windows), self.assertRaises(SystemExit):
@@ -1134,6 +1160,43 @@ class Harness(Base):
         with mock.patch.object(es, "gh", fake):
             snap = es.snapshot_repo({"full_name": "o/r", "default_branch": "main"})
         self.assertEqual([h["number"] for h in snap["harness_issues"]], [415])
+
+    def test_only_the_newest_open_harness_issue_counts(self):
+        lab = [{"name": es.HARNESS_LABEL}]
+        issues = [
+            {**self.issue(0), "number": 300, "created_at": "2026-10-01T00:00:00Z", "labels": lab, "assignees": []},
+            {**self.issue(0), "created_at": "2026-12-01T00:00:00Z", "labels": lab, "assignees": []},
+        ]
+        with mock.patch.object(es, "gh", FakeGh([("repos/o/r/issues?", issues)])):
+            snap = es.snapshot_repo({"full_name": "o/r", "default_branch": "main"})
+        self.assertEqual([h["number"] for h in snap["harness_issues"]], [415])
+        self.assertTrue(any("2 open validation:drift issues; counting only #415" in w for w in es.WARNINGS))
+
+    def test_malformed_comments_page_is_unreadable(self):
+        self.assertIsNone(es.harness_issue("o/r", self.issue(3), lambda path: {"message": "odd"})["errors"])
+        self.assertIsNone(es.harness_issue("o/r", self.issue(3), lambda path: ["not a comment"])["errors"])
+        self.assertTrue(any("is not a list of comments" in w for w in es.WARNINGS))
+
+    def test_unreadable_counts_are_a_floor_not_zero(self):
+        snap = stalled_tag_snap()
+        snap["repos"]["sportsdataverse/sportsdataverse-py"]["harness_issues"][0]["errors"] = None
+        s = es.build_summary(snap, stalled_tag_cfg(), NOW)
+        self.assertEqual((s["totals"]["harness_errors"], s["totals"]["harness_unreadable"]), (0, 1))
+        md = es.render_md(snap, s)
+        self.assertIn("| unreadable | ? |", md)
+        self.assertIn("**1 harness report(s) unreadable**", md)
+
+    def test_carried_forward_repo_counts(self):
+        snap = stalled_tag_snap()
+        py = snap["repos"]["sportsdataverse/sportsdataverse-py"]
+        py["carried_forward"] = True
+        s = es.build_summary(snap, stalled_tag_cfg(), NOW)
+        self.assertTrue(all(h["carried_forward"] for h in s["harness_errors"]))
+        self.assertEqual(s["totals"]["harness_unreadable"], 0)
+        self.assertIn("(carried forward)", es.render_md(snap, s))
+        del py["harness_issues"]
+        s = es.build_summary(snap, stalled_tag_cfg(), NOW)
+        self.assertEqual((s["totals"]["harness_errors"], s["totals"]["harness_unreadable"]), (0, 1))
 
 
 class MinSeason(Base):

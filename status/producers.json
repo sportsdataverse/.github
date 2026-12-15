@@ -125,7 +125,7 @@
    "raw_repo": "sportsdataverse/nfl-raw",
    "schedule": "Weekly (Tue) Sep-Feb; rosters Mon; models Mar 1 (the season window closes after the conference-championship upload, so the two-week wait for the Super Bowl reads idle, not stale)",
    "season": {"start": "09-09", "end": "01-28"},
-   "stale_after_days": 8,
+   "stale_after_days": 10,
    "tag_windows": [
     {"prefix": "nfl_model_artifacts", "stale_after_days": null, "note": "published when the models are retrained, on no cadence"},
     {"prefix": "nfl_4th_down_models", "stale_after_days": null, "note": "published when the models are retrained, on no cadence"}
