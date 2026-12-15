@@ -319,8 +319,19 @@ def check(root: pathlib.Path) -> list:
                 "(the only form release.py bump accepts)" % (plugin_version,)
             )
 
-    entries = catalog.get("entries", [])
-    for i, entry in enumerate(entries):
+    raw_entries = catalog.get("entries", [])
+    if not isinstance(raw_entries, list):
+        return problems + ['catalog.json "entries" is not a list']
+    indexed = []
+    for i, entry in enumerate(raw_entries):
+        if not isinstance(entry, dict):
+            problems.append("entry %d is not a JSON object" % i)
+        elif "name" in entry and not isinstance(entry["name"], str):
+            problems.append("entry %d: name %r is not a string" % (i, entry["name"]))
+        else:
+            indexed.append((i, entry))
+    entries = [entry for _, entry in indexed]
+    for i, entry in indexed:
         for field in REQUIRED_FIELDS:
             if not entry.get(field):
                 problems.append(

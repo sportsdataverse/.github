@@ -74,6 +74,10 @@ class BumpTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self._bump("1.2")
 
+    def test_rejects_non_ascii_digits(self):
+        with self.assertRaises(ValueError):
+            self._bump("\u0661.\u0662.\u0663")
+
 
 CATALOG = (
     b'{\n  "version": "0.11.0",\n  "entries": [{"name": "x", "version": "9.9.9"}]\n}\n'

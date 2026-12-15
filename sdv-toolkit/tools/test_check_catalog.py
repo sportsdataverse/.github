@@ -116,6 +116,29 @@ class CatalogVersionTest(unittest.TestCase):
                 problems = check_catalog.check(root)
             self.assertEqual(problems, ["catalog.json is not a JSON object"], doc)
 
+    def test_malformed_entries_are_problems_not_crashes(self):
+        cases = [
+            (None, 'catalog.json "entries" is not a list'),
+            (5, 'catalog.json "entries" is not a list'),
+            ({"a": 1}, 'catalog.json "entries" is not a list'),
+            (["x"], "entry 0 is not a JSON object"),
+            ([{"name": ["a"], "kind": "skill"}], "entry 0: name ['a'] is not a string"),
+        ]
+        for entries, expected in cases:
+            problems = self.problems({"entries": entries})
+            self.assertIn(expected, problems, entries)
+
+    def test_unreadable_catalog_json_is_a_problem_not_a_crash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            build(root, [], [], {"entries": []})
+            (root / "catalog.json").unlink()
+            (root / "catalog.json").mkdir()
+            problems = check_catalog.check(root)
+        self.assertTrue(
+            any("cannot read catalog.json" in p for p in problems), problems
+        )
+
     def test_non_ascii_digits_are_not_x_y_z(self):
         problems = self.problems({"entries": []}, plugin_version="١.٢.٣")
         self.assertTrue(any("is not X.Y.Z" in p for p in problems), problems)
