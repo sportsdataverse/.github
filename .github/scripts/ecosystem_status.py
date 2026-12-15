@@ -416,7 +416,7 @@ def load_producers(path: Path) -> dict:
                 for k in ("start", "end"):
                     if not isinstance(ow["season"][k], str) or len(ow["season"][k].split("-")) != 2:
                         raise ValueError(ow["season"][k])
-                    date(2000, *_md(ow["season"][k]))
+                    date(2001, *_md(ow["season"][k]))  # not a leap year: no 02-29
             except (TypeError, KeyError, ValueError):
                 raise SystemExit(f"{where} season needs start and end as MM-DD") from None
             sad = ow.get("stale_after_days")
@@ -436,6 +436,14 @@ def load_producers(path: Path) -> dict:
                 raise SystemExit(f"{where}: stale_after_days must be a positive integer or null")
             if not isinstance(w.get("current_season", True), bool):
                 raise SystemExit(f"{where}: current_season must be true or false")
+            if "season" in w:
+                try:
+                    for k in ("start", "end"):
+                        if not isinstance(w["season"][k], str) or len(w["season"][k].split("-")) != 2:
+                            raise ValueError(w["season"][k])
+                        date(2001, *_md(w["season"][k]))  # not a leap year: no 02-29
+                except (TypeError, KeyError, ValueError):
+                    raise SystemExit(f"{where}: season needs start and end as MM-DD") from None
             owner = match_rule(w["prefix"], rules) if w["prefix"] else {"repo": p["repo"]}
             if (owner or {}).get("repo") != p["repo"]:
                 raise SystemExit(f"{where} routes to {(owner or {}).get('repo')}, not to this producer")
@@ -454,15 +462,17 @@ def match_rule(tag: str, rules: list) -> dict | None:
 
 
 def tag_window(tag: str, p: dict) -> dict:
-    """{stale_after_days, current_season} for one of a producer's tags: the first
-    matching tag_windows prefix (an empty prefix covers every tag), else the
-    producer's own window."""
+    """{stale_after_days, current_season, season} for one of a producer's tags: the
+    first matching tag_windows prefix (an empty prefix covers every tag), else the
+    producer's own window. A tag window's optional season (a league with its own calendar
+    inside the producer, e.g. college baseball in baseballr-data) replaces the producer's."""
     for w in p.get("tag_windows", []):
         if tag.startswith(w["prefix"]):
             # a null window (annual / on-retrain output) does not track the current season
             current = w.get("current_season", w["stale_after_days"] is not None)
-            return {"stale_after_days": w["stale_after_days"], "current_season": current}
-    return {"stale_after_days": p["stale_after_days"], "current_season": True}
+            return {"stale_after_days": w["stale_after_days"], "current_season": current,
+                    "season": w.get("season", p["season"])}
+    return {"stale_after_days": p["stale_after_days"], "current_season": True, "season": p["season"]}
 
 
 def tag_state(t: dict, rule: dict | None, p: dict | None, today: date, now: datetime) -> str:
@@ -483,10 +493,10 @@ def tag_state(t: dict, rule: dict | None, p: dict | None, today: date, now: date
     explicit = any(t["tag"].startswith(w["prefix"]) for w in p.get("tag_windows", []))
     if not (rule or {}).get("freshness", True) and not explicit:
         return "unwatched"
-    days = tag_window(t["tag"], p)["stale_after_days"]
-    if days is None:
+    tw = tag_window(t["tag"], p)
+    if tw["stale_after_days"] is None:
         return "unwatched"
-    return data_state(t["newest_asset_at"], p["season"], days, today, now)[0]
+    return data_state(t["newest_asset_at"], tw["season"], tw["stale_after_days"], today, now)[0]
 
 
 def harness_issue(full: str, issue: dict, fetch=None) -> dict:
@@ -1145,6 +1155,7 @@ def build_summary(
     own = {(p["repo"], k): w for p in cfg["producers"] for k, w in p.get("orch_windows", {}).items()}
     key = lambda r: (f"{ORG}/{r.get('producer_repo')}", r["pipeline"])  # noqa: E731
     scored_on = iso(orch["generated_at"]).date() if rows else today
+    rows = [{**r, "window": None} for r in rows]  # the page's own field, never the feed's
     rows = [orch_rejudge(r, own[key(r)], scored_on) if key(r) in own else r for r in rows]
     for repo, name in sorted(set(own) - {key(r) for r in rows} if rows else ()):
         warn(f"producers.json: {repo} orch_windows '{name}' matches no pipeline in the sdv-orch feed")
@@ -1453,7 +1464,8 @@ def render_md(snap: dict, summary: dict) -> str:
         "`unknown` = the workflows could not be read. `droplet:` = the worst state in sdv-orch's "
         "nightly report of the pipelines that publish the repo (`inactive_in_season`: nothing runs in "
         "season; `rollover_gap`, advisory: the season is past the registry's `season_max`, so a run "
-        "whose `season_expr` fails would fall back to the old season). "
+        "whose `season_expr` fails would fall back to the old season); a pipeline producers.json "
+        "gives its own season (`orch_windows`) is re-scored on it here and shows that window. "
         "Blind spots, so green does not overclaim: " + "; ".join(cov.get("blind_spots", [])) + ".",
         "",
         "| producer | in season | cron window | window (d) | longest gap (d) | gap | crons from |",
@@ -1463,10 +1475,15 @@ def render_md(snap: dict, summary: dict) -> str:
         cw = p.get("cron_window") or {}
         gap = f"{cw['gap_from']} → {cw['gap_to']}" if cw.get("gap_from") else ""
         scoped = cw.get("window") and cw["window"] != p["season"]
+        judged = "".join(
+            f" ({_cell(r['pipeline'])} judged {_cell(r['window']['start'])}–{_cell(r['window']['end'])})"
+            for r in (cw.get("orch") or {}).get("pipelines", [])
+            if r.get("window")
+        )
         L.append(
             f"| {bare(p['repo'])} | {'yes' if p['in_season'] else 'no'} | {_cell(cw.get('state'))}"
             f"{' (public ' + cw['window']['start'] + '–' + cw['window']['end'] + ')' if scoped else ''}"
-            f"{'<br>droplet: ' + _cell(cw['orch']['state']) if cw.get('orch') else ''} | "
+            f"{'<br>droplet: ' + _cell(cw['orch']['state']) + judged if cw.get('orch') else ''} | "
             f"{p['stale_after_days']} | {_cell(cw.get('max_gap_days'))} | {gap} | "
             f"{'<br>'.join(cw.get('workflows', [])) or '—'}"
             f"{'<br>off GitHub: ' + _cell(cw['off_github']) if cw.get('off_github') else ''} |"

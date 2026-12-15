@@ -1886,6 +1886,55 @@ class OrchWindows(Base):
         es.build_summary(fake_snap(), cfg, NOW, orch=orch_feed(rows=[self._baseball()]))
         self.assertTrue(any("orch_windows 'ncaa_softball' matches no pipeline" in w for w in es.WARNINGS))
 
+    def test_an_unreadable_cron_is_skipped_as_sdv_orch_skips_it(self):
+        ow, day = self.COLLEGE["ncaa_baseball"], date(2026, 4, 1)
+        good = {**self._baseball("ok"), "crontab_crons": ["30 9 * 2-6 *"]}
+        bad = {**good, "crontab_crons": ["0 9 * 13 *", "@reboot", "30 9 * 2-6 *"]}
+        keys = ("state", "max_gap_days", "gap_from", "gap_to", "in_season")
+        self.assertEqual([es.orch_rejudge(bad, ow, day)[k] for k in keys],
+                         [es.orch_rejudge(good, ow, day)[k] for k in keys])
+
+    def test_window_is_the_pages_own_field_and_the_markdown_names_it(self):
+        other = {**self._baseball("unknown"), "pipeline": "mlb", "window": {"start": "x", "end": "y"}}
+        feed = orch_feed(rows=[self._baseball(), other])
+        s = es.build_summary(fake_snap(), self._cfg(self.COLLEGE), NOW, orch=feed)
+        rows = {r["pipeline"]: r for r in find(s, "baseballr-data")["cron_window"]["orch"]["pipelines"]}
+        self.assertIsNone(rows["mlb"]["window"])  # the feed's value is never published
+        self.assertEqual(rows["ncaa_baseball"]["window"], {"start": "02-13", "end": "06-30"})
+        md = es.render_md(fake_snap(), s)
+        self.assertIn("(ncaa_baseball judged 02-13–06-30)", md)
+        self.assertIn("`orch_windows`", md)
+
+    def test_a_tag_window_season_judges_those_tags_on_their_own_calendar(self):
+        bb = {"season": {"start": "02-13", "end": "11-02"}, "stale_after_days": 7}
+        college = {**bb, "tag_windows": [{"prefix": "ncaa_baseball_", "stale_after_days": 7,
+                                          "season": {"start": "02-13", "end": "06-30"}}]}
+        now = datetime(2026, 8, 15, 12, tzinfo=timezone.utc)  # MLB in season, college not
+
+        def st(tag, p):
+            t = {"tag": tag, "assets": 1, "newest_asset_at": "2026-07-01T09:00:00Z"}
+            return es.tag_state(t, {"repo": "x"}, p, now.date(), now)
+
+        self.assertEqual(st("ncaa_baseball_pbp", bb), "stale")
+        self.assertNotEqual(st("ncaa_baseball_pbp", college), "stale")
+        self.assertEqual(st("mlb_pbp", college), "stale")  # other tags keep the producer's season
+        self.assertEqual(es.tag_window("mlb_pbp", college)["season"], bb["season"])
+
+    def test_bad_tag_window_season_and_feb_29_are_refused(self):
+        cfg = fake_cfg()
+        bb = next(p for p in cfg["producers"] if p["repo"].endswith("baseballr-data"))
+        for bad in ({"start": "02-13"}, "02-13", {"start": "02-30", "end": "06-30"}, {"start": "02-29", "end": "06-30"}):
+            bb["tag_windows"] = [{"prefix": "mlb_", "stale_after_days": 7, "season": bad}]
+            with tempfile.TemporaryDirectory() as d, self.subTest(bad=bad), self.assertRaises(SystemExit):
+                p = Path(d) / "producers.json"
+                p.write_text(json.dumps(cfg), encoding="utf-8")
+                es.load_producers(p)
+        leap = {"ncaa_baseball": {"season": {"start": "02-29", "end": "06-30"}, "stale_after_days": 3}}
+        with tempfile.TemporaryDirectory() as d, self.assertRaises(SystemExit):
+            p = Path(d) / "producers.json"
+            p.write_text(json.dumps(self._cfg(leap)), encoding="utf-8")
+            es.load_producers(p)
+
     def test_bad_orch_windows_are_refused(self):
         good = {"season": {"start": "02-13", "end": "06-30"}, "stale_after_days": 7}
         for bad in ([], {"bad name!": good}, {"ncaa_baseball": []},
