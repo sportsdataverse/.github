@@ -11,7 +11,8 @@ any release"), so never call it from CI, a test suite, a pipeline or a committed
 
 ## Install
 
-- Windows box: the binary is on PATH as `~/.local/bin/polars.exe`.
+- Windows box: `~/.local/bin/polars.exe` (on PATH) is the install and works as installed, so call
+  `polars` directly; don't reinstall it.
 - Anywhere else: `uvx --from polars-cli polars ...` (uv resolves the tool each call, so about 3.6 s).
 - `uv tool install polars-cli` fails on uv 0.11.10 ("No executables are provided by package polars-cli"):
   the exe ships as a wheel data script, which `uv tool install` doesn't link. Don't retry it.
