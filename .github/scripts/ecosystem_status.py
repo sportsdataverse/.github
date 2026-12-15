@@ -94,9 +94,11 @@ ORCH_FRESH_H = 36
 # there: runs follow season_expr and fall back to season_max only when it fails.
 ORCH_STATES = ("unknown", "inactive_in_season", "cron_drift", "rollover_gap", "unscored", "on_github", "ok")
 # row state -> problem key prefix. orch_cron_drift, not cron_drift: the held rule in
-# build_summary reads what follows cron_drift: as a repo name.
-ORCH_PROBLEMS = {"rollover_gap": "rollover_gap", "inactive_in_season": "inactive", "cron_drift": "orch_cron_drift"}
-ORCH_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
+# build_summary reads what follows cron_drift: as a repo name. rollover_gap:<pipeline>
+# comes from the row's rollover_gap flag instead (a worse state hides it in `state`).
+ORCH_PROBLEMS = {"inactive_in_season": "inactive", "cron_drift": "orch_cron_drift"}
+ORCH_KEYS = ("rollover_gap:", "inactive:", "orch_cron_drift:")
+ORCH_NAME_RE = re.compile(r"[A-Za-z0-9_.-]{1,64}")  # fullmatch: $ would pass a trailing newline
 ORCH_ROW = ("pipeline", "state", "season_now", "season_max", "rollover_gap", "schedule_active", "running", "max_gap_days")
 
 
@@ -587,11 +589,12 @@ def orch_coverage(fetch=None) -> dict | None:
         if not all(
             isinstance(r, dict)
             and isinstance(r.get("pipeline"), str)
-            and ORCH_NAME_RE.match(r["pipeline"])
-            and (r.get("state") is None or isinstance(r["state"], str) and ORCH_NAME_RE.match(r["state"]))
+            and ORCH_NAME_RE.fullmatch(r["pipeline"])
+            and (r.get("state") is None or isinstance(r["state"], str) and ORCH_NAME_RE.fullmatch(r["state"]))
             for r in feed["pipelines"]
         ):
             raise ValueError("a pipeline row without a plain name or state")
+        json.dumps(feed, allow_nan=False)  # NaN/Infinity parse, but would break summary.json readers
         if iso(feed["generated_at"]).tzinfo is None:
             raise ValueError("generated_at without a time zone")
     except Exception as e:  # best-effort: nothing it can raise may abort the page
@@ -1077,10 +1080,15 @@ def build_summary(
         )
     # sdv-orch's report, when fresh: the droplet side of each producer, beside (never in)
     # cron_window.state, which stays the public-cron check it always was
-    fresh = bool(orch) and -3600 <= (now - iso(orch["generated_at"])).total_seconds() < ORCH_FRESH_H * 3600
+    orch_age = (now - iso(orch["generated_at"])).total_seconds() if orch else None
+    fresh = orch_age is not None and -3600 <= orch_age < ORCH_FRESH_H * 3600  # an hour of clock skew
     rows = orch["pipelines"] if fresh else []
     if orch and not fresh:
-        warn(f"orch-coverage feed generated {orch['generated_at']} is over {ORCH_FRESH_H} h old: not used")
+        warn(
+            f"orch-coverage feed generated {orch['generated_at']} is "
+            + ("in the future" if orch_age < 0 else f"over {ORCH_FRESH_H} h old")
+            + ": not used"
+        )
     for p in producers:
         pipes = [r for r in rows if f"{ORG}/{r.get('producer_repo')}" == p["repo"]]
         if pipes:
@@ -1089,7 +1097,17 @@ def build_summary(
                 "pipelines": [{k: r.get(k) for k in ORCH_ROW} for r in pipes],
             }
     orch_unknown = {r["pipeline"] for r in rows if r.get("state") not in ORCH_STATES or r.get("state") == "unknown"}
-    unchecked = sorted(r["pipeline"] for r in rows if r.get("rollover_gap") is None)
+    # no season_expr result for a pipeline the droplet's season applies to (not on_github)
+    unchecked = sorted(r["pipeline"] for r in rows if r.get("rollover_gap") is None and r.get("state") != "on_github")
+    # sdv-orch's advisory rollover: past season_max, running here (sdv_orch.coverage.score)
+    rollover = sorted(
+        r["pipeline"] for r in rows
+        if r.get("rollover_gap") is True and r.get("running") is True and r.get("state") not in ("on_github", "unknown")
+    )
+    # off-GitHub producers no sdv-orch pipeline publishes: the report says nothing of them
+    no_orch = sorted(
+        p["repo"].split("/")[-1] for p in producers if p["cron_window"].get("off_github") and "orch" not in p["cron_window"]
+    )
     packages = []
     for full in cfg["package_repos"]:
         d = repos.get(full)
@@ -1118,6 +1136,7 @@ def build_summary(
         + [f"cron_drift:{full}" for full in cron["drift"]]
         + [f"harness:{h['repo']}:{h['dataset']}" for h in harness if h["errors"]]
         + [f"{ORCH_PROBLEMS[r['state']]}:{r['pipeline']}" for r in rows if r.get("state") in ORCH_PROBLEMS]
+        + [f"rollover_gap:{x}" for x in rollover]
     )
     declared = [p["repo"] for p in producers if p["cron_window"].get("off_github")]
     before = ((prev_summary or {}).get("coverage") or {}).get("problems")
@@ -1133,7 +1152,7 @@ def build_summary(
         or (k.startswith("cron_drift:") and k.split(":", 1)[1] in cron["unknown"])
         or (k.startswith("harness:") and k.split(":")[1] in harness_unknown)
         # no fresh orch report tonight, or a pipeline whose season_expr failed: not cleared
-        or (k.startswith(tuple(f"{v}:" for v in ORCH_PROBLEMS.values())) and (not fresh or k.split(":", 1)[1] in orch_unknown))
+        or (k.startswith(ORCH_KEYS) and (not fresh or k.split(":", 1)[1] in orch_unknown))
     ]
     problems = sorted(set(problems) | set(held))
     new = [] if before is None else sorted(set(problems) - set(before))
@@ -1142,13 +1161,17 @@ def build_summary(
     if fresh:
         oc = {s: sum(r.get("state") == s for r in rows) for s in ORCH_STATES}
         orch_note = (
-            f" · droplet (sdv-orch {orch['generated_at'][:10]}): {oc['rollover_gap']} rollover "
-            f"gap{'' if oc['rollover_gap'] == 1 else 's'} · {oc['inactive_in_season']} inactive in season · "
+            f" · droplet (sdv-orch {orch['generated_at'][:10]}): {len(rollover)} rollover "
+            f"gap{'' if len(rollover) == 1 else 's'} · {oc['inactive_in_season']} inactive in season · "
             f"{oc['cron_drift']} droplet cron gap{'' if oc['cron_drift'] == 1 else 's'} · "
             f"{len(orch_unknown)} unknown · not checked: repository_dispatch chains"
+            + (f", droplet crons for {', '.join(no_orch)}" if no_orch else "")
             + (f", season rollover for {', '.join(unchecked)}" if unchecked else "")
         )
-        blind = ["repository_dispatch chains are not read"] + (
+        blind = (
+            ["repository_dispatch chains are not read"]
+            + ([f"no sdv-orch pipeline publishes {', '.join(no_orch)}: its off-GitHub runs are not read"] if no_orch else [])
+        ) + (
             [f"season rollover is not checked for {', '.join(unchecked)} (no season_expr result)"] if unchecked else []
         )
     else:
@@ -1363,8 +1386,9 @@ def render_md(snap: dict, summary: dict) -> str:
         "shown), so this check vouches for nothing there; the public gap is still shown. A "
         "producer whose public crons are held to part of the season has its window shown. "
         "`unknown` = the workflows could not be read. `droplet:` = the worst state in sdv-orch's "
-        "nightly report of the pipelines that publish the repo (`rollover_gap`: the season is past "
-        "the registry's `season_max`; `inactive_in_season`: nothing runs in season). "
+        "nightly report of the pipelines that publish the repo (`inactive_in_season`: nothing runs in "
+        "season; `rollover_gap`, advisory: the season is past the registry's `season_max`, so a run "
+        "whose `season_expr` fails would fall back to the old season). "
         "Blind spots, so green does not overclaim: " + "; ".join(cov.get("blind_spots", [])) + ".",
         "",
         "| producer | in season | cron window | window (d) | longest gap (d) | gap | crons from |",
@@ -1376,8 +1400,8 @@ def render_md(snap: dict, summary: dict) -> str:
         scoped = cw.get("window") and cw["window"] != p["season"]
         L.append(
             f"| {bare(p['repo'])} | {'yes' if p['in_season'] else 'no'} | {_cell(cw.get('state'))}"
-            f"{'<br>droplet: ' + _cell(cw['orch']['state']) if cw.get('orch') else ''}"
-            f"{' (public ' + cw['window']['start'] + '–' + cw['window']['end'] + ')' if scoped else ''} | "
+            f"{' (public ' + cw['window']['start'] + '–' + cw['window']['end'] + ')' if scoped else ''}"
+            f"{'<br>droplet: ' + _cell(cw['orch']['state']) if cw.get('orch') else ''} | "
             f"{p['stale_after_days']} | {_cell(cw.get('max_gap_days'))} | {gap} | "
             f"{'<br>'.join(cw.get('workflows', [])) or '—'}"
             f"{'<br>off GitHub: ' + _cell(cw['off_github']) if cw.get('off_github') else ''} |"

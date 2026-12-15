@@ -1622,11 +1622,44 @@ class OrchFeed(Base):
         for fetch in (truncated, nested):
             self.assertIsNone(es.orch_coverage(fetch))
             self.assertIsNone(es.cran_downloads_badge(["sportsdataverse/hoopR"], fetch))
-        for bad in ({"state": ["x"]}, {"state": {"a": 1}}, {"pipeline": "a|b\n## x"}, {"state": "ok\n## x"}):
+        for bad in (
+            {"state": ["x"]},
+            {"state": {"a": 1}},
+            {"pipeline": "a|b\n## x"},
+            {"state": "ok\n## x"},
+            {"pipeline": "wnba\n"},
+            {"state": "ok\n"},
+            {"max_gap_days": float("nan")},
+        ):
             feed = orch_feed()
             feed["pipelines"][0].update(bad)
             self.assertIsNone(es.orch_coverage(lambda url, feed=feed: feed), bad)
         self.assertEqual(es._cell("a\nb|c"), "a b\\|c")
+
+    def test_cron_drift_outranks_rollover_and_a_hidden_rollover_stays_a_problem(self):
+        """A worse state hides rollover_gap in sdv-orch's `state`; its key follows the flag."""
+        feed = orch_feed()
+        wnba = next(r for r in feed["pipelines"] if r["pipeline"] == "wnba")
+        wnba["state"] = "cron_drift"  # rollover_gap stays True
+        next(r for r in feed["pipelines"] if r["pipeline"] == "wnba_stats")["state"] = "rollover_gap"
+        prev = {"coverage": {"problems": ["rollover_gap:wnba"]}}
+        s = es.build_summary(fake_snap(), fake_cfg(), NOW, prev_summary=prev, orch=feed)
+        self.assertEqual(find(s, "wnba-data")["cron_window"]["orch"]["state"], "cron_drift")
+        self.assertIn("rollover_gap:wnba", s["coverage"]["problems"])
+        self.assertIn("orch_cron_drift:wnba", s["coverage"]["problems"])
+        self.assertEqual(s["coverage"]["cleared"], [])
+        # not running here, or on GitHub: the droplet's season_max is not its season
+        wnba.update(state="on_github", running=False)
+        s = es.build_summary(fake_snap(), fake_cfg(), NOW, orch=feed)
+        self.assertNotIn("rollover_gap:wnba", s["coverage"]["problems"])
+
+    def test_off_github_producers_without_a_pipeline_stay_unread(self):
+        cfg = fake_cfg()
+        mlb = next(p for p in cfg["producers"] if p["repo"].endswith("baseballr-data"))
+        mlb["off_github"] = "manual: scripts/run.sh"
+        cov = es.build_summary(fake_snap(), cfg, NOW, orch=orch_feed())["coverage"]
+        self.assertIn("not checked: repository_dispatch chains, droplet crons for baseballr-data", cov["status_line"])
+        self.assertIn("no sdv-orch pipeline publishes baseballr-data: its off-GitHub runs are not read", cov["blind_spots"])
 
     def test_freshness_is_under_36_hours_and_never_from_the_future(self):
         fresh = lambda feed: es.build_summary(fake_snap(), fake_cfg(), NOW, orch=feed)["coverage"]["orch"]["fresh"]  # noqa: E731

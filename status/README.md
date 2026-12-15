@@ -60,18 +60,27 @@ Public repositories only: the generator drops private repos explicitly.
     `errors` `null`, a warning and a `harness_unreadable` count, never as zero.
   - `coverage` — the nightly coverage check (public-only v1): `status_line` (the one line
     printed at the top of `ecosystem.md`), `problems[]` (`stale:<tag>`, `empty:<tag>`,
-    `season_gap:<tag>`, `cron_drift:<repo>`, `harness:<repo>:<dataset>`), `new[]` /
+    `season_gap:<tag>`, `cron_drift:<repo>`, `harness:<repo>:<dataset>`, and from sdv-orch's
+    report `rollover_gap:<pipeline>`, `inactive:<pipeline>`, `orch_cron_drift:<pipeline>`), `new[]` /
     `cleared[]` against the previous run's `problems` (`baseline: true` when there is none;
     a problem whose source can't be read tonight stays listed and is named in
     `held_unknown[]`, so a failed read never shows as cleared),
     `cron_drift[]`, `no_public_cron[]`, `off_github[]` (every producer with an `off_github`
     reason), `cron_unknown[]` (producer repos) and
-    `blind_spots[]`: droplet (sdv-orch) crons and repository_dispatch chains are not read,
-    and sdv-orch's season rollover and `schedule_active` are not checked, so a quiet line
-    is not proof that those producers are covered. Each producer also gets `cron_window`:
+    `blind_spots[]`: without a fresh sdv-orch report, droplet (sdv-orch) crons and
+    repository_dispatch chains are not read and sdv-orch's season rollover and
+    `schedule_active` are not checked, so a quiet line is not proof that those producers
+    are covered; with one, what is still unread is named (repository_dispatch chains,
+    off-GitHub producers no sdv-orch pipeline publishes, pipelines without a season check).
+    `orch`: `fresh`, `generated_at` and `unknown[]` of sdv-orch's report
+    (`https://data.sportsdataverse.org/status/orch-coverage.json`, used when under 36 h old;
+    otherwise last night's sdv-orch keys are held, as are an unknown pipeline's).
+    Each producer also gets `cron_window`:
     `state` (`ok|drift|no_public_cron|off_github|unknown`), `workflows[]`, `off_github`,
     `window` (the window scored: `public_window` or the season), and
-    when it has crons `max_gap_days`, `gap_from`, `gap_to`, `run_days`; totals add
+    when it has crons `max_gap_days`, `gap_from`, `gap_to`, `run_days`, and with a fresh
+    sdv-orch report `orch` (`state`: the worst of its pipelines' states, `pipelines[]`),
+    beside `state`, which stays the public-cron check; totals add
     `cron_drift`, `no_public_cron`, `off_github`.
   - The schema only grows: fields are added, never renamed or removed (sdv-db's
     hourly staleness alert and sportsdataverse.org/status parse it).
