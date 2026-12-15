@@ -85,6 +85,17 @@ RELEASE_TAGS_HEADING = "## sportsdataverse-data release tags — freshness"
 CRANLOGS = "https://cranlogs.r-pkg.org/downloads/total/2012-10-01:last-day/"
 R_PKG_RE = re.compile(r"^[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$")
 CRAN_BADGE = "ecosystem/cran-downloads.json"
+# sdv-orch's nightly registry coverage report (sdv_orch.coverage, 08:45 UTC on the droplet),
+# served by the Data API: the droplet crons, season rollover and schedule_active this page
+# cannot read from GitHub. Older than ORCH_FRESH_H it is not used, and its problems are held.
+ORCH_FEED = "https://data.sportsdataverse.org/status/orch-coverage.json"
+ORCH_FRESH_H = 36
+# sdv-orch's row states, worst first (sdv_orch.coverage.STATES)
+ORCH_STATES = ("unknown", "rollover_gap", "unscored", "on_github", "inactive_in_season", "cron_drift", "ok")
+# row state -> problem key prefix. orch_cron_drift, not cron_drift: the held rule in
+# build_summary reads what follows cron_drift: as a repo name.
+ORCH_PROBLEMS = {"rollover_gap": "rollover_gap", "inactive_in_season": "inactive", "cron_drift": "orch_cron_drift"}
+ORCH_ROW = ("pipeline", "state", "season_now", "season_max", "rollover_gap", "schedule_active", "running", "max_gap_days")
 
 
 def warn(msg: str) -> None:
@@ -555,6 +566,26 @@ def cran_downloads_badge(package_repos, fetch=None) -> dict | None:
     return {**badge("CRAN downloads", human_count(total), "blue"), "namedLogo": "r"}
 
 
+def orch_coverage(fetch=None) -> dict | None:
+    """sdv-orch's orch-coverage.json, or None (with a warning) when it can't be read or is
+    not the schema this reads: the page then keeps the droplet blind spots. Freshness is
+    build_summary's call."""
+    ua = {"User-Agent": "sportsdataverse-ecosystem-status (+https://sportsdataverse.org/status)"}
+    fetch = fetch or (lambda url: json.load(urllib.request.urlopen(urllib.request.Request(url, headers=ua), timeout=30)))
+    try:
+        feed = fetch(ORCH_FEED)
+        if feed.get("schema") != 1 or not isinstance(feed.get("pipelines"), list):
+            raise ValueError(f"schema {feed.get('schema')!r}")
+        if not all(isinstance(r, dict) and isinstance(r.get("pipeline"), str) for r in feed["pipelines"]):
+            raise ValueError("a pipeline row without a name")
+        if iso(feed["generated_at"]).tzinfo is None:
+            raise ValueError("generated_at without a time zone")
+    except (OSError, ValueError, TypeError, AttributeError, KeyError) as e:
+        warn(f"orch-coverage feed not read: {e}")
+        return None
+    return feed
+
+
 def wf_badge(wf: dict) -> dict:
     c, when = wf.get("conclusion"), (wf.get("created_at") or "")[:10]
     if is_disabled(wf):
@@ -888,7 +919,12 @@ def workflow_badge_paths(snap: dict, dirs: dict) -> dict:
 
 
 def build_summary(
-    snap: dict, cfg: dict, now: datetime, dirs: dict | None = None, prev_summary: dict | None = None
+    snap: dict,
+    cfg: dict,
+    now: datetime,
+    dirs: dict | None = None,
+    prev_summary: dict | None = None,
+    orch: dict | None = None,
 ) -> dict:
     repos = snap["repos"]
     dirs = dirs or badge_dirs(repos)
@@ -1025,6 +1061,21 @@ def build_summary(
                 "cron_window": producer_cron_window(p, repos, today),
             }
         )
+    # sdv-orch's report, when fresh: the droplet side of each producer, beside (never in)
+    # cron_window.state, which stays the public-cron check it always was
+    fresh = bool(orch) and (now - iso(orch["generated_at"])).total_seconds() < ORCH_FRESH_H * 3600
+    rows = orch["pipelines"] if fresh else []
+    if orch and not fresh:
+        warn(f"orch-coverage feed generated {orch['generated_at']} is over {ORCH_FRESH_H} h old: not used")
+    for p in producers:
+        pipes = [r for r in rows if f"{ORG}/{r.get('producer_repo')}" == p["repo"]]
+        if pipes:
+            p["cron_window"]["orch"] = {
+                "state": min((r.get("state") for r in pipes), key=lambda s: ORCH_STATES.index(s) if s in ORCH_STATES else -1),
+                "pipelines": [{k: r.get(k) for k in ORCH_ROW} for r in pipes],
+            }
+    orch_unknown = {r["pipeline"] for r in rows if r.get("state") not in ORCH_STATES or r.get("state") == "unknown"}
+    unchecked = sorted(r["pipeline"] for r in rows if r.get("rollover_gap") is None)
     packages = []
     for full in cfg["package_repos"]:
         d = repos.get(full)
@@ -1052,6 +1103,7 @@ def build_summary(
         + [f"season_gap:{r['tag']}" for r in release_tags if r["current_season"] is False]
         + [f"cron_drift:{full}" for full in cron["drift"]]
         + [f"harness:{h['repo']}:{h['dataset']}" for h in harness if h["errors"]]
+        + [f"{ORCH_PROBLEMS[r['state']]}:{r['pipeline']}" for r in rows if r.get("state") in ORCH_PROBLEMS]
     )
     declared = [p["repo"] for p in producers if p["cron_window"].get("off_github")]
     before = ((prev_summary or {}).get("coverage") or {}).get("problems")
@@ -1066,11 +1118,27 @@ def build_summary(
         if (k.startswith(("cron_drift:", "harness:")) and k.split(":")[1] not in repos)
         or (k.startswith("cron_drift:") and k.split(":", 1)[1] in cron["unknown"])
         or (k.startswith("harness:") and k.split(":")[1] in harness_unknown)
+        # no fresh orch report tonight, or a pipeline whose season_expr failed: not cleared
+        or (k.startswith(tuple(f"{v}:" for v in ORCH_PROBLEMS.values())) and (not fresh or k.split(":", 1)[1] in orch_unknown))
     ]
     problems = sorted(set(problems) | set(held))
     new = [] if before is None else sorted(set(problems) - set(before))
     cleared = [] if before is None else sorted(set(before) - set(problems))
     n = {k.split(":")[0]: sum(x.startswith(k.split(":")[0] + ":") for x in problems) for k in ("stale:", "empty:", "season_gap:")}
+    if fresh:
+        oc = {s: sum(r.get("state") == s for r in rows) for s in ORCH_STATES}
+        orch_note = (
+            f" · droplet (sdv-orch {orch['generated_at'][:10]}): {oc['rollover_gap']} rollover gaps · "
+            f"{oc['inactive_in_season']} inactive in season · {oc['cron_drift']} droplet cron gaps · "
+            f"{len(orch_unknown)} pipelines unknown · not checked: repository_dispatch chains"
+            + (f", season rollover for {', '.join(unchecked)}" if unchecked else "")
+        )
+        blind = ["repository_dispatch chains are not read"] + (
+            [f"season rollover is not checked for {', '.join(unchecked)} (no season_expr result)"] if unchecked else []
+        )
+    else:
+        orch_note = " · not checked: droplet crons, season rollover, schedule_active"
+        blind = list(BLIND_SPOTS)
     status_line = (
         f"{sum(p['in_season'] for p in producers)}/{len(producers)} producers in season · "
         f"{n['stale']} stale tags · {n['empty']} empty tags · {n['season_gap']} behind the season · "
@@ -1079,7 +1147,7 @@ def build_summary(
         f"{len(cron['unknown'])} cron windows unknown · "
         f"{sum(h['errors'] or 0 for h in harness)}{'+' if harness_unreadable else ''} harness ERRORs · "
         + (f"{len(new)} new, {len(cleared)} cleared since the last run" if before is not None else "first run, no diff yet")
-        + " · not checked: droplet crons, season rollover, schedule_active"
+        + orch_note
     )
     coverage = {
         "status_line": status_line,
@@ -1092,7 +1160,8 @@ def build_summary(
         "no_public_cron": cron["no_public_cron"],
         "off_github": declared,
         "cron_unknown": cron["unknown"],
-        "blind_spots": list(BLIND_SPOTS),
+        "blind_spots": blind,
+        "orch": {"fresh": fresh, "generated_at": (orch or {}).get("generated_at"), "unknown": sorted(orch_unknown)},
     }
     return {
         "generated_at": snap["generated_at"],
@@ -1278,7 +1347,9 @@ def render_md(snap: dict, summary: dict) -> str:
         "`off_github` = publishing is driven partly or fully from outside public crons (reason "
         "shown), so this check vouches for nothing there; the public gap is still shown. A "
         "producer whose public crons are held to part of the season has its window shown. "
-        "`unknown` = the workflows could not be read. "
+        "`unknown` = the workflows could not be read. `droplet:` = the worst state in sdv-orch's "
+        "nightly report of the pipelines that publish the repo (`rollover_gap`: the season is past "
+        "the registry's `season_max`; `inactive_in_season`: nothing runs in season). "
         "Blind spots, so green does not overclaim: " + "; ".join(cov.get("blind_spots", [])) + ".",
         "",
         "| producer | in season | cron window | window (d) | longest gap (d) | gap | crons from |",
@@ -1290,6 +1361,7 @@ def render_md(snap: dict, summary: dict) -> str:
         scoped = cw.get("window") and cw["window"] != p["season"]
         L.append(
             f"| {bare(p['repo'])} | {'yes' if p['in_season'] else 'no'} | {_cell(cw.get('state'))}"
+            f"{'<br>droplet: ' + _cell(cw['orch']['state']) if cw.get('orch') else ''}"
             f"{' (public ' + cw['window']['start'] + '–' + cw['window']['end'] + ')' if scoped else ''} | "
             f"{p['stale_after_days']} | {_cell(cw.get('max_gap_days'))} | {gap} | "
             f"{'<br>'.join(cw.get('workflows', [])) or '—'}"
@@ -1426,7 +1498,7 @@ def main() -> int:
     if CALLS > CALL_BUDGET:
         warn(f"{CALLS} gh api calls exceed the {CALL_BUDGET}-call budget")
     dirs = badge_dirs(snap["repos"])
-    summary = build_summary(snap, cfg, NOW, dirs, prev_summary)
+    summary = build_summary(snap, cfg, NOW, dirs, prev_summary, orch=orch_coverage())
     files = badge_files(snap, summary, dirs)
     cran = cran_downloads_badge(cfg["package_repos"])
     if cran is None:  # badges/ is wiped below: carry last night's number forward
