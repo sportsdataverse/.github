@@ -173,7 +173,12 @@ surface 2):
 `grep -n '^load_<league>_<dataset>:' sdv-py/tools/codegen/schemas/loader_schemas.yaml`.
 That half alone gives `present`/`missing` for "the key exists with *a* column list." The
 "matches the release parquet's current columns" half needs a network read of the release
-parquet's footer (e.g. `pl.scan_parquet(<release_url>).collect_schema()`) — report that
+parquet: `curl -sL -o <tmp>.parquet <release_url>`, then
+`polars --format csv -c "DESCRIBE '<tmp>.parquet'"` (polars CLI, `sdv-polars`
+`references/polars_cli.md`), comparing column names only (DESCRIBE prints SQL types, the key
+lists polars dtypes). curl fetches the whole file; for a large asset read only the footer with
+the fsspec route in `sdv-polars` SKILL.md (polars' native 2.x reader, `scan_parquet` or
+`read_parquet` without `use_pyarrow`, fails on the URL with HTTP 501). Report that
 half as `unverifiable-offline` unless you actually performed the network read (note it
 explicitly when you do), and never claim schema-agreement from the key's mere existence.
 

@@ -3,7 +3,7 @@ name: sdv-polars
 description: High-performance DataFrame library for Python ETL, analytics, and pandas migration. Use for expression-based data manipulation with lazy query optimization, parallel execution, streaming out-of-core processing, Arrow interoperability, and optional GPU execution.
 license: https://github.com/pola-rs/polars/blob/main/LICENSE
 allowed-tools: Read
-compatibility: polars 2.0 requires Python 3.10+ and 2.1+ requires 3.11+ (1.36 is the last release for 3.9); SDV code must run on every version its lock resolves (sdv-py 2.0 and 2.2; some satellite repos still 1.x). Install with uv pip install; optional extras enable Excel, database, cloud, pandas/NumPy, and GPU integrations.
+compatibility: polars 2.0 requires Python 3.10+ and 2.1+ requires 3.11+ (1.36 is the last release for 3.9); SDV code must run on every version its lock resolves (sdv-py 2.0 and 2.2; a repo still on 1.x is bumped to 2.x, lock too, in the PR that touches it). Install with uv pip install; optional extras enable Excel, database, cloud, pandas/NumPy, and GPU integrations.
 metadata:
   version: "1.1"
   skill-author: K-Dense Inc.
@@ -248,6 +248,13 @@ df.write_json("output.json")
 
 For comprehensive I/O documentation, load `references/io_guide.md`.
 
+### Quick checks with the polars CLI
+
+For an agent's interactive look at a local parquet (schema, row and null counts, a group-by over season
+files), the `polars` CLI runs Polars SQL with no Python env in about 0.8 s: `polars -c "DESCRIBE 'f.parquet'"`.
+Download a release asset first (its URL fails with 501); never use it in CI or scripts (its options are
+unstable). Recipes, install, caveats and the matching test: `references/polars_cli.md`.
+
 ## Transformations
 
 ### Joins
@@ -401,6 +408,7 @@ This skill includes comprehensive reference documentation:
 - `io_guide.md` - Data I/O operations for all supported formats
 - `transformations.md` - Joins, concatenation, pivots, and reshaping operations
 - `best_practices.md` - Performance optimization tips and common patterns
+- `polars_cli.md` - Quick parquet checks with the `polars` CLI: recipes, install, caveats and their test
 
 Load these references as needed when users require detailed information about specific topics.
 
