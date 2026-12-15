@@ -1312,27 +1312,46 @@ class CronWindow(Base):
         self.assertEqual(find(s, "baseballr-data")["cron_window"]["state"], "no_public_cron")
         self.assertEqual(s["totals"]["no_public_cron"], 2)
 
-    def test_off_github_replaces_drift_and_no_public_cron(self):
+    def test_off_github_vouches_for_nothing_but_keeps_the_public_gap(self):
         cfg = fake_cfg()
+        cfg["producers"][0]["off_github"] = "dispatch"  # even a daily public cron reads off_github
         cfg["producers"][1]["off_github"] = "droplet cron"
-        cfg["producers"][2]["off_github"] = "sdv-orch"
         crons = {
             "sportsdataverse/cfbfastR-cfb-data": {"espn_daily_snapshots.yml": ["0 13 * 9-12 *"]},
             "sportsdataverse/baseballr-data": {},
             "sportsdataverse/wehoop-wnba-data": {"daily_wnba.yml": ["0 7 * * *"]},
         }
-        cfg["producers"][0]["off_github"] = "dispatch"  # an ok cron window stays ok
         s = self.summary(crons, cfg)
-        self.assertEqual(
-            [find(s, x)["cron_window"]["state"] for x in ("wnba-data", "cfb-data", "baseballr-data")],
-            ["ok", "off_github", "off_github"],
-        )
-        self.assertEqual(find(s, "cfb-data")["cron_window"]["off_github"], "droplet cron")
-        self.assertEqual(s["coverage"]["cron_drift"], [])
+        wnba, cfb, mlb = (find(s, x)["cron_window"] for x in ("wnba-data", "cfb-data", "baseballr-data"))
+        self.assertEqual([wnba["state"], cfb["state"], mlb["state"]], ["off_github", "off_github", "no_public_cron"])
+        self.assertEqual((cfb["max_gap_days"], cfb["off_github"]), (22, "droplet cron"))  # gap beside the label
+        self.assertEqual(s["coverage"]["off_github"], ["sportsdataverse/wehoop-wnba-data", "sportsdataverse/cfbfastR-cfb-data"])
         self.assertEqual(s["totals"]["off_github"], 2)
-        self.assertIn("2 publishing off GitHub (not checked)", s["coverage"]["status_line"])
+        self.assertEqual(s["coverage"]["no_public_cron"], ["sportsdataverse/baseballr-data"])
+        self.assertIn("2 publishing partly or fully off GitHub (not checked)", s["coverage"]["status_line"])
         md = es.render_md(with_crons(fake_snap(), crons), s)
         self.assertIn("off GitHub: droplet cron", md)
+
+    def test_public_window_holds_the_public_crons_to_their_part(self):
+        cfg = fake_cfg()
+        cfg["producers"][1]["off_github"] = "droplet cron"
+        cfg["producers"][1]["public_window"] = {"start": "09-01", "end": "12-31"}
+        crons = {"sportsdataverse/cfbfastR-cfb-data": {"espn_daily_snapshots.yml": ["0 13 * 9-11 *"]}}
+        cw = find(self.summary(crons, cfg), "cfb-data")["cron_window"]
+        self.assertEqual((cw["state"], cw["max_gap_days"], cw["gap_from"]), ("drift", 31, "2026-11-30"))
+        crons["sportsdataverse/cfbfastR-cfb-data"]["espn_daily_snapshots.yml"] = ["0 13 * 9-12 *"]
+        s = self.summary(crons, cfg)
+        self.assertEqual(find(s, "cfb-data")["cron_window"]["state"], "ok")
+        self.assertIn("ok (public 09-01–12-31)", es.render_md(with_crons(fake_snap(), crons), s))
+
+    def test_bad_public_window_is_refused(self):
+        for bad in ({"start": "09-01"}, {"start": "9/1", "end": "12-31"}, "09-01"):
+            cfg = fake_cfg()
+            cfg["producers"][0]["public_window"] = bad
+            with tempfile.TemporaryDirectory() as d, self.subTest(bad=bad), self.assertRaises(SystemExit):
+                p = Path(d) / "producers.json"
+                p.write_text(json.dumps(cfg), encoding="utf-8")
+                es.load_producers(p)
 
     def test_raw_repo_crons_are_not_read(self):
         snap = fake_snap()
@@ -1372,11 +1391,25 @@ class CronSnapshot(Base):
 
     def test_reads_a_file_only_when_its_sha_moved(self):
         fake = FakeGh([("repos/o/r/contents/.github/workflows?", self.LISTING), ("repos/o/r/contents/.github/workflows/a.yml", self.BODY)])
-        out = es.snapshot_crons("o/r", "main", {".github/workflows/a.yml": {"sha": "s2", "crons": ["kept"]}}, fake)
-        self.assertEqual(out, {".github/workflows/a.yml": {"sha": "s2", "crons": ["kept"]}})
+        kept = {".github/workflows/a.yml": {"sha": "s2", "v": es.CRON_PARSER_V, "crons": ["kept"]}}
+        out = es.snapshot_crons("o/r", "main", kept, fake)
+        self.assertEqual(out, kept)
         self.assertEqual(len(fake.calls), 1)
         out = es.snapshot_crons("o/r", "main", {".github/workflows/a.yml": {"sha": "s1", "crons": ["old"]}}, fake)
-        self.assertEqual(out[".github/workflows/a.yml"], {"sha": "s2", "crons": ["0 6 * * *"]})
+        self.assertEqual(out[".github/workflows/a.yml"], {"sha": "s2", "v": es.CRON_PARSER_V, "crons": ["0 6 * * *"]})
+        # an entry from an older parser is read again even when the sha is the same
+        out = es.snapshot_crons("o/r", "main", {".github/workflows/a.yml": {"sha": "s2", "crons": ["old"]}}, fake)
+        self.assertEqual(out[".github/workflows/a.yml"]["crons"], ["0 6 * * *"])
+
+    def test_deleted_workflows_folder_is_not_carried_forward(self):
+        snap, cfg = fake_snap(), fake_cfg()
+        snap["repos"]["sportsdataverse/wehoop-wnba-data"]["workflows"] = {}
+        snap["repos"]["sportsdataverse/wehoop-wnba-data"]["red_workflows"] = []
+        old = {".github/workflows/daily_wnba.yml": {"sha": "x", "v": 1, "crons": ["0 7 * * *"]}}
+        es.collect_crons(snap, cfg, {"sportsdataverse/wehoop-wnba-data": {"crons": old}}, FakeGh([]))
+        self.assertEqual(snap["repos"]["sportsdataverse/wehoop-wnba-data"]["crons"], {})
+        s = es.build_summary(snap, cfg, NOW)
+        self.assertEqual(find(s, "wnba-data")["cron_window"]["state"], "no_public_cron")
 
     def test_no_workflows_folder_is_empty(self):
         self.assertEqual(es.snapshot_crons("o/r", "main", None, FakeGh([])), {})
@@ -1427,7 +1460,7 @@ class CoverageDiff(Base):
         snap, cfg = stalled_tag_snap(), stalled_tag_cfg()
         now_problems = es.build_summary(snap, cfg, NOW)["coverage"]["problems"]
         self.assertIn("stale:espn_wnba_player_impact", now_problems)
-        self.assertIn("harness:sportsdataverse/sportsdataverse-py#415:espn_wnba_pbp", now_problems)
+        self.assertIn("harness:sportsdataverse/sportsdataverse-py:espn_wnba_pbp", now_problems)
         prev = {"coverage": {"problems": ["stale:gone_tag", *now_problems[1:]]}}
         cov = es.build_summary(snap, cfg, NOW, prev_summary=prev)["coverage"]
         self.assertFalse(cov["baseline"])
@@ -1439,7 +1472,7 @@ class CoverageDiff(Base):
         snap, cfg = stalled_tag_snap(), stalled_tag_cfg()
         snap["repos"]["sportsdataverse/sportsdataverse-py"]["harness_issues"][0]["errors"] = None
         prev = {"coverage": {"problems": [
-            "harness:sportsdataverse/sportsdataverse-py#415:espn_wnba_pbp",
+            "harness:sportsdataverse/sportsdataverse-py:espn_wnba_pbp",
             "cron_drift:sportsdataverse/baseballr-data",  # crons never read tonight: unknown
             "stale:gone_tag",
         ]}}
