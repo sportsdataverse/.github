@@ -24,10 +24,11 @@ FAIL a row when:
 1. **No key.** The sentence asserts a size or direction with nothing computed behind it.
 2. **Unbacked comparative or universal.** "more than", "larger", "stable",
    "every", "none", "converge", "nothing", "only", "always" with no computed
-   value or assertion. *Paper A: "can move a Brier score by more than the gap" (0.0026 vs 0.0054).*
+   value or assertion. *Paper A: "can move a Brier score by more than the gap", when the computed
+   value was smaller than the gap.*
 3. **Summary overreach.** A summary sentence that one result in the paper
    contradicts. Check each against the **largest** effects in the results.
-   *Paper A: "techniques did not move the gap" while one closed 18%; "untested"
+   *Paper A: "techniques did not move the gap" while one closed part of it; "untested"
    for the roster/recruiting priors that were the largest single gain.*
 4. **One quantity, one name, one sign.** The same difference is called the same
    thing with the same sign in body, abstract, tables, CSVs and axes.
@@ -43,7 +44,7 @@ FAIL a row when:
    evidence they're equally accurate when their accuracy gaps are comparable to
    the headline effect.
 8. **Pointer integrity.** A claim cited to a figure or table must be visible
-   there. *Paper A: "stable across seasons" cited to a figure in which the gap widens after 2016.*
+   there. *Paper A: "stable across seasons" cited to a figure in which the gap widens in later seasons.*
 9. **Design constants.** Every fixed constant (blend weight, prior strength,
    sigma, de-vig method) gets a source, a reason, or a sensitivity check.
    Compared model families get the same knobs tuned.

@@ -27,7 +27,7 @@ paper" held for nobody but the author.
 6. **Monte Carlo error is below printed precision.** Estimate the Monte Carlo
    SE of each printed bootstrap or simulation quantity (the SD over 10 or more
    seeds, or raise B until the quantile SE is known). It must be under half a
-   unit of the last printed digit; otherwise drop a digit or raise B. *Paper A's 5-decimal interval endpoints moved by 1–2e-5.*
+   unit of the last printed digit; otherwise drop a digit or raise B. *Paper A's last printed digit of its interval endpoints moved between seeds.*
 7. **Known-effect simulation.** Every estimator and interval method the abstract
    relies on has a committed simulation. It recovers a planted effect, and its
    null coverage matches its nominal level. The output is checked into

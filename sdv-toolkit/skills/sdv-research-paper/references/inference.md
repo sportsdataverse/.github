@@ -11,13 +11,13 @@ On games nested in seasons and teams that misleads; ignore those defaults.
 ## Checks (each one a FAIL)
 
 1. **One cluster unit.** Every printed t, p and SE uses the same resampling or
-   cluster unit as the paper's intervals. *Paper A: abstract t = 2.49 used
-   unclustered SEs (`_common.py`); season-clustered t = 1.87, p = 0.08.*
+   cluster unit as the paper's intervals. *Paper A: the abstract's t used
+   unclustered SEs; with season clustering it was no longer significant.*
 2. **Cluster ≥ shared state.** The resample unit is at or above the level
    where model state or conditions are shared: season for a season-carried
    filter or rating, game for play-level work. A limitation that calls the
    finer interval "slightly narrow" must cite the measured SE ratio across
-   candidate units. *Paper A: season clustering widened SEs 11–43%.*
+   candidate units. *Paper A: season clustering widened SEs materially.*
    **With few clusters (under about 15 seasons),** the cluster-bootstrap
    percentile interval under-covers, and row-level inference over-rejects.
    Neither is valid, and taking the wider of the two carries no coverage
@@ -34,16 +34,16 @@ On games nested in seasons and teams that misleads; ignore those defaults.
    support a conclusion about points or money. *Paper B: bounded on ρ, but in
    points the line could still be 0.69 worse, twice the best rater's whole gap.*
 4. **Holdout power.** A holdout sign flip or "did not replicate" is reported
-   with the holdout's power for the in-sample effect. *Paper A: MDE was 5.9×
-   the in-sample effect, power ~8%, and a sign flip had a 32% chance even if
-   the effect were real.*
+   with the holdout's power for the in-sample effect. *Paper A: the MDE was
+   several times the in-sample effect, so the holdout had little power and a
+   sign flip was likely even if the effect were real.*
 5. **Calibration is tested.** "Well calibrated" requires the calibration
    error (quantile bins) to be compared with its distribution under simulated
    perfect calibration. "Discrimination, not calibration" requires the Brier
    reliability/resolution decomposition. *Paper A: in both leagues the market's ECE
-   (0.024) exceeded the null 95th percentile (0.014 / 0.019).*
+   exceeded the null 95th percentile.*
 6. **Bounds are bounds.** No point estimate is phrased as a bound ("at most
-   18%"); every ratio or share gets an interval (that 18% ran ~10–26%).
+   N%"); every ratio or share gets an interval.
 7. **Interval label.** Each interval states level, method and resample unit
    where it first appears, and in the abstract.
 8. **Differences get intervals.** A comparison of two estimates prints an
@@ -72,8 +72,8 @@ On games nested in seasons and teams that misleads; ignore those defaults.
     seasons (k = holdout length), (ii) the trend's extrapolation, and (iii) a
     change in benchmark composition (`benchmark.md` check 1). *Paper A credited
     the holdout widening to picking the best of many configurations, but four
-    blind reviewers found the gap already that wide in 2017–21. Measured, the
-    selection effect was about 0.0003.*
+    blind reviewers found the gap already that wide in the last tune seasons.
+    Measured, the selection effect was small.*
 13. **Calibration has more than one number.** Report calibration slope (and
     intercept) or the Brier reliability term with an interval, alongside ECE.
     ECE depends on how predictions are binned; slope does not.

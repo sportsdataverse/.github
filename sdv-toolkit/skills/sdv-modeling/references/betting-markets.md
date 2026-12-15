@@ -123,21 +123,11 @@ price, de-vig the market (§1), and compare with a paired, game-clustered test.
 
 **Real citation.** The win-expectancy bake-off (sdv-py, 2026-08-07) did this on a
 like-for-like slice, and paper A of `sdv-research-paper` (the closing-line study)
-re-ran it on identical model-vs-line games, 9,891 CFB as the line archive has
-grown, with a 2022–2025 holdout scored on 2026-10-01 (the second look for CFB, since
-an August development run had scored it; the first for the NFL). Its numbers
-replace the bake-off's first cut. Tune window (CFB 2006–2021, NFL 1999–2021): the
-best open model scored CFB **0.1712 Brier vs closing line 0.1664** on **9,891
-games** (gap 0.0048, 95% season-week cluster bootstrap [0.0036, 0.0063]) and NFL
-**0.2197 vs 0.2128** on 6,125 games (gap 0.0069 [0.0050, 0.0089]); the August
-champion itself re-runs at 0.1718 / 0.2200 on the same games. Holdout: CFB 0.1861
-vs 0.1787 on 3,129 games (gap 0.0074 [0.0044, 0.0104]), NFL 0.2231 vs 0.2103 on
-1,136 games (gap 0.0128 [0.0087, 0.0173]). The holdout gaps sit above the pooled
-tune gaps but below the 2020–21 tune gaps (0.0084 / 0.0157), so the gap was already
-rising before the holdout; fewer books per CFB game from 2020 is one rival
-explanation (`sdv-research-paper` `benchmark.md` check 1), which the paper does not
-separate from the others. No interval reaches zero: **close to the market, not
-better than it** — the typical honest outcome for a public-data model. CFB pregame
+re-ran it on identical model-vs-line games with a held-out set of later seasons.
+In both CFB and the NFL the best open model trails the de-vigged closing line by a
+small Brier margin, the gap holds on the holdout, and no interval reaches zero:
+**close to the market, not better than it** — the typical honest outcome for a
+public-data model. Exact figures follow the paper's publication. CFB pregame
 margin tells the same story in MAE: 15.14 → 12.97 against a **12.27** market
 ceiling (`metrics-and-gates.md`).
 
@@ -353,8 +343,8 @@ as-of line timing, placeholder odds, or CLV as a gate.
 ## Provenance
 
 The ecosystem citations are this project's own: the win-expectancy bake-off
-(sdv-py, 2026-08-07) and its re-run in paper A (values from that paper's traced
-numbers file), CFB higher-order models, sdv-py's CFB odds cascade and
+(sdv-py, 2026-08-07) and its re-run in paper A (figures withheld until that paper
+is published), CFB higher-order models, sdv-py's CFB odds cascade and
 `odds_source` provenance, and the 2026-09-01 model-writeup improvements program.
 The de-vig methods are standard: multiplicative and additive normalization; the
 power method; and Shin, H. S. (1993), "Measuring the incidence of insider trading
