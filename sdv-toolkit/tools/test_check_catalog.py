@@ -8,8 +8,17 @@ import unittest
 import check_catalog
 
 
-def build(root: pathlib.Path, skills, agents, catalog) -> None:
-    """Create a fake toolkit tree plus a catalog.json."""
+def build(root: pathlib.Path, skills, agents, catalog, plugin_version="1.2.3") -> None:
+    """Create a fake toolkit tree plus a catalog.json and plugin.json.
+
+    The catalog gets plugin_version unless it already names its own version.
+    """
+    catalog = {"version": plugin_version, **catalog}
+    (root / ".claude-plugin").mkdir(parents=True, exist_ok=True)
+    (root / ".claude-plugin" / "plugin.json").write_text(
+        json.dumps({"name": "sdv-toolkit", "version": plugin_version}),
+        encoding="utf-8",
+    )
     for name in skills:
         d = root / "skills" / name
         d.mkdir(parents=True)
@@ -28,6 +37,45 @@ def build(root: pathlib.Path, skills, agents, catalog) -> None:
 
 def entry(name, kind):
     return {"name": name, "kind": kind, "purpose": "p", "archetypes": ["sdv-py"]}
+
+
+class CatalogVersionTest(unittest.TestCase):
+    """catalog.json's version follows .claude-plugin/plugin.json's."""
+
+    def problems(self, catalog, plugin_version="1.2.3", plugin_json=True):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            build(root, [], [], catalog, plugin_version)
+            if not plugin_json:
+                (root / ".claude-plugin" / "plugin.json").unlink()
+            return check_catalog.check(root)
+
+    def test_matching_versions_pass(self):
+        self.assertEqual(self.problems({"entries": []}), [])
+
+    def test_lagging_catalog_version_fails(self):
+        problems = self.problems({"version": "0.11.0", "entries": []}, "0.31.1")
+        self.assertTrue(
+            any("'0.11.0'" in p and "'0.31.1'" in p for p in problems), problems
+        )
+
+    def test_missing_catalog_version_fails(self):
+        problems = self.problems({"version": None, "entries": []})
+        self.assertTrue(
+            any("catalog.json version None" in p for p in problems), problems
+        )
+
+    def test_missing_plugin_json_fails(self):
+        problems = self.problems({"entries": []}, plugin_json=False)
+        self.assertTrue(any("plugin.json" in p for p in problems), problems)
+
+    def test_the_shipped_tree_is_in_step(self):
+        root = pathlib.Path(__file__).resolve().parent.parent
+        catalog = json.loads((root / "catalog.json").read_text(encoding="utf-8"))
+        plugin = json.loads(
+            (root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(catalog["version"], plugin["version"])
 
 
 class CheckCatalogTest(unittest.TestCase):

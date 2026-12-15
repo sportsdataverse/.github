@@ -75,6 +75,35 @@ class BumpTest(unittest.TestCase):
             self._bump("1.2")
 
 
+CATALOG = (
+    b'{\n  "version": "0.11.0",\n  "entries": [{"name": "x", "version": "9.9.9"}]\n}\n'
+)
+
+
+class BumpReleaseTest(unittest.TestCase):
+    def test_sets_a_lagging_catalog_to_the_new_plugin_version(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            plugin = _write(Path(tmp) / "plugin.json", PLUGIN)
+            catalog = _write(Path(tmp) / "catalog.json", CATALOG)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(
+                    release.bump_release(plugin, catalog, "minor"), "0.19.0"
+                )
+            self.assertEqual(plugin.read_bytes(), PLUGIN.replace(b"0.18.2", b"0.19.0"))
+            self.assertEqual(
+                catalog.read_bytes(), CATALOG.replace(b"0.11.0", b"0.19.0")
+            )
+
+    def test_bad_spec_changes_neither_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            plugin = _write(Path(tmp) / "plugin.json", PLUGIN)
+            catalog = _write(Path(tmp) / "catalog.json", CATALOG)
+            with self.assertRaises(ValueError):
+                release.bump_release(plugin, catalog, "1.2")
+            self.assertEqual(plugin.read_bytes(), PLUGIN)
+            self.assertEqual(catalog.read_bytes(), CATALOG)
+
+
 class RestoreCrlfTest(unittest.TestCase):
     def test_restores_crlf_indexed_file_and_leaves_lf_file(self):
         with tempfile.TemporaryDirectory() as tmp:

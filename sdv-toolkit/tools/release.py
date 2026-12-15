@@ -11,7 +11,7 @@ dest checkout tracks. Tool state (.git/, .venv/, .omc/, __pycache__/,
 the mirror are never touched.
 
 Subcommands (run from sdv-toolkit/):
-  bump (patch|minor|major|X.Y.Z)   rewrite plugin.json's version only
+  bump (patch|minor|major|X.Y.Z)   rewrite plugin.json's version, and catalog.json's to match
   render                           tools/render.py, then restore CRLF
   check                            catalog, render --check, tools + hooks tests
   mirror --dest DIR [--dry-run] [--allow-non-git]
@@ -35,6 +35,7 @@ from typing import Callable
 TOOLKIT = Path(__file__).resolve().parents[1]
 REPO = TOOLKIT.parent
 PLUGIN_JSON = TOOLKIT / ".claude-plugin" / "plugin.json"
+CATALOG_JSON = TOOLKIT / "catalog.json"
 EXCLUDED_DIRS = {
     ".git",
     ".venv",
@@ -72,7 +73,14 @@ def bump(path: Path, spec: str) -> str:
         raise ValueError("no top-level x.y.z version found in %s" % path)
     new = next_version(old, spec)
     path.write_bytes(data[: m.start(2)] + new.encode() + data[m.end(2) :])
-    print("%s -> %s" % (old, new))
+    print("%s: %s -> %s" % (path.name, old, new))
+    return new
+
+
+def bump_release(plugin: Path, catalog: Path, spec: str) -> str:
+    """Bump plugin.json, then set catalog.json's version to the same release."""
+    new = bump(plugin, spec)  # a bad spec raises here, before either file changes
+    bump(catalog, new)
     return new
 
 
@@ -428,7 +436,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if args.cmd == "bump":
-            bump(PLUGIN_JSON, args.spec)
+            bump_release(PLUGIN_JSON, CATALOG_JSON, args.spec)
         elif args.cmd == "render":
             for rel in restore_crlf(REPO, _run_render):
                 print("restored CRLF: %s" % rel)
