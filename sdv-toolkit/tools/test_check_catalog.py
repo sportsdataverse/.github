@@ -128,6 +128,17 @@ class CatalogVersionTest(unittest.TestCase):
             problems = self.problems({"entries": entries})
             self.assertIn(expected, problems, entries)
 
+    def test_a_bad_name_still_gets_its_field_checks(self):
+        for name in (["a"], {"a": 1}, 5):
+            problems = self.problems({"entries": [{"name": name, "kind": "loop"}]})
+            self.assertIn("entry 0: name %r is not a string" % (name,), problems)
+            self.assertTrue(any("missing required field 'purpose'" in p for p in problems), problems)
+
+    def test_a_null_name_is_a_missing_field_not_a_type_error(self):
+        problems = self.problems({"entries": [{"name": None, "kind": "skill"}]})
+        self.assertTrue(any("missing required field 'name'" in p for p in problems), problems)
+        self.assertFalse(any("is not a string" in p for p in problems), problems)
+
     def test_unreadable_catalog_json_is_a_problem_not_a_crash(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)

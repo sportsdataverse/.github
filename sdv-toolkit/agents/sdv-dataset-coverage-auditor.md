@@ -176,10 +176,11 @@ That half alone gives `present`/`missing` for "the key exists with *a* column li
 parquet. Fetch only a GitHub release asset, by owner/repo, tag and file name parsed from the
 loader's `https://github.com/<owner>/<repo>/releases/download/<tag>/<file>` URL (any other URL
 form, or `gh` not logged in: leave the half `unverifiable-offline`). With
-`D=$(mktemp -d); command -v cygpath >/dev/null && D=$(cygpath -m "$D")` (a `C:/...` path on Windows, so
+in one shell call, `D=$(mktemp -d); trap 'rm -rf "$D"' EXIT; if command -v cygpath >/dev/null; then D=$(cygpath -m "$D"); fi`
+(a `C:/...` path on Windows, so
 `gh` and `polars` see the same folder), run
 `gh release download <tag> -R <owner>/<repo> -p <file> -D "$D" --clobber`, then
-`polars --format csv -c "DESCRIBE '$D/<file>'"`, then `rm -rf "$D"` (polars CLI, `sdv-polars`
+`polars --format csv -c "DESCRIBE '$D/<file>'"`; the trap removes `$D` even when a step fails (polars CLI, `sdv-polars`
 `references/polars_cli.md`), comparing column names only (DESCRIBE prints SQL types, the key
 lists polars dtypes). The download is the whole file; for a large asset read only the footer
 with the fsspec route in `sdv-polars` SKILL.md, on the URL rebuilt from those same parsed
