@@ -96,9 +96,10 @@ feed bots). **ClaudeCowork `cmsac-2026/`** (authored Quarto papers). Model write
 ## Toolkit (`sportsdataverse/.github`) and dotfiles
 
 - **TK-1** `[blocker]` A change to skills, agents or hooks bumps
-  `sdv-toolkit/.claude-plugin/plugin.json` `version` (`release.py bump` sets `catalog.json`'s to match), adds/updates the `catalog.json`
-  row, and re-renders (`python tools/render.py`) so `check_catalog.py .` and
-  `render.py --check` pass. `README.md` and `marketplace.json` are CRLF in the index —
+  `sdv-toolkit/.claude-plugin/plugin.json` `version` (`release.py bump` sets
+  `catalog.json`'s to match), adds/updates the `catalog.json` row, and re-renders
+  (`python tools/render.py`) so `check_catalog.py .` and `render.py --check` pass.
+  `README.md` and `marketplace.json` are CRLF in the index —
   a Linux re-render that flips them to LF is unrelated churn (**U-GIT-5**).
 - **TK-2** `[major]` Mirror discipline: the org repo lands first, then
   `dotfiles:claude/plugins/sdv-toolkit/` mirrors the released version (compare with

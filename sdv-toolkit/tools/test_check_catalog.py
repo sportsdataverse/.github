@@ -59,7 +59,17 @@ class CatalogVersionTest(unittest.TestCase):
             any("'0.11.0'" in p and "'0.31.1'" in p for p in problems), problems
         )
 
-    def test_missing_catalog_version_fails(self):
+    def test_plugin_json_that_is_not_an_object_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            build(root, [], [], {"entries": []})
+            (root / ".claude-plugin" / "plugin.json").write_text("[]", encoding="utf-8")
+            problems = check_catalog.check(root)
+        self.assertTrue(
+            any("plugin.json version None" in p for p in problems), problems
+        )
+
+    def test_null_catalog_version_fails(self):
         problems = self.problems({"version": None, "entries": []})
         self.assertTrue(
             any("catalog.json version None" in p for p in problems), problems

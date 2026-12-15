@@ -113,6 +113,17 @@ class BumpReleaseTest(unittest.TestCase):
             self.assertEqual(plugin.read_bytes(), PLUGIN)
             self.assertEqual(catalog.read_bytes(), bare)
 
+    def test_cli_bump_sets_both_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            plugin = _write(Path(tmp) / "plugin.json", PLUGIN)
+            catalog = _write(Path(tmp) / "catalog.json", CATALOG)
+            with mock.patch.object(release, "PLUGIN_JSON", plugin), mock.patch.object(
+                release, "CATALOG_JSON", catalog
+            ), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(release.main(["bump", "patch"]), 0)
+            self.assertEqual(plugin.read_bytes(), PLUGIN.replace(b"0.18.2", b"0.18.3"))
+            self.assertEqual(catalog.read_bytes(), CATALOG.replace(b"0.11.0", b"0.18.3"))
+
 
 class RestoreCrlfTest(unittest.TestCase):
     def test_restores_crlf_indexed_file_and_leaves_lf_file(self):

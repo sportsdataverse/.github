@@ -98,7 +98,7 @@ check for hooks, only the catalog row.
 
 Nothing takes effect until the org repo and its dotfiles mirror are both updated, the installed plugin is
 updated, and the session restarts. `tools/release.py` does the mechanical part and knows the traps. The org copy
-of `plugin.json`, `README.md` and `marketplace.json` is CRLF, while `render.py` writes LF. The dotfiles mirror is
+of `README.md` and `marketplace.json` is CRLF, while `render.py` writes LF. The dotfiles mirror is
 `eol=lf`. Hooks drop `.omc/` and cache dirs into the tree. Never `cp -r` the tree.
 
 Run from `sdv-toolkit/` on a branch of the org checkout (droplet `/mnt/sdv_repos/sportsdataverse-org`, Windows

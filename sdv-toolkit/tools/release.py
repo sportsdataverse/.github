@@ -2,7 +2,7 @@
 """Release and mirror helper for the sdv-toolkit plugin.
 
 Line-ending rules: files the org repo's index stores as CRLF (README.md,
-plugin.json, marketplace.json, ...) stay CRLF after a render; the dotfiles
+marketplace.json, ...) stay CRLF after a render; the dotfiles
 mirror is LF (its .gitattributes forces eol=lf). A file is text when it
 decodes as UTF-8 and has no NUL byte; binaries are copied as-is. The mirror
 source is the git-tracked files under sdv-toolkit/; it deletes only files the
@@ -461,7 +461,7 @@ def main(argv: list[str] | None = None) -> int:
             return verify(TOOLKIT, args.dest)
         else:
             print(next_steps(args.dotfiles))
-    except ValueError as e:
+    except (ValueError, OSError) as e:
         sys.stderr.write("release.py: %s\n" % e)
         return 2
     except subprocess.CalledProcessError as e:
