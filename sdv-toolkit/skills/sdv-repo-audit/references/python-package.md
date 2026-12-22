@@ -125,6 +125,7 @@ PyPI JSON `info.summary`, live pages (WebFetch), `docs/docs/**` front matter,
 
 | Check | How |
 |---|---|
+| README standard | `python <skill-dir>/scripts/check_readme.py --repo-dir "$W" --slug o/r` (`sdv-conventions/references/readme.md`); a "could not check" WARN is your network, not a finding |
 | README header | badges resolve and agree (two coverage badges with different numbers), logo URL not on a `master` branch or 1 MB+, no HTML in the TOC, no orphan sentences |
 | Repo About box | description says what it is in one line; topics present; homepage set |
 | Home page | install line, a code sample, a value statement above the fold, not just a wall of links |

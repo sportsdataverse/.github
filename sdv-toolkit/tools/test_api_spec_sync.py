@@ -59,6 +59,7 @@ class UpstreamVersion(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual((out["tag"], out["version"], out["releases"]), ("v1.34.0", "1.34.0", "true"))
         self.assertIn("https://github.com/CFBD/cbb-api/releases/tag/v1.34.0", out["link"])
+        self.assertIn("api repos/CFBD/cbb-api/releases/latest", (tmp / "gh.calls").read_text())
         self.assertFalse((tmp / "curl.calls").exists())
 
     def test_hidden_releases_fall_back_to_the_official_client(self):

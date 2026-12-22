@@ -16,19 +16,33 @@ import argparse
 import json
 import re
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
 
-def http_ok(url: str) -> bool:
+def http_ok(url: str) -> bool | None:
+    """True on 200, False when the server says it is not there, None when we could not tell.
+
+    A blocked host or a timeout must not read as "no backing", or the check asks for a
+    correct badge to be removed.
+    """
     try:
         req = urllib.request.Request(
             url, method="HEAD", headers={"User-Agent": "sdv-readme-check"}
         )
         with urllib.request.urlopen(req, timeout=20) as r:
             return r.status == 200
+    except urllib.error.HTTPError as e:
+        return False if e.code in (404, 410) else None
     except Exception:
-        return False
+        return None
+
+
+def any_ok(urls) -> bool | None:
+    """http_ok over several candidates: one hit wins, and unknown beats "not there"."""
+    seen = [http_ok(u) for u in urls]
+    return True if True in seen else None if None in seen else False
 
 
 COMBINED_SHEETS = [
@@ -40,10 +54,21 @@ def combined_sheets(pkg: str) -> list[str]:
     return [n for n in COMBINED_SHEETS if pkg in n.split("-")]
 
 
-def runiverse_pkgs() -> set[str]:
+def has_coc(repo: Path) -> bool:
+    return any(
+        (repo / d / f).exists()
+        for d in (".", ".github")
+        for f in ("CODE_OF_CONDUCT.md", "CODE-OF-CONDUCT.md")
+    )
+
+
+def in_runiverse(pkg: str) -> bool | None:
     url = "https://sportsdataverse.r-universe.dev/api/packages"
-    with urllib.request.urlopen(url, timeout=30) as r:
-        return {p["Package"] for p in json.load(r)}
+    try:
+        with urllib.request.urlopen(url, timeout=30) as r:
+            return pkg in {p["Package"] for p in json.load(r)}
+    except OSError:
+        return None
 
 
 def description(repo: Path) -> dict[str, str]:
@@ -91,17 +116,19 @@ REQUIRED_ORDER = [
 ]
 
 
-def check_file(path: Path, ctx: dict) -> tuple[list[str], list[str], list[str]]:
-    errs: list[str] = []
-    warns: list[str] = []
-    text = path.read_text(encoding="utf-8")
-    name = path.name
-    pkg, slug = ctx["pkg"], ctx["slug"]
+COMMUNITY_BADGES = {
+    "License": ("License", True),
+    "Contributors": ("Contributors", True),
+    "GitHub stars": ("GitHub stars", True),
+    "X Follow": (r"x follow|twitter follow", True),
+}
 
-    lines = text.splitlines()
+
+def headings(text: str) -> list[tuple[int, str]]:
+    """(level, text) of every # and ## heading outside code fences."""
     in_fence = False
     heads: list[tuple[int, str]] = []
-    for ln in lines:
+    for ln in text.splitlines():
         if ln.lstrip().startswith("```"):
             in_fence = not in_fence
             continue
@@ -110,9 +137,17 @@ def check_file(path: Path, ctx: dict) -> tuple[list[str], list[str], list[str]]:
         m = re.match(r"^(#{1,2}) (.*)$", ln)
         if m:
             heads.append((len(m.group(1)), m.group(2).strip()))
+    return heads
 
-    if not heads or heads[0][0] != 1 or not heads[0][1].startswith(f"**{pkg}**"):
-        errs.append(f"{name}: first heading must be '# **{pkg}**'")
+
+def check_headings(
+    name: str, title: str, heads: list[tuple[int, str]]
+) -> tuple[list[str], list[str]]:
+    """H1 title and logo, and every heading bold."""
+    errs: list[str] = []
+    warns: list[str] = []
+    if not heads or heads[0][0] != 1 or not heads[0][1].startswith(f"**{title}**"):
+        errs.append(f"{name}: first heading must be '# **{title}**'")
     elif "<img" not in heads[0][1]:
         warns.append(f"{name}: H1 has no logo image")
     elif not re.search(r"<img[^>]*\balt=", heads[0][1]):
@@ -122,19 +157,20 @@ def check_file(path: Path, ctx: dict) -> tuple[list[str], list[str], list[str]]:
     for lvl, h in heads:
         if not h.startswith("**"):
             errs.append(f"{name}: heading not bold: {'#' * lvl} {h[:60]}")
+    return errs, warns
 
-    # section order (## only)
-    h2 = [
+
+def h2_titles(heads: list[tuple[int, str]]) -> list[str]:
+    return [
         re.sub(r"[*`]|\[([^\]]*)\]\([^)]*\)", r"\1", h).strip().lower()
         for lvl, h in heads
         if lvl == 2
     ]
-    want = [
-        (label, rx)
-        for label, rx in REQUIRED_ORDER
-        if not (label == "Cheat sheet" and not ctx["cheatsheet"])
-        and not (label == "Code of Conduct" and not ctx["coc"])
-    ]
+
+
+def check_order(name: str, h2: list[str], want: list[tuple[str, str]]) -> list[str]:
+    """Every wanted section exists, and they come in this order."""
+    errs: list[str] = []
     pos = []
     for label, rx in want:
         idx = next(
@@ -153,50 +189,44 @@ def check_file(path: Path, ctx: dict) -> tuple[list[str], list[str], list[str]]:
     ordered = [label for _, label in sorted(pos)]
     if found != ordered:
         errs.append(f"{name}: sections out of order: {ordered} (want {found})")
-    if ctx["cheatsheet"] is False and any(re.fullmatch(r"cheat ?sheet", h) for h in h2):
-        errs.append(
-            f"{name}: Cheat sheet section but sportsdataverse.org/cheatsheets/{pkg}.pdf is not live"
-        )
+    return errs
 
-    # badges
+
+def badge_alts(name: str, text: str) -> tuple[list[str], list[str]]:
+    """(errors, alt text of each badge in the badges block)."""
     m = re.search(r"<!-- badges: start -->(.*?)<!-- badges: end -->", text, flags=re.S)
     if not m:
-        errs.append(f"{name}: no <!-- badges: start/end --> block")
-        block = ""
-    else:
-        block = re.sub(r"<!--.*?-->", "", m.group(1), flags=re.S)
-    alts = [re.sub(r"\s+", " ", a) for a in re.findall(r"\[!\[([^\]]*)\]", block)]
-    has = lambda rx: any(re.search(rx, a, flags=re.I) for a in alts)  # noqa: E731
-    expect = {
-        "CRAN version": ctx["cran"],
-        "CRAN downloads": ctx["cran"],
-        "R-universe": ctx["runiverse"],
-        "Version-Number": True,
-        "R-CMD-check": ctx["wf_check"],
-        "Codecov": ctx["wf_cov"],
-        "pkgdown": ctx["wf_pkgdown"],
-        "License": True,
-        "Contributors": True,
-        "GitHub stars": True,
-        "X Follow": True,
-    }
-    for badge, needed in expect.items():
-        rx = {
-            "X Follow": r"x follow|twitter follow",
-            # self-hosted shields endpoint badge where Codecov can't be set up (baseballr)
-            "Codecov": r"^(codecov|coverage)$",
-        }.get(badge, re.escape(badge))
-        if needed and not has(rx):
-            errs.append(f"{name}: missing badge '{badge}'")
-        if not needed and has(rx):
-            errs.append(f"{name}: badge '{badge}' has no backing - remove it")
-    stage = "stable" if ctx["major"] >= 1 else "experimental"
-    if not has(rf"lifecycle:? ?{stage}"):
-        errs.append(
-            f"{name}: missing badge 'Lifecycle: {stage}' (version {ctx['version']})"
-        )
+        return [f"{name}: no <!-- badges: start/end --> block"], []
+    block = re.sub(r"<!--.*?-->", "", m.group(1), flags=re.S)
+    return [], [re.sub(r"\s+", " ", a) for a in re.findall(r"\[!\[([^\]]*)\]", block)]
 
-    # links / text
+
+def check_badges(
+    name: str, alts: list[str], expect: dict[str, tuple[str, bool | None]]
+) -> tuple[list[str], list[str]]:
+    """`expect` maps a badge to (alt-text regex, is its backing there); None = could not tell."""
+    errs: list[str] = []
+    warns: list[str] = []
+    for badge, (rx, needed) in expect.items():
+        has = any(re.search(rx, a, flags=re.I) for a in alts)
+        if needed is None:
+            warns.append(f"{name}: could not check what backs the '{badge}' badge")
+        elif needed and not has:
+            errs.append(f"{name}: missing badge '{badge}'")
+        elif not needed and has:
+            errs.append(f"{name}: badge '{badge}' has no backing - remove it")
+    return errs, warns
+
+
+def check_lifecycle(name: str, alts: list[str], version: str, major: int) -> list[str]:
+    stage = "stable" if major >= 1 else "experimental"
+    if any(re.search(rf"lifecycle:? ?{stage}", a, flags=re.I) for a in alts):
+        return []
+    return [f"{name}: missing badge 'Lifecycle: {stage}' (version {version})"]
+
+
+def check_links(name: str, text: str) -> list[str]:
+    errs: list[str] = []
     if re.search(r"https?://(www\.)?twitter\.com", text):
         errs.append(f"{name}: twitter.com link(s) - use x.com")
     if re.search(r"\bon Twitter\b", text):
@@ -205,6 +235,71 @@ def check_file(path: Path, ctx: dict) -> tuple[list[str], list[str], list[str]]:
         errs.append(
             f"{name}: /stargazers link - link the repo root (stargazers 404s logged out)"
         )
+    return errs
+
+
+def check_authors(name: str, text: str, families: list[str], source: str) -> list[str]:
+    auth = re.search(
+        r"^## \*\*Our Authors\*\*(.*?)(?=^## |\Z)", text, flags=re.S | re.M
+    )
+    if not auth:
+        return []
+    return [
+        f"{name}: {source} author '{fam}' not in Our Authors"
+        for fam in families
+        if fam.lower() not in auth.group(1).lower()
+    ]
+
+
+def check_file(path: Path, ctx: dict) -> tuple[list[str], list[str], list[str]]:
+    text = path.read_text(encoding="utf-8")
+    name = path.name
+    pkg = ctx["pkg"]
+    heads = headings(text)
+    errs, warns = check_headings(name, pkg, heads)
+
+    # section order (## only)
+    h2 = h2_titles(heads)
+    errs += check_order(
+        name,
+        h2,
+        [
+            (label, rx)
+            for label, rx in REQUIRED_ORDER
+            if not (label == "Cheat sheet" and not ctx["cheatsheet"])
+            and not (label == "Code of Conduct" and not ctx["coc"])
+        ],
+    )
+    if ctx["cheatsheet"] is False and any(re.fullmatch(r"cheat ?sheet", h) for h in h2):
+        errs.append(
+            f"{name}: Cheat sheet section but sportsdataverse.org/cheatsheets/{pkg}.pdf is not live"
+        )
+    if ctx["cheatsheet"] is None:
+        warns.append(f"{name}: could not check for a cheat sheet")
+
+    # badges
+    e, alts = badge_alts(name, text)
+    errs += e
+    e, w = check_badges(
+        name,
+        alts,
+        {
+            "CRAN version": ("CRAN version", ctx["cran"]),
+            "CRAN downloads": ("CRAN downloads", ctx["cran"]),
+            "R-universe": (r"R\-universe", ctx["runiverse"]),
+            "Version-Number": (r"Version\-Number", True),
+            "R-CMD-check": (r"R\-CMD\-check", ctx["wf_check"]),
+            # self-hosted shields endpoint badge where Codecov can't be set up (baseballr)
+            "Codecov": (r"^(codecov|coverage)$", ctx["wf_cov"]),
+            "pkgdown": ("pkgdown", ctx["wf_pkgdown"]),
+            **COMMUNITY_BADGES,
+        },
+    )
+    errs += e
+    warns += w
+    errs += check_lifecycle(name, alts, ctx["version"], ctx["major"])
+
+    errs += check_links(name, text)
 
     # installation
     inst = re.search(r"^## \*\*Installation\*\*(.*?)(?=^## )", text, flags=re.S | re.M)
@@ -224,12 +319,7 @@ def check_file(path: Path, ctx: dict) -> tuple[list[str], list[str], list[str]]:
                 f"{name}: remotes::install_github() fallback without installing remotes first"
             )
 
-    # authors
-    auth = re.search(r"^## \*\*Our Authors\*\*(.*?)(?=^## )", text, flags=re.S | re.M)
-    if auth:
-        for fam in ctx["aut"]:
-            if fam.lower() not in auth.group(1).lower():
-                warns.append(f"{name}: DESCRIPTION author '{fam}' not in Our Authors")
+    warns += check_authors(name, text, ctx["aut"], "DESCRIPTION")
 
     return errs, warns, [f"{'#' * l} {h}" for l, h in heads]
 
@@ -256,22 +346,18 @@ def main() -> int:
         "version": version,
         "major": int(re.match(r"\d+", version).group()),
         "cran": http_ok(f"https://crandb.r-pkg.org/{pkg}"),
-        "runiverse": pkg in runiverse_pkgs(),
+        "runiverse": in_runiverse(pkg),
         "wf_check": bool({"R-CMD-check.yaml", "R-CMD-check.yml"} & names),
         "wf_cov": bool({"test-coverage.yaml", "test-coverage.yml"} & names)
         or a.pending_coverage,
         "wf_pkgdown": bool({"pkgdown.yaml", "pkgdown.yml"} & names),
         # the PDF may be named after the package, the repo (sportsdataverse-R.pdf), or be a
         # combined sheet naming the package (cfbplotR-cfb4th-cfbseedR.pdf)
-        "cheatsheet": any(
-            http_ok(f"https://sportsdataverse.org/cheatsheets/{n}.pdf")
+        "cheatsheet": any_ok(
+            f"https://sportsdataverse.org/cheatsheets/{n}.pdf"
             for n in {pkg, a.slug.split("/")[1], *combined_sheets(pkg)}
         ),
-        "coc": any(
-            (repo / d / f).exists()
-            for d in (".", ".github")
-            for f in ("CODE_OF_CONDUCT.md", "CODE-OF-CONDUCT.md")
-        ),
+        "coc": has_coc(repo),
         "aut": aut_families(desc.get("Authors@R", "")),
     }
     print(

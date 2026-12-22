@@ -87,10 +87,18 @@ to this standard and pass `sdv-repo-audit/scripts/check_r_readme.py`; use it, no
 
 ## Checking a README
 
-`python <sdv-repo-audit>/scripts/check_r_readme.py --repo-dir <clone> --slug <owner/repo>`
-(R packages; `--pending-coverage` while the coverage workflow is still in an open PR). It
-resolves every badge's backing live (CRAN, R-universe, workflows, cheat sheet, CoC) and
-checks heading boldness and order, the badge set in both directions, install lines, authors
-vs DESCRIPTION, `twitter.com`, `/stargazers`, logo alt text, and Rmd/md heading parity.
+- **R packages:** `python <sdv-repo-audit>/scripts/check_r_readme.py --repo-dir <clone> --slug <owner/repo>`
+  (`--pending-coverage` while the coverage workflow is still in an open PR).
+- **Every other archetype:** `python <sdv-repo-audit>/scripts/check_readme.py --repo-dir <clone> --slug <owner/repo>`.
+  It guesses producer (`*-raw` / `*-data`), python or js; pass `--archetype app` or `service` for
+  the rest. Producers are also checked for the mermaid diagram and the three generated blocks,
+  and every non-R README for links to missing workflows, local paths and ledger ids.
+
+Both resolve every badge's backing live (registries, workflow files, cheat sheet, CoC) and check
+heading boldness and order, the badge set in both directions, install lines, authors vs the
+package metadata, `twitter.com`, `/stargazers` and logo alt text; the R one also compares the
+Rmd and md headings. "could not check" is a WARN about your network, not a finding: re-run it
+where the host is reachable. sportsdataverse-js passed on 2026-12-22; producers had not been
+brought to the standard yet.
 Run it from a fresh clone of the pushed branch before merging; do not trust an agent's
 "PASS".
