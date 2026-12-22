@@ -78,6 +78,7 @@ Rank: live home → top pages by nav order → a deep page (game, team, referenc
 |---|---|
 | Metadata | `<title>`, meta description, canonical URL, og:image / twitter card on the BUILT HTML (WebFetch the live page, not the source), favicon |
 | Lighthouse-level basics | images have alt text and dimensions, headings in order, link text not "click here", no layout-shifting hero |
+| README standard | `python <skill-dir>/scripts/check_readme.py --repo-dir "$W" --slug o/r --archetype app` (`sdv-conventions/references/readme.md`); a "could not check" WARN is your network, not a finding |
 | Screenshots | README and docs screenshots match the current UI (a renamed nav item or old theme is stale) |
 | Analytics and privacy | which analytics run (Vercel, Plausible, GA), and whether a privacy note or cookie notice says so |
 | 404 and robots | custom 404; `robots.txt` and `sitemap.xml` live and current |

@@ -482,7 +482,7 @@ def splice(readme: str, block: str) -> str:
         tail = readme[readme.index(END) + len(END) :]
         return head + block + tail
     sep = "" if readme.endswith("\n\n") else ("\n" if readme.endswith("\n") else "\n\n")
-    return f"{readme}{sep}## Automation & status\n\n{block}\n"
+    return f"{readme}{sep}## **Automation & status**\n\n{block}\n"
 
 
 def committed_block(readme: str) -> str | None:

@@ -66,6 +66,7 @@ budget, and the auditor has no agent tool. Record its verdict per tag, then chec
 
 | Check | How |
 |---|---|
+| README standard | `python <skill-dir>/scripts/check_readme.py --repo-dir "$W" --slug o/r` (`sdv-conventions/references/readme.md`); a "could not check" WARN is your network, not a finding |
 | README header | one line on what is published, where, how often; badges resolve |
 | Repo About box | description and topics (`gh repo view o/r --json description,repositoryTopics`) |
 | Leaked internals | `leaks` probe on README/docs only. `/mnt/sdv_repos` and droplet paths are legitimate in a runbook marked maintainers-only; flag them in the README, and flag droplet IPs anywhere |

@@ -75,6 +75,7 @@ Rank: GitHub landing → the public API docs page → a public status page → r
 
 | Check | How |
 |---|---|
+| README standard | `python <skill-dir>/scripts/check_readme.py --repo-dir "$W" --slug o/r --archetype service` (`sdv-conventions/references/readme.md`); a "could not check" WARN is your network, not a finding |
 | README header | what the service is, who consumes it, how to run it locally against a local database |
 | Public API docs | the docs page loads, its examples match the routes, no internal hostnames |
 | Leaked internals | `leaks README.md docs infra systemd --root "$W" --exclude '*versioned_docs/*' '*.env' '*.pem' '*key*'` (the probe prints each match, so secret-bearing files are never scanned — the same names-only rule as the Safety block): droplet IPs, `/root` and `/mnt` paths in public docs, private repo names, credentials in examples |

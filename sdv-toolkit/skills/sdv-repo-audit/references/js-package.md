@@ -81,6 +81,7 @@ Rank: npm page → GitHub landing → docs home → API reference → examples �
 | Check | How |
 |---|---|
 | npm page | `description`, `keywords`, `repository`, `homepage`, `license` set and current (`npm view <pkg> --json`) |
+| README standard | `python <skill-dir>/scripts/check_readme.py --repo-dir "$W" --slug o/r` (`sdv-conventions/references/readme.md`); a "could not check" WARN is your network, not a finding |
 | README header | badges resolve and agree (npm version, CI, bundle size), install line names the scoped package |
 | Repo About box | `gh repo view o/r --json description,repositoryTopics,homepageUrl` |
 | Leaked internals | `leaks` probe over `src/`, `README*`, docs; published source maps exposing local paths (`npm view <pkg> dist.tarball`, look for `*.map` with absolute `sources`) |
