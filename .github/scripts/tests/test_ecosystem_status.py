@@ -985,7 +985,7 @@ class TagLevel(Base):
         snap["repos"]["sportsdataverse/sportsdataverse-py"]["harness_issues"][0]["errors"] = {}
         s = es.build_summary(snap, stalled_tag_cfg(), NOW)
         self.assertEqual([(r["dataset"], r["errors"]) for r in s["harness_errors"]], [(None, None)])
-        self.assertTrue(any("no readable ERROR counts" in w for w in es.WARNINGS))
+        self.assertTrue(any("no readable finding counts" in w for w in es.WARNINGS))
 
     def test_off_season_tags_are_idle(self):
         s = es.build_summary(stalled_tag_snap(), stalled_tag_cfg(), datetime(2026, 12, 14, tzinfo=timezone.utc))
@@ -1038,7 +1038,7 @@ class TagLevel(Base):
         del py["harness_issues"]
         py["carried_forward"] = True
         es.build_summary(snap, stalled_tag_cfg(), NOW)
-        self.assertTrue(any("harness ERRORs are unknown" in w for w in es.WARNINGS))
+        self.assertTrue(any("harness findings are unknown" in w for w in es.WARNINGS))
 
     def test_existing_fields_unchanged(self):
         # what sdv-db's staleness alert (#416) and sportsdataverse.org/status parse
@@ -1058,7 +1058,7 @@ class TagLevel(Base):
         self.assertIn("| empty | espn_wnba_officials |", md)
         self.assertIn("| behind the current season | espn_wnba_standings |", md)
         self.assertIn("| espn_wnba_pbp | 3 | wehoop-wnba-data |", md)
-        self.assertIn("| stale tags | empty tags | season gaps | harness ERRORs |", md)
+        self.assertIn("| stale tags | empty tags | season gaps | harness findings |", md)
 
     def test_window_prefix_that_matches_no_tag_warns(self):
         cfg = stalled_tag_cfg()
@@ -1113,6 +1113,26 @@ class Harness(Base):
     def test_parse(self):
         self.assertEqual(es.harness_errors(self.REPORT), {"cfb_model_pbp": 16, "nfl_model_pbp": 1})
         self.assertEqual(es.harness_errors(None), {})
+
+    # The headings of the 2026-12-21T20:39:51Z comment on sportsdataverse-py#415.
+    GATING = (
+        "Re-occurred on 2026-12-21.\n\nValidation drift detected on **2026-12-21**.\n\n"
+        "## `cfb_model_pbp` — 5 gating finding(s) (ERROR, or a gated WARN)\n\n| check | message |\n\n"
+        "## `nfl_model_pbp` — 36 gating finding(s) (ERROR, or a gated WARN)\n\n| check | message |\n\n"
+        "## `nfl_espn_adv_team` — 4 gating finding(s) (ERROR, or a gated WARN)\n"
+    )
+
+    def test_the_gating_wording_is_read_and_beats_an_older_report(self):
+        want = {"cfb_model_pbp": 5, "nfl_model_pbp": 36, "nfl_espn_adv_team": 4}
+        self.assertEqual(es.harness_errors(self.GATING), want)
+        h = es.harness_issue("o/r", self.issue(2), lambda path: [{"body": self.REPORT}, {"body": self.GATING}])
+        self.assertEqual(h["errors"], want)
+
+    def test_a_newest_report_in_unknown_words_is_unreadable_never_the_older_one(self):
+        odd = "## `cfb_model_pbp` — 5 problems\n\n## `nfl_model_pbp` — 36 gating finding(s)\n"
+        self.assertEqual(es.harness_errors(odd), {}, "a partial sum would pass for the whole one")
+        h = es.harness_issue("o/r", self.issue(2), lambda path: [{"body": self.REPORT}, {"body": odd}])
+        self.assertIsNone(h["errors"])
 
     def test_latest_report_wins_and_human_comment_is_skipped(self):
         calls = []
@@ -1456,7 +1476,7 @@ class CoverageDiff(Base):
         self.assertEqual((cov["new"], cov["cleared"]), ([], []))
         self.assertIn("first run, no diff yet", cov["status_line"])
         self.assertIn("not checked: droplet crons, season rollover, schedule_active", cov["status_line"])
-        self.assertIn(" 4 harness ERRORs", es.build_summary(stalled_tag_snap(), stalled_tag_cfg(), NOW)["coverage"]["status_line"])
+        self.assertIn(" 4 harness findings", es.build_summary(stalled_tag_snap(), stalled_tag_cfg(), NOW)["coverage"]["status_line"])
         self.assertEqual(cov["blind_spots"], list(es.BLIND_SPOTS))
 
     def test_new_and_cleared(self):
@@ -1919,6 +1939,31 @@ class OrchWindows(Base):
         self.assertNotEqual(st("ncaa_baseball_pbp", college), "stale")
         self.assertEqual(st("mlb_pbp", college), "stale")  # other tags keep the producer's season
         self.assertEqual(es.tag_window("mlb_pbp", college)["season"], bb["season"])
+
+    def test_a_league_is_behind_only_its_own_play_by_play(self):
+        # February: college baseball has opened 2027 and MLB has not. Judged on one shared
+        # season, every mlb_ tag read "behind" until late March.
+        cfg = fake_cfg()
+        cfg["rules"].append({"prefix": "ncaa_baseball_", "repo": "sportsdataverse/baseballr-data"})
+        bb = next(p for p in cfg["producers"] if p["repo"].endswith("baseballr-data"))
+        bb["through_tags"] = ["mlb_pbp", "ncaa_baseball_pbp"]
+        bb["tag_windows"] = [{"prefix": "ncaa_baseball_", "stale_after_days": 7,
+                              "season": {"start": "02-13", "end": "06-30"}}]
+        snap = fake_snap()
+        for tag, season in (("mlb_pbp", 2026), ("mlb_rosters", 2026), ("mlb_teams", 2025),
+                            ("ncaa_baseball_pbp", 2027), ("ncaa_baseball_rosters", 2026)):
+            snap["repos"][es.HUB]["releases"][tag] = {
+                "assets": 1, "newest_asset_at": "2027-02-20T09:00:00Z", "max_season": season}
+        now = datetime(2027, 2, 21, 12, tzinfo=timezone.utc)
+        s = es.build_summary(snap, cfg, now)
+        row = find(s, "baseballr-data")
+        self.assertEqual(sorted(row["season_gap_tags"]), ["mlb_teams", "ncaa_baseball_rosters"])
+        self.assertEqual(row["through_season"], 2027)  # the producer's own stays the newest
+        self.assertEqual(row["through_by_tag"], {"mlb_pbp": 2026, "ncaa_baseball_pbp": 2027})
+        # a calendar with no play-level season yet has nothing to be behind
+        del snap["repos"][es.HUB]["releases"]["ncaa_baseball_pbp"]
+        s = es.build_summary(snap, cfg, now)
+        self.assertEqual(find(s, "baseballr-data")["season_gap_tags"], ["mlb_teams"])
 
     def test_bad_tag_window_season_and_feb_29_are_refused(self):
         cfg = fake_cfg()
