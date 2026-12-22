@@ -6,11 +6,13 @@ on:
       - 'sdv-toolkit/**'
       - '.claude-plugin/**'
       - '.github/workflows/sdv-toolkit-catalog.yml'
+      - '.github/workflows/api-spec-sync.yml'
   pull_request:
     paths:
       - 'sdv-toolkit/**'
       - '.claude-plugin/**'
       - '.github/workflows/sdv-toolkit-catalog.yml'
+      - '.github/workflows/api-spec-sync.yml'
 
 jobs:
   catalog:
