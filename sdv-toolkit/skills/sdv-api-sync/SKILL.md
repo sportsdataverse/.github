@@ -42,7 +42,8 @@ where `<toolkit>` is this skill's plugin root, or the `sdv-toolkit/` folder of a
 The CBBD host serves only the CURRENT spec version: an older versioned URL answers HTTP 200 with
 an HTML page, so `curl -f` passes it through and the script exits 2 ("spec is not JSON"). That
 means upstream moved after the detector ran. Re-fetch with the latest release tag
-(`gh api repos/CFBD/<upstream repo>/releases/latest --jq .tag_name`, strip the `v`), state the
+(`gh api repos/CFBD/<upstream repo>/releases/latest --jq .tag_name`, strip the `v`; if that is a 404,
+as since 2026-12-21, `curl -fsSL https://pypi.org/pypi/<prefix>/json | jq -r .info.version`), state the
 version you actually diffed in the PR body, and carry on; the next detector run refreshes the marker.
 If every count is zero: comment `Clean on re-diff at X.Y.Z; nothing to add.` on the issue and stop.
 

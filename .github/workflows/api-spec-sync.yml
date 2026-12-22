@@ -26,12 +26,33 @@ jobs:
       PREFIX: ${{ inputs.fn_prefix }}
       UPSTREAM: ${{ inputs.upstream_repo }}
     steps:
-      - name: Latest upstream release
+      # Both API repos stopped answering for their releases on 2026-12-21 (HTTP 404 for repos
+      # that had served them the day before). The same maintainer publishes a Python client
+      # per API, named <prefix> and carrying the API's own version number, so a 404 reads the
+      # version there. Any other failure still fails the run.
+      - name: Latest upstream version
         id: up
         run: |
-          tag=$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name)
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          set -o pipefail
+          if tag=$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name 2>gh-error.txt); then
+            link="[$UPSTREAM $tag](https://github.com/$UPSTREAM/releases/tag/$tag)"
+            releases=true
+          elif grep -q 'HTTP 404' gh-error.txt; then
+            version=$(curl -fsSL --retry 3 "https://pypi.org/pypi/$PREFIX/json" | jq -er .info.version)
+            tag="v$version"
+            link="[$PREFIX $version on PyPI](https://pypi.org/project/$PREFIX/$version/)"
+            releases=false
+            echo "::notice::$UPSTREAM shows no releases (HTTP 404); using the version of the official $PREFIX client on PyPI"
+          else
+            cat gh-error.txt >&2
+            exit 1
+          fi
+          {
+            echo "tag=$tag"
+            echo "version=${tag#v}"
+            echo "link=$link"
+            echo "releases=$releases"
+          } >> "$GITHUB_OUTPUT"
           echo "upstream latest: $tag"
 
       - name: Ensure the api-sync label exists
@@ -134,7 +155,13 @@ jobs:
         env:
           LAST_SEEN: ${{ steps.seen.outputs.version }}
           LATEST: ${{ steps.up.outputs.version }}
+          RELEASES: ${{ steps.up.outputs.releases }}
         run: |
+          if [ "$RELEASES" != "true" ]; then
+            printf '### Upstream changes since %s\n\nNot listed: %s does not show its releases (HTTP 404).\n\n' \
+              "${LAST_SEEN:-(first run)}" "$UPSTREAM" > changelog.md
+            exit 0
+          fi
           # Releases go to a file first: a `gh ... | python3 - <<EOF` pipe is silently
           # replaced by the heredoc (SC2259) and the script would see an empty stdin.
           gh api "repos/$UPSTREAM/releases?per_page=100" --paginate --jq '.[] | {tag_name, body, html_url}' > releases.jsonl
@@ -160,18 +187,19 @@ jobs:
         env:
           VERSION: ${{ steps.up.outputs.version }}
           TAG: ${{ steps.up.outputs.tag }}
+          LINK: ${{ steps.up.outputs.link }}
           DIRTY: ${{ steps.diff.outputs.dirty }}
           EXISTING: ${{ steps.seen.outputs.issue }}
         with:
           script: |
             const fs = require('fs');
-            const { VERSION, TAG, DIRTY, EXISTING, PREFIX, UPSTREAM } = process.env;
+            const { VERSION, TAG, LINK, DIRTY, EXISTING, PREFIX } = process.env;
             const s = JSON.parse(fs.readFileSync('summary.json', 'utf8'));
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const title = `${PREFIX.toUpperCase()} ${VERSION}: ${s.counts.missing} missing, ${s.counts.drift} drift, ${s.counts.dead} dead`;
             const body = [
               `<!-- api-sync: version=${VERSION} -->`,
-              `Upstream: [${UPSTREAM} ${TAG}](https://github.com/${UPSTREAM}/releases/tag/${TAG}) · Run: ${runUrl}`,
+              `Upstream: ${LINK} · Run: ${runUrl}`,
               ``,
               fs.readFileSync('report.md', 'utf8'),
               fs.readFileSync('changelog.md', 'utf8'),
@@ -206,13 +234,13 @@ jobs:
         uses: actions/github-script@v9
         env:
           VERSION: ${{ steps.up.outputs.version }}
-          TAG: ${{ steps.up.outputs.tag }}
+          LINK: ${{ steps.up.outputs.link }}
           TRACKER: ${{ steps.upsert.outputs.issue }}
         with:
           github-token: ${{ secrets.COWORK_ISSUES_TOKEN }}
           script: |
             const fs = require('fs');
-            const { VERSION, TAG, PREFIX, UPSTREAM } = process.env;
+            const { VERSION, LINK, PREFIX } = process.env;
             const s = JSON.parse(fs.readFileSync('summary.json', 'utf8'));
             const owner = 'saiemgilani', repo = 'ClaudeCowork';
             const title = `${PREFIX.toUpperCase()} ${VERSION}: recreate ${s.counts.missing} new endpoint(s) in sdv-py / sdv-db / sdv-data-api / GoP`;
@@ -220,7 +248,7 @@ jobs:
             if (existing.data.some(i => i.title === title)) { core.info('mirror issue already exists'); return; }
             const targets = ['sdv-py', 'sdv-db', 'sdv-data-api', 'game-on-paper'];
             const lines = [
-              `Upstream: [${UPSTREAM} ${TAG}](https://github.com/${UPSTREAM}/releases/tag/${TAG})`,
+              `Upstream: ${LINK}`,
               `Tracker: https://github.com/${context.repo.owner}/${context.repo.repo}/issues/${process.env.TRACKER || ''}`,
               ``,
               `Per Saiem (2026-09-26): only the R wrapper is automated; these are the surfaces to recreate by hand, one decision each.`,
