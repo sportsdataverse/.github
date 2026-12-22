@@ -541,7 +541,9 @@ def harness_issue(full: str, issue: dict, fetch=None) -> dict:
                 warn(f"{full}#{issue['number']}: harness comments page {page} is not a list of comments")
             settled = True
             break
-        report = next((b for b in reversed([c.get("body") or "" for c in got]) if HARNESS_HEAD_RE.search(b)), None)
+        # the harness posts as a bot: a person's comment is never the report, whatever it quotes
+        posted = [c.get("body") or "" for c in got if (c.get("user") or {}).get("type") != "User"]
+        report = next((b for b in reversed(posted) if HARNESS_HEAD_RE.search(b)), None)
         if report is not None:
             errors, settled = harness_errors(report) or None, True
             break
@@ -1066,6 +1068,7 @@ def build_summary(
     )
     rows = {r["tag"]: r for r in release_tags}
     harness = []
+    no_baseline: set = set()  # tags whose calendar has no play-level season to compare with
     harness_unreadable = 0  # issues (or carried-forward repos) whose finding counts are unknown
     for full, d in sorted(repos.items()):
         if d.get("carried_forward") and "harness_issues" not in d:
@@ -1131,13 +1134,15 @@ def build_summary(
         for r in mine:
             tag_through = reached.get(tag_calendar(r["tag"], p))
             if (
-                tag_through
-                and r["max_season"]
+                r["max_season"]
                 and r["state"] not in ("empty", "snapshot")
                 and owner[r["tag"]].get("freshness", True)
                 and tag_window(r["tag"], p)["current_season"]
             ):
-                r["current_season"] = r["max_season"] >= tag_through
+                if tag_through:
+                    r["current_season"] = r["max_season"] >= tag_through
+                else:
+                    no_baseline.add(r["tag"])
         producers.append(
             {
                 "repo": p["repo"],
@@ -1253,6 +1258,8 @@ def build_summary(
         if (k.startswith(("cron_drift:", "harness:")) and k.split(":")[1] not in repos)
         or (k.startswith("cron_drift:") and k.split(":", 1)[1] in cron["unknown"])
         or (k.startswith("harness:") and k.split(":")[1] in harness_unknown)
+        # its calendar's play-by-play shows no season tonight, so nothing says the tag caught up
+        or (k.startswith("season_gap:") and k.split(":", 1)[1] in no_baseline)
         # no fresh orch report tonight, or a pipeline whose season_expr failed: not cleared
         or (k.startswith(ORCH_KEYS) and (not fresh or k.split(":", 1)[1] in orch_unknown))
     ]

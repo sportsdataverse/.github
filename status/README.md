@@ -65,7 +65,8 @@ Public repositories only: the generator drops private repos explicitly.
     report `rollover_gap:<pipeline>`, `inactive:<pipeline>`, `orch_cron_drift:<pipeline>`), `new[]` /
     `cleared[]` against the previous run's `problems` (`baseline: true` when there is none;
     a problem whose source can't be read tonight stays listed and is named in
-    `held_unknown[]`, so a failed read never shows as cleared),
+    `held_unknown[]`, so a failed read never shows as cleared; a season gap is held while its
+    calendar's play-by-play shows no season to compare with),
     `cron_drift[]`, `no_public_cron[]`, `off_github[]` (every producer with an `off_github`
     reason), `cron_unknown[]` (producer repos) and
     `blind_spots[]`: without a fresh sdv-orch report, droplet (sdv-orch) crons and

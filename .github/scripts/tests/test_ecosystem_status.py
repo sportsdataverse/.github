@@ -1134,6 +1134,12 @@ class Harness(Base):
         h = es.harness_issue("o/r", self.issue(2), lambda path: [{"body": self.REPORT}, {"body": odd}])
         self.assertIsNone(h["errors"])
 
+    def test_a_person_quoting_a_dataset_heading_is_not_the_report(self):
+        bot, person = {"type": "Bot"}, {"type": "User"}
+        comments = [{"user": bot, "body": self.GATING}, {"user": person, "body": "## `cfb_model_pbp`\n\nRepro steps"}]
+        h = es.harness_issue("o/r", self.issue(2), lambda path: comments)
+        self.assertEqual(h["errors"]["cfb_model_pbp"], 5)
+
     def test_latest_report_wins_and_human_comment_is_skipped(self):
         calls = []
 
@@ -1962,8 +1968,11 @@ class OrchWindows(Base):
         self.assertEqual(row["through_by_tag"], {"mlb_pbp": 2026, "ncaa_baseball_pbp": 2027})
         # a calendar with no play-level season yet has nothing to be behind
         del snap["repos"][es.HUB]["releases"]["ncaa_baseball_pbp"]
-        s = es.build_summary(snap, cfg, now)
-        self.assertEqual(find(s, "baseballr-data")["season_gap_tags"], ["mlb_teams"])
+        later = es.build_summary(snap, cfg, now, prev_summary=s)
+        self.assertEqual(find(later, "baseballr-data")["season_gap_tags"], ["mlb_teams"])
+        # which is not the same as having caught up: a listed gap is held, never cleared
+        self.assertIn("season_gap:ncaa_baseball_rosters", later["coverage"]["held_unknown"])
+        self.assertNotIn("season_gap:ncaa_baseball_rosters", later["coverage"]["cleared"])
 
     def test_bad_tag_window_season_and_feb_29_are_refused(self):
         cfg = fake_cfg()
