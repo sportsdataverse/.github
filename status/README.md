@@ -20,11 +20,11 @@ Public repositories only: the generator drops private repos explicitly.
   latest completed default-branch run per workflow (with its `file`), releases with
   asset counts, newest-asset timestamp, `max_season` and `min_season`, last push, and the
   open validation-harness issues (`harness_issues[]`: `number`, `title`, `url`, `updated_at`,
-  `errors` = `{dataset: ERROR count}` from the latest report). `totals` at the top.
+  `errors` = `{dataset: gating finding count}` from the latest report). `totals` at the top.
 - `ecosystem.md` — the same as tables, with a doctoc table of contents. Sections, in
   order: sportsdataverse-data release tags (freshness, producer, per-tag state and window,
   first / through season, current season), producers (with tag-problem counts), tag problems
-  (stale, empty and behind-the-current-season tags, and harness ERRORs), red workflows, open PRs, open issues, release-asset freshness for
+  (stale, empty and behind-the-current-season tags, and harness findings), red workflows, open PRs, open issues, release-asset freshness for
   producer repos, package repos, unmapped release tags, warnings.
 - `summary.json` — compact and page-ready (read by sportsdataverse.org/status):
   - `release_tags[]` — one entry per `sportsdataverse-data` tag, **stalest first**,
@@ -36,7 +36,8 @@ Public repositories only: the generator drops private repos explicitly.
   - `producers[]` — `repo`, `label`, `sport`, `packages[]`, `raw_repo`, `schedule`,
     `season`, `stale_after_days`, `in_season`, `updated_at` (newest play-level
     asset), `any_updated_at` (newest asset across all its tags), `age_days`,
-    `through_season`, `through_tags`, `data_state`, `state`
+    `through_season`, `through_tags`, `through_by_tag` (each of those tags' own season),
+    `data_state`, `state`
     (`fresh|idle|stale|failing|unknown`), `tags` (a count), `tag_names[]`,
     `badge_dir`, `carried_forward`, `workflows[]`, and the tag-level problems, which sit
     beside `state` and never change it: `stale_tags[]`, `empty_tags[]`, `season_gap_tags[]`
@@ -64,7 +65,8 @@ Public repositories only: the generator drops private repos explicitly.
     report `rollover_gap:<pipeline>`, `inactive:<pipeline>`, `orch_cron_drift:<pipeline>`), `new[]` /
     `cleared[]` against the previous run's `problems` (`baseline: true` when there is none;
     a problem whose source can't be read tonight stays listed and is named in
-    `held_unknown[]`, so a failed read never shows as cleared),
+    `held_unknown[]`, so a failed read never shows as cleared; a season gap is held while its
+    calendar's play-by-play shows no season to compare with),
     `cron_drift[]`, `no_public_cron[]`, `off_github[]` (every producer with an `off_github`
     reason), `cron_unknown[]` (producer repos) and
     `blind_spots[]`: without a fresh sdv-orch report, droplet (sdv-orch) crons and
@@ -191,8 +193,11 @@ state rule above, on the producer's `season` with the tag's window: `idle` off-s
 `stale` once the later of the tag's newest asset and the season start is older than
 its window (so a tag that has not published since the season opened turns stale when
 its window has passed), else `fresh`. `current_season` is `false` when the tag's newest
-season is behind the producer's `through_season`. It is checked only when the producer
-has a `through_season`, the tag is counted (not `freshness: false`), is not empty or a
+season is behind the season its own calendar's play-level tags have reached: a tag whose
+`tag_windows` entry has its own `season` is compared with the `through_tags` under that
+entry, every other tag with the rest, so college baseball opening in February never makes
+an MLB tag look behind. It is checked only when that calendar has a play-level season, the
+tag is counted (not `freshness: false`), is not empty or a
 snapshot, has a season in its asset names and its window does not set
 `current_season: false`; otherwise it is `null`. A harness issue whose comments can't
 be read is listed with `errors: null`, never as zero, and never fails its repo.

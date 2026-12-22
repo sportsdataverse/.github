@@ -52,9 +52,11 @@ FAILING = {"failure", "timed_out", "startup_failure"}
 # nfl_model_pbp_backup_rev7_20261027): never updated again, so never stale.
 SNAPSHOT_TAG_RE = re.compile(r"_(pre_order|backup)_")
 # The sdv-py validation harness keeps one open issue under this label and posts
-# each recurrence as a comment ("## `cfb_model_pbp` — 16 ERROR finding(s)").
+# each recurrence as a comment, one heading per dataset: "## `cfb_model_pbp` — 16 ERROR
+# finding(s)", and since 2026-12-15 "— 5 gating finding(s) (ERROR, or a gated WARN)".
 HARNESS_LABEL = "validation:drift"
-HARNESS_RE = re.compile(r"^##\s+`([^`]+)`\s+\S+\s+(\d+)\s+ERROR finding", re.M)
+HARNESS_HEAD_RE = re.compile(r"^##\s+`[^`]+`", re.M)
+HARNESS_RE = re.compile(r"^##\s+`([^`]+)`\s+\S+\s+(\d+)\s+(?:ERROR|gating) finding", re.M)
 # `- cron: '0 6 * * *'` lines of a workflow file; a commented-out line starts with #
 CRON_RE = re.compile(r"^[ \t]*-?[ \t]*cron:[ \t]*[\"']?([^\"'#\n]+?)[\"']?[ \t]*(?:#.*)?$", re.M)
 CRON_PARSER_V = 1  # bump when cron_lines changes, so cached files are parsed again
@@ -198,8 +200,12 @@ def min_season(names) -> int | None:
 
 
 def harness_errors(text: str) -> dict:
-    """{dataset: ERROR count} from one validation-harness report (issue body or comment)."""
-    return {m.group(1): int(m.group(2)) for m in HARNESS_RE.finditer(text or "")}
+    """{dataset: gating finding count} from one validation-harness report (issue body or comment).
+
+    Empty when any dataset heading carries no readable count: the harness changed its
+    wording, and a partial sum would pass for the whole one."""
+    counts = {m.group(1): int(m.group(2)) for m in HARNESS_RE.finditer(text or "")}
+    return counts if len(counts) == len(HARNESS_HEAD_RE.findall(text or "")) else {}
 
 
 def _md(s: str) -> tuple:
@@ -461,6 +467,17 @@ def match_rule(tag: str, rules: list) -> dict | None:
     return None
 
 
+def tag_calendar(tag: str, p: dict) -> str:
+    """The tag_windows prefix whose own season a tag follows, or "" for the producer's.
+
+    Two leagues in one producer reach a new season on different days: college baseball
+    opens in February, MLB in March, so neither can say the other is behind."""
+    for w in p.get("tag_windows", []):
+        if tag.startswith(w["prefix"]):
+            return w["prefix"] if "season" in w else ""
+    return ""
+
+
 def tag_window(tag: str, p: dict) -> dict:
     """{stale_after_days, current_season, season} for one of a producer's tags: the
     first matching tag_windows prefix (an empty prefix covers every tag), else the
@@ -500,18 +517,19 @@ def tag_state(t: dict, rule: dict | None, p: dict | None, today: date, now: date
 
 
 def harness_issue(full: str, issue: dict, fetch=None) -> dict:
-    """An open validation-harness issue with the ERROR counts of its latest report.
+    """An open validation-harness issue with the gating finding counts of its latest report.
 
     The harness posts the full report on every recurrence and closes the issue on
     the first clean run, so the newest comment carrying a report is current: the
     last page of comments is read, and the page before it if that holds no report
-    (at most two calls). The body counts only when every comment was read. errors is
-    None when no report can be read, a failed call included: never zero, and a
-    failure here never fails the repo."""
+    (at most two calls). A newest report whose counts can't be read is unreadable; an
+    older report never stands in for it. The body counts only when every comment was
+    read and none is a report. errors is None when no report can be read, a failed
+    call included: never zero, and a failure here never fails the repo."""
     fetch = fetch or gh
     n = issue.get("comments") or 0
     last = (n + 99) // 100
-    errors, failed = None, False
+    errors, settled = None, False
     for page in range(last, max(0, last - 2), -1):
         try:
             got = fetch(f"repos/{full}/issues/{issue['number']}/comments?per_page=100&page={page}")
@@ -521,12 +539,15 @@ def harness_issue(full: str, issue: dict, fetch=None) -> dict:
         if not isinstance(got, list) or not all(isinstance(c, dict) for c in got):
             if got is not None:
                 warn(f"{full}#{issue['number']}: harness comments page {page} is not a list of comments")
-            failed = True
+            settled = True
             break
-        errors = next((e for e in map(harness_errors, reversed([c.get("body") or "" for c in got])) if e), None)
-        if errors:
+        # the harness posts as a bot: a person's comment is never the report, whatever it quotes
+        posted = [c.get("body") or "" for c in got if (c.get("user") or {}).get("type") != "User"]
+        report = next((b for b in reversed(posted) if HARNESS_HEAD_RE.search(b)), None)
+        if report is not None:
+            errors, settled = harness_errors(report) or None, True
             break
-    if errors is None and not failed and last <= 2:
+    if not settled and last <= 2:
         errors = harness_errors(issue.get("body")) or None
     return {
         "number": issue["number"],
@@ -1047,14 +1068,15 @@ def build_summary(
     )
     rows = {r["tag"]: r for r in release_tags}
     harness = []
-    harness_unreadable = 0  # issues (or carried-forward repos) whose ERROR counts are unknown
+    no_baseline: set = set()  # tags whose calendar has no play-level season to compare with
+    harness_unreadable = 0  # issues (or carried-forward repos) whose finding counts are unknown
     for full, d in sorted(repos.items()):
         if d.get("carried_forward") and "harness_issues" not in d:
-            warn(f"{full}: carried forward from a snapshot without harness issues; its harness ERRORs are unknown")
+            warn(f"{full}: carried forward from a snapshot without harness issues; its harness findings are unknown")
             harness_unreadable += 1
         for h in d.get("harness_issues", []):
             if not h["errors"]:
-                warn(f"{full}#{h['number']}: open {HARNESS_LABEL} issue with no readable ERROR counts")
+                warn(f"{full}#{h['number']}: open {HARNESS_LABEL} issue with no readable finding counts")
                 harness_unreadable += 1
             for ds, n in sorted((h["errors"] or {}).items()) or [(None, None)]:
                 harness.append(
@@ -1088,7 +1110,7 @@ def build_summary(
             )
 
         updated_at = newest(play)
-        seasons = [hub[t]["max_season"] for t in play if (hub.get(t) or {}).get("max_season")]
+        play_seasons = {t: hub[t]["max_season"] for t in play if (hub.get(t) or {}).get("max_season")}
         by_file = {PurePosixPath(w["file"]).name: w for w in d["workflows"].values()}
         wfs = []
         for f in p["update_workflows"]:
@@ -1098,22 +1120,29 @@ def build_summary(
                 continue
             wfs.append(pub(p["repo"], w))
         ds, age = data_state(updated_at, p["season"], p["stale_after_days"], today, now)
-        through = max(seasons, default=None)
+        through = max(play_seasons.values(), default=None)
+        reached: dict = {}  # calendar -> the season its own play-level tags have reached
+        for t, season in play_seasons.items():
+            reached[tag_calendar(t, p)] = max(season, reached.get(tag_calendar(t, p), 0))
         mine = [rows[t] for t in tags]
         for w in p.get("tag_windows", []):
             if not any(t.startswith(w["prefix"]) for t in tags):
                 warn(f"{p['repo']}: tag_windows prefix '{w['prefix']}' matches none of its tags")
-        # a tag that lacks the season the producer's play-level tags have reached;
-        # freshness-false tags (other leagues' snapshots) keep their own seasons
+        # a tag that lacks the season the play-level tags on its own calendar have reached;
+        # not checked when that calendar has none, or for freshness-false tags (other
+        # leagues' snapshots keep their own seasons)
         for r in mine:
+            tag_through = reached.get(tag_calendar(r["tag"], p))
             if (
-                through
-                and r["max_season"]
+                r["max_season"]
                 and r["state"] not in ("empty", "snapshot")
                 and owner[r["tag"]].get("freshness", True)
                 and tag_window(r["tag"], p)["current_season"]
             ):
-                r["current_season"] = r["max_season"] >= through
+                if tag_through:
+                    r["current_season"] = r["max_season"] >= tag_through
+                else:
+                    no_baseline.add(r["tag"])
         producers.append(
             {
                 "repo": p["repo"],
@@ -1130,6 +1159,8 @@ def build_summary(
                 "age_days": age,
                 "through_season": through,
                 "through_tags": p.get("through_tags"),
+                # each named play-level tag's own season: mlb_pbp and ncaa_baseball_pbp differ in spring
+                "through_by_tag": {t: play_seasons.get(t) for t in p.get("through_tags") or []},
                 "data_state": ds,
                 "state": producer_state(ds, wfs, updated_at),
                 "tags": len(tags),
@@ -1227,6 +1258,8 @@ def build_summary(
         if (k.startswith(("cron_drift:", "harness:")) and k.split(":")[1] not in repos)
         or (k.startswith("cron_drift:") and k.split(":", 1)[1] in cron["unknown"])
         or (k.startswith("harness:") and k.split(":")[1] in harness_unknown)
+        # its calendar's play-by-play shows no season tonight, so nothing says the tag caught up
+        or (k.startswith("season_gap:") and k.split(":", 1)[1] in no_baseline)
         # no fresh orch report tonight, or a pipeline whose season_expr failed: not cleared
         or (k.startswith(ORCH_KEYS) and (not fresh or k.split(":", 1)[1] in orch_unknown))
     ]
@@ -1259,7 +1292,7 @@ def build_summary(
         f"{len(cron['drift'])} cron gaps · {len(cron['no_public_cron'])} with no public cron · "
         f"{len(declared)} publishing partly or fully off GitHub (not checked) · "
         f"{len(cron['unknown'])} cron windows unknown · "
-        f"{sum(h['errors'] or 0 for h in harness)}{'+' if harness_unreadable else ''} harness ERRORs · "
+        f"{sum(h['errors'] or 0 for h in harness)}{'+' if harness_unreadable else ''} harness findings · "
         + (f"{len(new)} new, {len(cleared)} cleared since the last run" if before is not None else "first run, no diff yet")
         + orch_note
     )
@@ -1389,7 +1422,7 @@ def render_md(snap: dict, summary: dict) -> str:
         "problems (detail under Tag problems); they sit beside `state` and never change it.",
         "",
         "| repo | state | in season | data updated | any tag updated | through season | update workflows "
-        "| stale tags | empty tags | season gaps | harness ERRORs |",
+        "| stale tags | empty tags | season gaps | harness findings |",
         "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for p in summary["producers"]:
@@ -1420,7 +1453,7 @@ def render_md(snap: dict, summary: dict) -> str:
         "## Tag problems",
         "",
         "Stale, empty and behind-the-current-season tags on the hub, and the open "
-        f"validation-harness ERRORs (`{HARNESS_LABEL}` issues). A fresh producer can hide any of them.",
+        f"validation-harness gating findings (`{HARNESS_LABEL}` issues). A fresh producer can hide any of them.",
         "",
         "| problem | tag | producer | newest asset | age (d) | window (d) | through season |",
         "|---|---|---|---|---|---|---|",
@@ -1435,7 +1468,7 @@ def render_md(snap: dict, summary: dict) -> str:
     hz = summary.get("harness_errors", [])
     L += [
         "",
-        "| harness issue | dataset | ERRORs | producer | updated |",
+        "| harness issue | dataset | findings | producer | updated |",
         "|---|---|---|---|---|",
     ]
     for h in hz:
@@ -1448,7 +1481,7 @@ def render_md(snap: dict, summary: dict) -> str:
         L.append("| — | no open harness issue | | | |")
     if summary["totals"].get("harness_unreadable"):
         L += ["", f"**{summary['totals']['harness_unreadable']} harness report(s) unreadable**: "
-              "the ERROR counts above are a floor, not a total."]
+              "the finding counts above are a floor, not a total."]
     cov = summary.get("coverage") or {}
     L += [
         "",
