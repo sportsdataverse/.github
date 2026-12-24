@@ -8,7 +8,7 @@
 Partial pooling is not an exotic technique here. It is the correct answer to the
 single most common shape in our data: **many entities, wildly unequal sample
 sizes.** A player with 4 possessions and a player with 2,000 are currently
-served the same way (see the stabilization gap in `literature.md`), and pooling
+served the same way (see "Stabilization" in `metrics-and-gates.md`), and pooling
 is what fixes that at the model level rather than with a minimum-minutes filter.
 
 ---
