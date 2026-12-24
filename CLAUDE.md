@@ -68,7 +68,8 @@ Run the same three catalog commands locally before pushing a toolkit change, plu
 
 - `sdv-toolkit/README.md` and `.claude-plugin/marketplace.json` are committed with
   **CRLF** line endings. Render with `python tools/release.py render` (from `sdv-toolkit/`): it runs
-  `render.py` and puts the CRLF back. `render.py` alone writes LF on Linux, and the diff rewrites every line.
+  `render.py` and puts the CRLF back, going by the endings in git's index, so don't stage an LF render first.
+  `render.py` alone writes LF on Linux, and the diff rewrites every line.
 - The Bash PreToolUse guard blocks any command whose *text* contains the AI-trailer
   pattern — edit code that mentions it with a file editor, not a shell heredoc.
 - Changes reach sessions only after `claude plugin update sdv-toolkit` and a restart;
