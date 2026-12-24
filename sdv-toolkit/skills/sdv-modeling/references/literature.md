@@ -112,7 +112,7 @@ fourth downs is fit on a non-random sample of game states.
 
 | paper | why it matters here |
 |---|---|
-| `.../2019 - Efficient Estimation of Distribution-free dynamics in the Bradley-Terry Model` | **Bradley-Terry is the paired-comparison foundation our ratings implicitly assume and the toolkit never names.** Read before building another ratings engine. |
+| `.../2019 - Efficient Estimation of Distribution-free dynamics in the Bradley-Terry Model` | **Bradley-Terry is the paired-comparison foundation our ratings implicitly assume** (`methods.md`, "Paired comparisons"). Read before building another ratings engine. |
 | `.../2025 - Pairwise-Elo rating system - Wong et al` | The most Elo-dense paper in the corpus; the k-factor and carryover conventions we have nowhere documented. |
 | `2003 Colley Matrix Method` · `.../2012 - Robust Rankings for College Football` · `.../2012 - The Sensitivity of College Football Rankings to Several Modeling Choices` | Least-squares/Colley ratings and — importantly — how much the answer moves with modeling choices. That sensitivity result is the argument for our never-lower gate rule. |
 

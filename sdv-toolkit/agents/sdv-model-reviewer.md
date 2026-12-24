@@ -256,17 +256,23 @@ to surface prior threshold values for comparison against the current one.
 - **Check whether the misses come in streaks.** A calibration table averages
   over time, so a model can look calibrated overall and be wrong for weeks at a
   stretch: a rule change, a stale rating, an injured quarterback. Ask for this on
-  out-of-sample residuals (`actual − predicted`) in date order, per team or
-  player and for the league as a whole: the lag-1 correlation or a runs test,
-  against a null that shuffles the order inside each team-season (for the league
-  check, one residual per game shuffled inside the season). Two traps: a
-  team with a steady bias also shows runs, so subtract each team-season's mean
-  residual first and report that bias as its own finding; and plays inside one
-  game are dependent, so use one residual per game. **MUST-FIX when the code
-  relies on errors being independent from game to game (a season simulator, a
-  plain standard error) and nobody checked, ADVISORY elsewhere.** This says
-  nothing about legs of one parlay: those need their own same-game correlation
-  check.
+  out-of-sample residuals (`actual − predicted`) in date order: **one** lag-1
+  correlation pooled over all teams or players, and one for the league, each
+  against a null that shuffles games inside a team-season (inside the season for
+  the league). Four traps:
+  - One test per team flags about 5% of teams by chance. Pool, or correct for
+    the number of teams.
+  - A steady bias looks like a streak. Subtract each team-season's mean residual
+    first, and report that bias as its own finding.
+  - So does an opponent or home bias when a team plays a series or a homestand.
+    Subtract opponent and home means too, or shuffle whole series.
+  - Plays inside one game are dependent. Use one residual per game.
+
+  **MUST-FIX when a season simulator, or a published interval on a multi-game
+  total, relies on independent games and nobody checked. ADVISORY elsewhere**; a
+  game-clustered interval on a per-play average is not a finding by itself. This
+  says nothing about the legs of one parlay, which need their own same-game
+  correlation check.
 - **A model that emits draws must be scored with CRPS**, not only a
   calibration slope: the slope checks the probabilities are honest and says
   nothing about the shape of the simulated distribution.

@@ -338,7 +338,7 @@ which you intended.
 - **Purged CV** (`sklearn-xgboost.md` §A2) handles the *training* side of the
   same dependence. This file handles the *inference* side. A model can be
   correctly cross-validated and still ship an 8x-too-narrow interval.
-- **Stabilization analysis** (see `literature.md`) uses split-half reliability,
+- **Stabilization analysis** (see `metrics-and-gates.md`) uses split-half reliability,
   and the halves must be split by cluster for the identical reason.
 
 **The rule to carry:** anywhere the toolkit says "assert dtype agreement before a

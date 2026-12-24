@@ -192,12 +192,13 @@ strengths that drift, and it is walk-forward by construction. What it adds is co
 | `z` | the rating gap that means 10-to-1 odds, `p = 1 / (1 + 10 ** (-diff / z))` | sweep together with `k` |
 | carryover | share of the gap to the mean kept between seasons | sweep; the shipped study regresses to the conference mean in college and the league mean in the pros |
 | home edge | rating points added for the home side, 0 at a neutral site | sweep with `k` and `z`; it moves between eras, so allow a value per season |
-| margin multiplier | bigger wins move ratings more | `ln(abs(margin) + 1)` with the correction for favorites winning big, or favorites get too much credit |
+| margin multiplier | bigger wins move ratings more | `ln(abs(margin) + 1)` with the correction for favorites winning big, or favorites get too much credit; use 1 for a tie, where the log is 0 |
 
 `sportsdataverse.wexp.elo` (`EloConfig`, `elo_ratings`) is the shipped engine: every constant
-above is a field except the `2.2` and `0.001` inside the margin multiplier, and its docstring records that the folk recipe (`k = 20`, home edge 65, one third reversion)
-did not survive testing. `cfb_simulations.py` and `nfl_simulations.py` carry the nflseedR Elo, and
-the college one uses constants refitted on FBS results.
+above is a field except the `2.2` and `0.001` inside the margin multiplier. **`EloConfig()` still defaults to the folk recipe** (`k = 20`, home edge 65, one
+third reversion), which its own docstring says did not survive testing, so pass fitted constants.
+`cfb_simulations.py` and `nfl_simulations.py` carry the nflseedR Elo. The college one refits only the
+home edge and the margin spread on FBS results; `K = 20` and the 400 scale are still nflseedR's.
 
 ## EP / WP / CP / xYAC (the football model recipe)
 

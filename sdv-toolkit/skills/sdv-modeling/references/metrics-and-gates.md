@@ -587,7 +587,8 @@ Ask this before ranking players or teams on any rate, and before setting a "mini
 What is measured: basketball team, on/off and per-game player box rates, with lineups borrowing the
 team gate (sportsdataverse-py #1126, constants in `sportsdataverse/_common/rate_gates.py`) and 72 football and NHL rates (sportsdataverse-py #1768,
 report `tools/validation/reports/2026-12-22-football-hockey-stabilization.md`). Of those 72, 47 have
-a minimum that held on later seasons, 6 have one that did not, and 19 never settle inside a season.
+a minimum that held on later seasons, 6 have one that did not, and 19 never settle inside a season on the
+training seasons.
 
 ### Error analysis by segment is where the real defects surface
 
