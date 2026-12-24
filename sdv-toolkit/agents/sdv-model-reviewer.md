@@ -265,7 +265,8 @@ to surface prior threshold values for comparison against the current one.
   - A steady bias looks like a streak. Subtract each team-season's mean residual
     first, and report that bias as its own finding.
   - So does an opponent or home bias when a team plays a series or a homestand.
-    Subtract opponent and home means too, or shuffle whole series.
+    Subtract opponent and home effects too. Do not shuffle whole series instead:
+    that keeps the order inside each series, so a real streak there goes unseen.
   - Plays inside one game are dependent. Use one residual per game.
 
   **MUST-FIX when a season simulator, or a published interval on a multi-game

@@ -168,9 +168,12 @@ home side and `-1` for the away side, plus a home column. Before using one:
 
 - **Only differences are identified.** Fix one team at 0 or center the strengths.
 - **It needs a connected schedule.** Two groups that never play each other have no common scale.
+- **The home edge needs teams that play on both sides.** If A always hosts B, the edge and the gap
+  between A and B cannot be told apart. Check the rank of the whole design, home column included.
 - **Unbeaten and winless teams have no finite estimate.** Early in a season that is much of the
   league. A ridge penalty (a normal prior on `s`) fixes this and steadies weak connections; tune the
-  penalty walk-forward like any other.
+  penalty walk-forward like any other. If the home side won every game, `h` has no finite estimate
+  either, so penalize it too or fix it from earlier seasons.
 - **Ties need another model.** Plain Bradley-Terry has two outcomes. Use the Davidson or Rao-Kupper
   extension, or an ordered logit, for soccer and regular-season NFL ties. Do not drop ties or count
   them as half a win without saying so.

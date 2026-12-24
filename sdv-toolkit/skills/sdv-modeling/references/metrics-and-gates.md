@@ -555,8 +555,8 @@ Ask this before ranking players or teams on any rate, and before setting a "mini
 **Method** (`tools/fit_rate_gates.py`, reused by `tools/fit_football_hockey_stabilization.py`):
 
 1. Put each player-season's games in date order and split them odd against even. Cut both halves at
-   the first `n` units of the rate's **real denominator**: attempts, dropbacks, rebound chances, not
-   games or minutes.
+   the first `n` units of the rate's **real denominator**: attempts, dropbacks, rebound
+   chances. Use games or minutes only when the rate is per game or per minute.
 2. Subtract each season's mean from each half, or league-wide drift counts as reliability and `M`
    comes out too small. Then correlate the halves across players at several `n` and fit `r(n) = n / (n + M)`. `M` is the
    sample at which the rate is half signal (`r = 0.5`). `r = 0.7` needs `2.33 * M`.
@@ -575,8 +575,8 @@ Ask this before ranking players or teams on any rate, and before setting a "mini
   210 on 2020-2025.
 - **Volume settles fast and finishing does not.** NHL skaters' shots settled in 2 to 3 hours of ice
   time; no shooting or save percentage held up on later seasons.
-- **`n / (n + M)` is also the shrinkage weight** toward the population mean, so a published rate can
-  carry the same number as its gate.
+- **`n / (n + M)` is also the shrinkage weight on the observed rate**; the population mean gets the
+  rest, `M / (n + M)`. A published rate can carry the same number as its gate.
 - **A rating with a prior needs a prior per half.** When both halves shrink toward one prior built
   from the whole season, each has seen the other's games. That added 0.07 to 0.10 for the NBA's
   box-prior rating and 0.08 to 0.19 for the WNBA's. Pass `prior_for` to
