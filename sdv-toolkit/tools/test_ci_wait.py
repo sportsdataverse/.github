@@ -409,6 +409,25 @@ class Verdicts(unittest.TestCase):
         self.assertIn("PENDING: docs build", out)
         self.assertTrue(out.rstrip().endswith("VERDICT: ready-capped"))
 
+    def test_the_default_cap_is_eight_minutes(self):
+        # owner rule 2026-12-23: 6 minutes for the bots, 8 for CI
+        table = routes(
+            PY, checks_=checks(run_("slow", status="in_progress")), reviews=[review(CR), review(SOURCERY)]
+        )
+        rc, out, _, clock = go(PY, table)
+        self.assertEqual((rc, clock.t - T0), (0, 8 * 60))
+        self.assertTrue(out.rstrip().endswith("VERDICT: ready-capped"))
+        a = cw.parse_args([PY, "--pr", "7"])
+        self.assertEqual((a.cap, a.bots_limited_after, a.bots_grace), (8 * 60, 6 * 60, 6 * 60))
+
+    def test_the_documented_waits_match_the_defaults(self):
+        a = cw.parse_args([PY, "--pr", "7"])
+        cap, bots = "%dm" % (a.cap // 60), "%dm" % (a.bots_grace // 60)
+        for flag, value in (("--cap", cap), ("--bots-limited-after", bots), ("--bots-grace", bots)):
+            self.assertIn("[%s %s]" % (flag, value), cw.__doc__)
+        skill = (pathlib.Path(cw.__file__).resolve().parents[1] / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("defaults: --cap %s" % cap, skill)
+
     def test_cap_does_not_apply_while_bot_threads_open(self):
         table = routes(
             PY,
@@ -580,7 +599,7 @@ class CopilotRule(unittest.TestCase):
         table["repos/%s/pulls/7/reviews?per_page=100" % PY] = Seq(
             [], [], [review(COPILOT_BOT)]
         )
-        rc, out, fake, _ = go_cp(PY, table, start=T0 + 360)
+        rc, out, fake, _ = go_cp(PY, table, start=T0 + 420)
         self.assertEqual(len(fake.posts), 1)
         self.assertIn("requested_reviewers", fake.posts[0][3])
         self.assertIn("reviewers[]=copilot-pull-request-reviewer[bot]", fake.posts[0])
@@ -593,7 +612,7 @@ class CopilotRule(unittest.TestCase):
         return [p[0] for p in fake.posts]  # "api" = REST POST, "pr" = gh pr edit
 
     def test_rest_reply_listing_copilot_needs_no_fallback(self):
-        rc, out, fake, _ = go_cp(PY, self.limited(PY), "--timeout", "2m", start=T0 + 360)
+        rc, out, fake, _ = go_cp(PY, self.limited(PY), "--timeout", "2m", start=T0 + 420)
         self.assertEqual(self.kinds(fake), ["api"])
         self.assertNotIn(TIMELINE % PY, fake.gets)  # (a) is enough: no re-read
         self.assertIn("ACTION: requested Copilot review (REST", out)
@@ -603,8 +622,8 @@ class CopilotRule(unittest.TestCase):
         # timeline (review_requested Copilot) shows it.
         table = self.limited(PY)
         table["POST"] = NOBODY_ADDED
-        table[TIMELINE % PY] = [requested_event(iso(T0 + 361))]
-        rc, out, fake, _ = go_cp(PY, table, "--timeout", "2m", start=T0 + 360)
+        table[TIMELINE % PY] = [requested_event(iso(T0 + 421))]
+        rc, out, fake, _ = go_cp(PY, table, "--timeout", "2m", start=T0 + 420)
         self.assertEqual(self.kinds(fake), ["api"])
         self.assertIn("ACTION: requested Copilot review (REST", out)
 
@@ -612,16 +631,16 @@ class CopilotRule(unittest.TestCase):
         # CodeRabbit on #50: review_requested then review_request_removed must not count.
         table = self.limited(PY)
         table["POST"] = NOBODY_ADDED
-        removed = {**requested_event(iso(T0 + 362)), "event": "review_request_removed"}
-        table[TIMELINE % PY] = [requested_event(iso(T0 + 361)), removed]
-        rc, out, fake, _ = go_cp(PY, table, "--timeout", "2m", start=T0 + 360)
+        removed = {**requested_event(iso(T0 + 422)), "event": "review_request_removed"}
+        table[TIMELINE % PY] = [requested_event(iso(T0 + 421)), removed]
+        rc, out, fake, _ = go_cp(PY, table, "--timeout", "2m", start=T0 + 420)
         self.assertIn("pr", self.kinds(fake))  # not confirmed: the one GraphQL fallback ran
 
     def test_rest_reply_without_copilot_but_requested_on_reread_needs_no_fallback(self):
         table = self.limited(PY)
         table["POST"] = NOBODY_ADDED
         table["repos/%s/pulls/7" % PY] = Seq(pr(), pr(requested=["Copilot"]), pr())
-        rc, out, fake, _ = go_cp(PY, table, "--timeout", "2m", start=T0 + 360)
+        rc, out, fake, _ = go_cp(PY, table, "--timeout", "2m", start=T0 + 420)
         self.assertEqual(self.kinds(fake), ["api"])
 
     def test_unconfirmed_rest_falls_back_once_then_reverifies(self):
@@ -631,13 +650,13 @@ class CopilotRule(unittest.TestCase):
         # after it, must not count.
         table[TIMELINE % PY] = [
             requested_event(T0_ISO),
-            requested_event(iso(T0 + 361), who="alice"),
+            requested_event(iso(T0 + 421), who="alice"),
         ]
         # poll 1, re-read after REST, re-read after gh pr edit, poll 2, then gone.
         table["repos/%s/pulls/7" % PY] = Seq(
             pr(), pr(), pr(requested=["Copilot"]), pr(requested=["Copilot"]), pr()
         )
-        rc, out, fake, _ = go_cp(PY, table, start=T0 + 360)
+        rc, out, fake, _ = go_cp(PY, table, start=T0 + 420)
         self.assertEqual(self.kinds(fake), ["api", "pr"])
         self.assertEqual(fake.posts[1][:2], ["pr", "edit"])
         self.assertIn("--add-reviewer", fake.posts[1])
@@ -653,15 +672,15 @@ class CopilotRule(unittest.TestCase):
         table["repos/%s/pulls/7" % PY] = Seq(
             pr(), pr(), pr(requested=["Copilot"]), pr()
         )
-        rc, out, fake, clock = go_cp(PY, table, start=T0 + 360)  # runs to --cap
+        rc, out, fake, clock = go_cp(PY, table, start=T0 + 420)  # runs to --cap
         self.assertTrue(out.rstrip().endswith("VERDICT: ready-capped"))
-        self.assertGreater(clock.t - T0 - 360, 600)
+        self.assertGreaterEqual(clock.t - T0 - 420, 480)
         self.assertEqual(self.kinds(fake).count("pr"), 1)
 
     def test_both_paths_unverified_asks_user(self):
         table = self.limited(PY)
         table["POST"] = NOBODY_ADDED  # and the re-read shows no Copilot either
-        rc, out, fake, _ = go_cp(PY, table, start=T0 + 360)
+        rc, out, fake, _ = go_cp(PY, table, start=T0 + 420)
         self.assertEqual(self.kinds(fake), ["api", "pr"])
         action = [line for line in out.splitlines() if line.startswith("ACTION: Copilot")]
         self.assertEqual(len(action), 1, out)
@@ -671,7 +690,7 @@ class CopilotRule(unittest.TestCase):
         self.assertTrue(out.rstrip().endswith("VERDICT: ask-user"))
 
     def test_both_paths_error_asks_user_with_both_errors(self):
-        rc, out, fake, _ = go_cp(PY, self.limited(PY), start=T0 + 360, post_ok=False)
+        rc, out, fake, _ = go_cp(PY, self.limited(PY), start=T0 + 420, post_ok=False)
         self.assertEqual(self.kinds(fake), ["api", "pr"])
         action = [line for line in out.splitlines() if line.startswith("ACTION: Copilot")]
         self.assertEqual(len(action), 1, out)
@@ -681,11 +700,11 @@ class CopilotRule(unittest.TestCase):
 
     def test_requested_copilot_that_never_appears_is_let_go_after_grace(self):
         # POST succeeded but Copilot never shows in requested_reviewers or reviews.
-        rc, out, fake, clock = go_cp(PY, self.limited(PY), start=T0 + 360)
+        rc, out, fake, clock = go_cp(PY, self.limited(PY), start=T0 + 420)
         self.assertEqual(len(fake.posts), 1)
         self.assertEqual(rc, 0)
         self.assertTrue(out.rstrip().endswith("VERDICT: ready"))
-        self.assertEqual(clock.t, T0 + 360 + 300)  # waited the 5m grace, not --timeout
+        self.assertEqual(clock.t, T0 + 420 + 360)  # waited the 6m grace, not --timeout
 
     def test_env_listed_actor_is_allowed(self):
         table = self.limited(PY, user="helper")
@@ -694,14 +713,14 @@ class CopilotRule(unittest.TestCase):
             table,
             "--timeout",
             "2m",
-            start=T0 + 360,
+            start=T0 + 420,
             env={"SDV_COPILOT_REVIEWERS": "alice, helper"},
         )
         self.assertEqual(len(fake.posts), 1)
 
     def test_not_allowed_actor_asks(self):
         table = self.limited(PY, user="someone")
-        rc, out, fake, _ = go_cp(PY, table, start=T0 + 360)
+        rc, out, fake, _ = go_cp(PY, table, start=T0 + 420)
         self.assertEqual(rc, 4)
         self.assertEqual(fake.posts, [])
         self.assertIn(
@@ -712,19 +731,19 @@ class CopilotRule(unittest.TestCase):
         self.assertTrue(out.rstrip().endswith("VERDICT: ask-user"))
 
     def test_copilot_ask_mode_asks(self):
-        rc, _, fake, _ = go_cp(PY, self.limited(PY), "--copilot", "ask", start=T0 + 360)
+        rc, _, fake, _ = go_cp(PY, self.limited(PY), "--copilot", "ask", start=T0 + 420)
         self.assertEqual(rc, 4)
         self.assertEqual(fake.posts, [])
 
     def test_data_repo_never_posts_or_asks(self):
-        rc, out, fake, _ = go_cp(DATA, self.limited(DATA), start=T0 + 360)
+        rc, out, fake, _ = go_cp(DATA, self.limited(DATA), start=T0 + 420)
         self.assertEqual(fake.posts, [])
         self.assertNotIn("ACTION:", out)
         self.assertEqual(rc, 0)
 
     def test_never_mode(self):
         rc, out, fake, _ = go_cp(
-            PY, self.limited(PY), "--copilot", "never", start=T0 + 360
+            PY, self.limited(PY), "--copilot", "never", start=T0 + 420
         )
         self.assertEqual(fake.posts, [])
         self.assertEqual(rc, 0)
@@ -733,7 +752,7 @@ class CopilotRule(unittest.TestCase):
         table = self.limited(PY, user="someone")
         rc, out, _, clock = go_cp(PY, table, start=T0 + 60)
         self.assertEqual(rc, 4)
-        self.assertGreater(clock.t - T0, 300)
+        self.assertGreater(clock.t - T0, 360)
 
 
 NEW = "def456"
@@ -755,18 +774,18 @@ class HeadChanges(unittest.TestCase):
 
     def test_push_mid_wait_rearms_the_copilot_rule(self):
         # Copilot reviewed the OLD head; after the push both bots are still
-        # limited, so the rule must fire again, 5m after the push (not at once).
+        # limited, so the rule must fire again, 6m after the push (not at once).
         limited = [comment(CR, CR_LIMITED), comment(SOURCERY, SOURCERY_BUDGET)]
         table = routes(PY, checks_=GREEN, comments=limited)
         table["repos/%s/pulls/7" % PY] = Seq(
             pr(), pr(requested=["Copilot"]), pr(sha=NEW)
         )
         table["repos/%s/pulls/7/reviews?per_page=100" % PY] = Seq(
-            [], [], [review(COPILOT_BOT, iso(T0 + 400), commit_id=SHA)]
+            [], [], [review(COPILOT_BOT, iso(T0 + 460), commit_id=SHA)]
         )
         add_head(table, PY, NEW, GREEN, status(("CodeRabbit", "success")))
-        rc, out, fake, _ = go_cp(PY, table, "--timeout", "30m", start=T0 + 360)
-        self.assertEqual(fake.post_times, [T0 + 360, T0 + 480 + 360])
+        rc, out, fake, _ = go_cp(PY, table, "--timeout", "30m", start=T0 + 420)
+        self.assertEqual(fake.post_times, [T0 + 420, T0 + 540 + 420])
 
 
 class Staleness(unittest.TestCase):
@@ -782,7 +801,7 @@ class Staleness(unittest.TestCase):
         rc, out, _, clock = go(PY, table)
         self.assertEqual(rc, 0)
         self.assertTrue(out.rstrip().endswith("VERDICT: ready"))
-        self.assertEqual(clock.t - T0, 300)
+        self.assertEqual(clock.t - T0, 360)
 
     def test_bots_grace_flag(self):
         table = routes(PY, checks_=GREEN, reviews=[review(CR)])
@@ -867,7 +886,7 @@ class GhRetries(unittest.TestCase):
         table[key] = Seq(
             (1, "", "gh: API rate limit exceeded for user (HTTP 403)"), pr()
         )
-        rc, out, fake, clock = go(PY, table)
+        rc, out, fake, clock = go(PY, table, "--bots-grace", "5m")  # spent by the backoff sleep
         self.assertEqual(clock.sleeps[0], 300)
         self.assertIn("rate_limit", fake.gets)
         self.assertEqual(fake.gets.count(key), 2)
@@ -961,7 +980,7 @@ class SelfReviewFirst(unittest.TestCase):
     def test_without_the_flag_no_request_and_no_credit_read(self):
         table = self.limited(PY)
         table["copilot_internal/user"] = credits(5000)
-        rc, out, fake, _ = go(PY, table, start=T0 + 360)
+        rc, out, fake, _ = go(PY, table, start=T0 + 420)
         self.assertEqual(fake.posts, [])
         self.assertNotIn("copilot_internal/user", fake.gets)
         self.assertEqual(rc, 9)
@@ -970,21 +989,21 @@ class SelfReviewFirst(unittest.TestCase):
 
     def test_the_flag_wins_over_an_explicit_copilot_mode(self):
         for mode in ("auto", "ask"):
-            rc, out, fake, _ = go(PY, self.limited(PY), "--copilot", mode, "--self-reviewed", SHA, start=T0 + 360)
+            rc, out, fake, _ = go(PY, self.limited(PY), "--copilot", mode, "--self-reviewed", SHA, start=T0 + 420)
             self.assertEqual((rc, fake.posts), (0, []), mode)
             self.assertNotIn("ACTION: ask the user", out, mode)
 
     def test_the_flag_on_the_head_never_requests_copilot(self):
         table = self.limited(PY)
         table["copilot_internal/user"] = credits(5000)
-        rc, out, fake, _ = go(PY, table, "--self-reviewed", "ABC12", start=T0 + 360)  # a prefix, any case
+        rc, out, fake, _ = go(PY, table, "--self-reviewed", "ABC12", start=T0 + 420)  # a prefix, any case
         self.assertEqual((rc, fake.posts), (0, []))
         self.assertNotIn("copilot_internal/user", fake.gets)
         self.assertIn("self-reviewed head abc123: no Copilot review", out)
         self.assertTrue(out.rstrip().endswith("VERDICT: ready"))
 
     def test_the_flag_on_another_head_does_not(self):
-        rc, out, fake, _ = go(PY, self.limited(PY), "--self-reviewed", NEW, start=T0 + 360)
+        rc, out, fake, _ = go(PY, self.limited(PY), "--self-reviewed", NEW, start=T0 + 420)
         self.assertEqual((rc, fake.posts), (9, []))
         self.assertIn("--self-reviewed def456 is not the head abc123", out)
 
@@ -999,7 +1018,7 @@ class SelfReviewFirst(unittest.TestCase):
         )
 
     def test_one_bot_limited_and_the_other_silent_asks_for_self_review(self):
-        rc, out, fake, _ = go(PY, self.one_limited(), start=T0 + 360)
+        rc, out, fake, _ = go(PY, self.one_limited(), start=T0 + 420)
         self.assertEqual((rc, fake.posts), (9, []))
         self.assertIn("CodeRabbit rate-limited", out)
         self.assertTrue(out.rstrip().endswith("VERDICT: self-review-first"))
@@ -1012,13 +1031,13 @@ class SelfReviewFirst(unittest.TestCase):
             status_=status(("CodeRabbit", "pending")),
             comments=[comment(SOURCERY, SOURCERY_BUDGET, at="2026-10-05T08:00:00Z")],
         )
-        rc, out, fake, _ = go(PY, table, "--timeout", "2m", start=T0 + 360)
+        rc, out, fake, _ = go(PY, table, "--timeout", "2m", start=T0 + 420)
         self.assertNotEqual(rc, 9)
         self.assertIn("review bots have not reviewed the head", out)  # the rule engaged and waited
 
     def test_both_limited_then_one_pending_still_waits_from_the_run_start(self):
         s = T0 + 3600
-        both = [comment(CR, CR_LIMITED, iso(s - 290)), comment(SOURCERY, SOURCERY_BUDGET, iso(s - 290))]
+        both = [comment(CR, CR_LIMITED, iso(s - 350)), comment(SOURCERY, SOURCERY_BUDGET, iso(s - 350))]
         cr_back = [comment(CR, "Review in progress", iso(s + 30)), both[1]]
         table = routes(
             PY,
@@ -1028,7 +1047,7 @@ class SelfReviewFirst(unittest.TestCase):
         table["repos/%s/issues/7/comments?per_page=100" % PY] = Seq(both, cr_back)
         rc, out, fake, clock = go(PY, table, start=s)
         self.assertEqual(rc, 9)
-        self.assertGreaterEqual(clock.t - s, 300)  # not at run+60s off the old both-limited start
+        self.assertGreaterEqual(clock.t - s, 360)  # not at run+60s off the old both-limited start
 
     def test_one_bot_limited_and_the_other_pending_falls_back_after_the_window(self):
         table = routes(
@@ -1037,13 +1056,13 @@ class SelfReviewFirst(unittest.TestCase):
             status_=status(("CodeRabbit", "pending")),
             comments=[comment(SOURCERY, SOURCERY_BUDGET)],
         )
-        rc, out, fake, _ = go(PY, table, "--bots-limited-after", "1m", start=T0 + 360)
+        rc, out, fake, _ = go(PY, table, "--bots-limited-after", "1m", start=T0 + 420)
         self.assertEqual((rc, fake.posts), (9, []))
         self.assertIn("CodeRabbit pending, Sourcery rate-limited", out)
 
     def test_one_bot_limited_and_the_other_reviewed_the_head_needs_no_fallback(self):
         table = self.one_limited([review(SOURCERY, body="Looks good", commit_id=SHA)])
-        rc, out, fake, _ = go(PY, table, start=T0 + 360)
+        rc, out, fake, _ = go(PY, table, start=T0 + 420)
         self.assertEqual((rc, fake.posts), (0, []))
         self.assertNotIn("self-review", out)
 
@@ -1052,17 +1071,17 @@ class SelfReviewFirst(unittest.TestCase):
             self.assertRaises(SystemExit) as cm,
             contextlib.redirect_stderr(io.StringIO()),
         ):
-            go(PY, self.limited(PY), "--self-reviewed", "HEAD", start=T0 + 360)
+            go(PY, self.limited(PY), "--self-reviewed", "HEAD", start=T0 + 420)
         self.assertEqual(cm.exception.code, 6)
 
     def test_never_mode_needs_no_flag(self):
-        rc, out, fake, _ = go(PY, self.limited(PY), "--copilot", "never", start=T0 + 360)
+        rc, out, fake, _ = go(PY, self.limited(PY), "--copilot", "never", start=T0 + 420)
         self.assertEqual((rc, fake.posts), (0, []))
         self.assertTrue(out.rstrip().endswith("VERDICT: ready"))
 
     def test_copilot_reviewed_this_head_needs_no_flag(self):
         table = self.limited(PY, reviews=[review(COPILOT_BOT)])
-        rc, out, fake, _ = go(PY, table, start=T0 + 360)
+        rc, out, fake, _ = go(PY, table, start=T0 + 420)
         self.assertEqual((rc, fake.posts), (0, []))
         self.assertTrue(out.rstrip().endswith("VERDICT: ready"))
 
@@ -1072,13 +1091,13 @@ class SelfReviewFirst(unittest.TestCase):
         self.assertTrue(out.rstrip().endswith("VERDICT: ready"))
 
     def test_data_repo_needs_no_flag(self):
-        rc, out, fake, _ = go(DATA, self.limited(DATA), start=T0 + 360)
+        rc, out, fake, _ = go(DATA, self.limited(DATA), start=T0 + 420)
         self.assertEqual((rc, fake.posts), (0, []))
         self.assertTrue(out.rstrip().endswith("VERDICT: ready"))
 
     def test_a_refusal_on_the_head_still_means_the_self_review(self):
         table = self.limited(PY, reviews=[review(COPILOT_BOT, body=COPILOT_NO_QUOTA)])
-        rc, out, fake, _ = go(PY, table, start=T0 + 360)
+        rc, out, fake, _ = go(PY, table, start=T0 + 420)
         self.assertEqual((rc, fake.posts), (9, []))
 
     def test_a_push_after_the_self_review_needs_a_new_one(self):
@@ -1088,7 +1107,7 @@ class SelfReviewFirst(unittest.TestCase):
         )
         table["repos/%s/pulls/7" % PY] = Seq(pr(), pr(), pr(sha=NEW))  # two polls on the reviewed head
         add_head(table, PY, NEW, GREEN, status(("CodeRabbit", "success")))
-        rc, out, fake, _ = go(PY, table, "--self-reviewed", SHA, "--timeout", "30m", start=T0 + 360)
+        rc, out, fake, _ = go(PY, table, "--self-reviewed", SHA, "--timeout", "30m", start=T0 + 420)
         self.assertEqual((rc, fake.posts), (9, []))
         self.assertIn("--self-reviewed abc123 is not the head def456", out)
         self.assertEqual(out.count("self-reviewed head abc123: no Copilot review"), 1)  # once per head
@@ -1102,14 +1121,14 @@ class SelfReviewFirst(unittest.TestCase):
         )
         table["repos/%s/pulls/7" % PY] = Seq(pr(), pr(sha=NEW))
         add_head(table, PY, NEW, GREEN, status(("CodeRabbit", "success")))
-        rc, out, fake, _ = go(PY, table, "--copilot", "auto", "--self-reviewed", SHA, "--timeout", "30m", start=T0 + 360)
+        rc, out, fake, _ = go(PY, table, "--copilot", "auto", "--self-reviewed", SHA, "--timeout", "30m", start=T0 + 420)
         self.assertEqual((rc, fake.posts), (9, []))
         self.assertIn("--self-reviewed abc123 is not the head def456", out)
 
     def test_under_the_limit_still_waits_without_the_flag(self):
         rc, _, _, clock = go(PY, self.limited(PY), start=T0 + 60)
         self.assertEqual(rc, 9)
-        self.assertGreater(clock.t - T0, 300)
+        self.assertGreater(clock.t - T0, 360)
 
 
 class CopilotCredits(unittest.TestCase):
@@ -1126,7 +1145,7 @@ class CopilotCredits(unittest.TestCase):
     def test_low_credits_mean_self_review_not_a_request(self):
         table = self.limited(PY)
         table["copilot_internal/user"] = credits(171)
-        rc, out, fake, _ = go_cp(PY, table, start=T0 + 360)
+        rc, out, fake, _ = go_cp(PY, table, start=T0 + 420)
         self.assertEqual(fake.posts, [])
         self.assertEqual(rc, 8)
         self.assertIn("171 of 7000", out)
@@ -1136,7 +1155,7 @@ class CopilotCredits(unittest.TestCase):
 
     def test_refusal_already_on_the_head_means_self_review(self):
         table = self.limited(PY, reviews=[review(COPILOT_BOT, body=COPILOT_NO_QUOTA)])
-        rc, out, fake, _ = go_cp(PY, table, start=T0 + 360)
+        rc, out, fake, _ = go_cp(PY, table, start=T0 + 420)
         self.assertEqual(fake.posts, [])
         self.assertEqual(rc, 8)
         self.assertIn("quota", out)
@@ -1144,14 +1163,14 @@ class CopilotCredits(unittest.TestCase):
     def test_enough_credits_still_requests(self):
         table = self.limited(PY)
         table["copilot_internal/user"] = credits(5000)
-        rc, out, fake, _ = go_cp(PY, table, "--timeout", "2m", start=T0 + 360)
+        rc, out, fake, _ = go_cp(PY, table, "--timeout", "2m", start=T0 + 420)
         self.assertEqual(len(fake.posts), 1)
         self.assertIn("ACTION: requested Copilot review (", out)
 
     def test_threshold_is_configurable(self):
         table = self.limited(PY)
         table["copilot_internal/user"] = credits(5000)
-        rc, out, fake, _ = go_cp(PY, table, start=T0 + 360, env={"SDV_COPILOT_MIN_CREDITS": "6000"})
+        rc, out, fake, _ = go_cp(PY, table, start=T0 + 420, env={"SDV_COPILOT_MIN_CREDITS": "6000"})
         self.assertEqual(fake.posts, [])
         self.assertEqual(rc, 8)
 
@@ -1163,7 +1182,7 @@ class CopilotCredits(unittest.TestCase):
         table["repos/%s/pulls/7/reviews?per_page=100" % PY] = Seq(
             [], [], [review(COPILOT_BOT, at="2026-10-09T08:20:00Z", body=COPILOT_NO_QUOTA)]
         )
-        rc, out, fake, _ = go_cp(PY, table, start=T0 + 360)
+        rc, out, fake, _ = go_cp(PY, table, start=T0 + 420)
         self.assertEqual(len(fake.posts), 1)
         self.assertEqual(rc, 8)
         self.assertTrue(out.rstrip().endswith("VERDICT: self-review"))
@@ -1172,7 +1191,7 @@ class CopilotCredits(unittest.TestCase):
         for bad in ("lots", "nan"):
             table = self.limited(PY)
             table["copilot_internal/user"] = credits(171)
-            rc, out, fake, _ = go_cp(PY, table, start=T0 + 360, env={"SDV_COPILOT_MIN_CREDITS": bad})
+            rc, out, fake, _ = go_cp(PY, table, start=T0 + 420, env={"SDV_COPILOT_MIN_CREDITS": bad})
             self.assertEqual(rc, 8, bad)
             self.assertEqual(fake.posts, [], bad)
 

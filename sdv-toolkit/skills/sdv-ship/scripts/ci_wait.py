@@ -77,8 +77,8 @@ REST only (`gh api`), except this one call, made at most once per head:
 not take. `gh pr checks` / `gh pr view` would burn the shared GraphQL quota.
 
 Usage:
-    python3 ci_wait.py owner/repo (--pr N | --sha SHA) [--interval 60s] [--cap 15m]
-        [--timeout 60m] [--bots-limited-after 5m] [--bots-grace 5m]
+    python3 ci_wait.py owner/repo (--pr N | --sha SHA) [--interval 60s] [--cap 8m]
+        [--timeout 60m] [--bots-limited-after 6m] [--bots-grace 6m]
         [--self-reviewed SHA] [--copilot auto|ask|never] [--package | --no-package]
         [--fixes-main]
 
@@ -554,10 +554,10 @@ def parse_args(argv):
     target.add_argument("--pr", type=int)
     target.add_argument("--sha")
     p.add_argument("--interval", type=duration, default=60)
-    p.add_argument("--cap", type=duration, default=15 * 60)
+    p.add_argument("--cap", type=duration, default=8 * 60)
     p.add_argument("--timeout", type=duration, default=60 * 60)
-    p.add_argument("--bots-limited-after", type=duration, default=5 * 60)
-    p.add_argument("--bots-grace", type=duration, default=5 * 60)
+    p.add_argument("--bots-limited-after", type=duration, default=6 * 60)
+    p.add_argument("--bots-grace", type=duration, default=6 * 60)
     # default None: self-review is the path; auto/ask request Copilot only when passed explicitly
     p.add_argument("--copilot", choices=("auto", "ask", "never"), default=None)
     # the two self-review rounds ran on this head (a 4-40 hex SHA prefix): Copilot is never requested
@@ -761,7 +761,7 @@ def run(
             limited = "review bots have not reviewed the head (CodeRabbit %s, Sourcery %s)" % (cr or "-", so or "-")
             # owner rule 2026-12-03: one bot rate-limited and the other not reviewing this head is enough
             if "rate-limited" in (cr, so) and {cr, so} <= {"rate-limited", "pending", "absent"}:
-                # after a push the 5m window starts at the push, not at old notices
+                # after a push the 6m window starts at the push, not at old notices
                 seen = max(
                     bots["CodeRabbit"][1] or 0, bots["Sourcery"][1] or 0, head_moved_at or 0
                 )
