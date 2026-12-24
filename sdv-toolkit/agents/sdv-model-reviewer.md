@@ -257,9 +257,10 @@ to surface prior threshold values for comparison against the current one.
   over time, so a model can look calibrated overall and be wrong for weeks at a
   stretch: a rule change, a stale rating, an injured quarterback. Ask for this on
   out-of-sample residuals (`actual − predicted`) in date order: **one** lag-1
-  correlation pooled over all teams or players, and one for the league, each
-  against a null that shuffles games inside a team-season (inside the season for
-  the league). Four traps:
+  correlation pooled over all teams or players, against a null that shuffles
+  games inside a team-season; and one for the league on the mean residual of
+  each date, shuffling dates inside the season (many games share a date, so a
+  game-level order means nothing there). Five traps:
   - One test per team flags about 5% of teams by chance. Pool, or correct for
     the number of teams.
   - A steady bias looks like a streak. Subtract each team-season's mean residual
@@ -268,6 +269,10 @@ to surface prior threshold values for comparison against the current one.
     Subtract opponent and home effects too. Do not shuffle whole series instead:
     that keeps the order inside each series, so a real streak there goes unseen.
   - Plays inside one game are dependent. Use one residual per game.
+  - Lag 1 can miss a slower pattern. When a total over many games is the
+    product, also compare the spread of residual sums over short windows (say 5
+    and 10 games) with the spread after shuffling. A whole-season sum cannot show
+    this: shuffling does not change it.
 
   **MUST-FIX when a season simulator, or a published interval on a multi-game
   total, relies on independent games and nobody checked. ADVISORY elsewhere**; a
