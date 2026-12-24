@@ -601,7 +601,7 @@ def run(
     )
     self_review_first = (
         "ACTION: run the two self-review rounds (sdv-ship: a fresh-context review of the whole diff, then "
-        "an independent adversarial pass on the fix commits), push their fixes, then rerun with "
+        "an independent adversarial pass on the fix commits; a docs-only PR needs the first only), push their fixes, then rerun with "
         "--self-reviewed <the pushed head SHA>: Copilot is not requested and ci_wait waits for CI"
     )
     allowed = {OWNER} | {

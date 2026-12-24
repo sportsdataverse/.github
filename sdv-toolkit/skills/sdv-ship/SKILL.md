@@ -486,9 +486,9 @@ block a small, tested fix indefinitely either.
 9. **Report** a table: `thread | by | path:line | verdict (fixed/declined/answered) | resolved?`.
    Leave genuinely contentious threads unresolved and flag them for a human call.
 
-### Two self-review rounds (every PR; they stand in for an unavailable bot)
+### Two self-review rounds (every PR, docs-only: round 1 only; they stand in for an unavailable bot)
 
-The rounds run on every PR (owner standard, 2026-12-03). They matter most when a bot is out: CodeRabbit runs out
+The rounds run on every PR (owner standard, 2026-12-03); a docs-only PR gets round 1 only. They matter most when a bot is out: CodeRabbit runs out
 (about one review an hour, shared across the org) and so does Sourcery (250,000 diff characters a week). Owner rules,
 2026-11-26 and 2026-12-03: once **one** of them has been rate-limited or out of budget for more than 6 minutes
 (counted from the run start or the last push when only one is out) and **the other hasn't reviewed the head** (it is
@@ -504,12 +504,12 @@ step:
    Fix what it finds the same way.
 
 Push every fix, answer the bot threads, then wait for CI with `ci_wait.py --self-reviewed <head SHA>`. The flag names
-one commit, so a later push needs its own two rounds. This covers mirror PRs too. If Copilot was requested by
+one commit, so a later push needs its own rounds. This covers mirror PRs too. If Copilot was requested by
 mistake, `gh pr edit <N> --remove-reviewer @copilot` withdraws it while it's still pending; a REST DELETE 422s on
 the bot. `ci_wait.py`'s rate-limit detection reads the real notices, not the bots' green statuses.
 
 **Copilot is the last resort, and it never counts as a self-review round.** A PR that no `sdv-*` lens fits still
-gets both rounds, with the generic `sdv-review-pr` reviewer or a general code-reviewer agent as round 1. Copilot is
+gets its rounds, with the generic `sdv-review-pr` reviewer or a general code-reviewer agent as round 1. Copilot is
 only for when no reviewer agent can run at all, and then the owner decides whether that PR merges. Request it only
 when asked for explicitly with `ci_wait.py --copilot
 auto` (or `ask`). It requests without asking if you are the owner (`saiemgilani`) or have Copilot PR review, and asks
@@ -567,7 +567,7 @@ prints every job line and encodes the owner's rules (2026-10-09; waits set 2026-
 
 ```sh
 python <toolkit>/skills/sdv-ship/scripts/ci_wait.py <owner/repo> --pr <N>    # defaults: --cap 8m, no Copilot
-# after the two self-review rounds and their fixes are pushed: add --self-reviewed <head SHA> (it then waits for CI)
+# after the self-review rounds and their fixes are pushed: add --self-reviewed <head SHA> (it then waits for CI)
 ```
 
 | Verdict (exit) | Do |
@@ -578,7 +578,7 @@ python <toolkit>/skills/sdv-ship/scripts/ci_wait.py <owner/repo> --pr <N>    # d
 | `conflict` (2) | Merge the base branch first: a conflicting PR starts no `pull_request` workflows. |
 | `main-red` (10) | The PR is otherwise `ready`/`ready-capped`, but the default branch's head commit is red. Only that head is read, and only for a PR whose base is the default branch (or under `--sha`); a stacked PR is not checked. **Counted suites:** an Actions suite counts only when its workflow run's event is `push`, `release` or `merge_group` (a release run builds and ships that commit, a merge-queue run tested exactly it; read from every page of `actions/runs?head_sha=`). Every other event is dropped: `schedule`, `workflow_dispatch`, `workflow_run`, `repository_dispatch`, and the runs that carry the default branch's head SHA while being about another PR or issue (`pull_request_target`, `issues`, `issue_comment`, `label`, `pull_request_review`, ...). That also drops CodeQL default setup (`dynamic`). Non-Actions suites stay. **Per check:** in each remaining suite, the newest run of each job (a re-run of the same workflow run replaces the earlier attempt, whatever its status); the same job in two suites is two checks, either of which can be red. **Red:** a run concluded `failure`, `timed_out` or `startup_failure`, or a commit status in `failure` or `error`. **Pending:** a run not yet completed, or one completed as `action_required` (waiting on an approval). `cancelled`, `skipped`, `neutral` and `stale` are neither. **Gating:** with R the required checks (branch protection `contexts` and `checks`, ruleset `required_status_checks`; a repo whose plan has no rulesets answers 403 "Upgrade to GitHub Pro", read as none, and any other failed rulesets read gets `error`), a check run counts when its name is in R or on the PR's head with a conclusion other than `skipped`; if that gives no name at all (a fully path-filtered PR), every remaining check run counts. A commit status counts only when it is in R: an unrequired deploy status (Vercel's production deploy) clears only with a new deploy, so it would block every PR. The red checks are listed as `MAIN RED: <branch>@<sha>: <check> (run <id>)`. Don't merge. **Exit 10 does not wait:** once the default branch is green (or you fixed it first), run `ci_wait.py` again. A flaky red run is cleared by `gh run rerun --failed <run id>` (same suite, so it replaces the red run); dispatching the workflow again adds a new suite and leaves the red one. If this PR is the fix, rerun with `--fixes-main`: the verdict is then `ready`/`ready-capped`, with the red checks still listed. A pending gating check is only a `MAIN PENDING:` note on `ready`. A token that can't read `actions/runs` (no `actions:read`), or a failed rulesets read, gets `error` (fails closed). Known limits (fail open): a `[skip ci]` or path-filtered head with no checks hides a red parent; a job renamed in the PR (a matrix bump) drops the old name; statuses and check runs share one name space; a ruleset's `integration_id` is ignored; a red CodeQL default-setup (`dynamic`) run is dropped, and so are a `pull_request` suite whose commit reached the default branch by a fast-forward push and `deployment_status`, `check_run` and `status` runs. Known limit (blocks): a `release` or tag-`push` publish run that failed for a reason other than the code (the version already exists on PyPI), when its job name gates (it is required, it is on the PR's head, or the PR is fully path-filtered), is not cleared by a rerun; it blocks until a new push to the default branch, or the PR passes `--fixes-main`. |
 | `bots-unaddressed` (5) | Answer the listed bot threads (Phase 5), push, then run it again: with `--self-reviewed <new head SHA>` once the fix commits had their self-review, or with `--copilot never` just to wait for CI. Never rerun `--copilot auto` after fixing Copilot's own threads. |
-| `self-review-first` (9) | A review bot is rate-limited, the other hasn't reviewed the head, and `--self-reviewed` doesn't name the current head. Run the two self-review rounds above, push their fixes, and rerun with `--self-reviewed <that head SHA>`; Copilot is not requested, and the script waits for CI. |
+| `self-review-first` (9) | A review bot is rate-limited, the other hasn't reviewed the head, and `--self-reviewed` doesn't name the current head. Run the self-review rounds above (two; one for a docs-only PR), push their fixes, and rerun with `--self-reviewed <that head SHA>`; Copilot is not requested, and the script waits for CI. |
 | `self-review` (8) | Only with an explicit `--copilot auto`/`ask`: Copilot can't review (out of premium credits, or it already refused). Run the self-review above and push its fixes, then wait for CI with `--copilot never`. |
 | `ask-user` (4) | Only with an explicit `--copilot auto`/`ask`: the acting login may lack Copilot review. Ask the user whether to request a Copilot review. |
 | `timeout` (3), `error` (6) | Report it. Don't merge on it. |
@@ -596,7 +596,7 @@ retry or merge past a red gate.
 ## Phase 7 — Merge
 
 1. **Merge once `ci_wait.py` says `ready` or `ready-capped` (Phase 6; never on `main-red`, unless the PR fixes the base and ran with `--fixes-main`), the bot threads (Phase 5) are
-   answered, the two self-review rounds ran on this head, and any follow-ups the brief assigned to this PR are
+   answered, the self-review rounds ran on this head (two; one for a docs-only PR), and any follow-ups the brief assigned to this PR are
    done.** Re-check unresolved threads right before the merge call. Ask the owner first for a release or
    republish, a history rewrite, a Game on Paper PR that puts a new feature live for users, or someone else's PR. GOP
    changes behind a preview flag or in the admin panel merge like any other PR, on `ready` or `ready-capped`
@@ -608,7 +608,7 @@ retry or merge past a red gate.
 
    ```sh
    gh pr merge --squash --match-head-commit <reviewed head SHA>   # or the project's preferred strategy
-   # The SHA is the head that ci_wait reported ready on and that got both rounds; GitHub refuses the merge if
+   # The SHA is the head that ci_wait reported ready on and that got its rounds; GitHub refuses the merge if
    # the head has moved since.
    ```
 

@@ -422,11 +422,19 @@ class Verdicts(unittest.TestCase):
 
     def test_the_documented_waits_match_the_defaults(self):
         a = cw.parse_args([PY, "--pr", "7"])
-        cap, bots = "%dm" % (a.cap // 60), "%dm" % (a.bots_grace // 60)
-        for flag, value in (("--cap", cap), ("--bots-limited-after", bots), ("--bots-grace", bots)):
-            self.assertIn("[%s %s]" % (flag, value), cw.__doc__)
+        cap, limited, grace = (s // 60 for s in (a.cap, a.bots_limited_after, a.bots_grace))
+        for flag, value in (("--cap", cap), ("--bots-limited-after", limited), ("--bots-grace", grace)):
+            self.assertIn("[%s %dm]" % (flag, value), cw.__doc__)
         skill = (pathlib.Path(cw.__file__).resolve().parents[1] / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("defaults: --cap %s" % cap, skill)
+        for text in (
+            "defaults: --cap %dm" % cap,
+            "still running %d minutes after" % cap,
+            "CI gets about %d minutes" % cap,
+            "within **%d minutes of the push**" % grace,
+            "merely pending past %d minutes" % grace,
+            "out of budget for more than %d minutes" % limited,
+        ):
+            self.assertIn(text, skill)
 
     def test_cap_does_not_apply_while_bot_threads_open(self):
         table = routes(
