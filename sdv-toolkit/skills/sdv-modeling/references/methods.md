@@ -157,6 +157,48 @@ adjustment (Elo, KenPom) used to make college RAPM comparable across
 disparate schedules — see the Possession engines section below for the
 citation.
 
+### Paired comparisons: Bradley-Terry and Elo
+
+Not from the APM corpus: standard method, checked against the shipped code named below.
+
+**Bradley-Terry** gives each team a strength `s` and models a result, not a margin:
+`P(home beats away) = 1 / (1 + exp(-(s_home - s_away + h)))`, with `h` the home edge (0 at a
+neutral site). It is a logistic regression with no intercept: one column per team, `+1` for the
+home side and `-1` for the away side, plus a home column. Before using one:
+
+- **Only differences are identified.** Fix one team at 0 or center the strengths.
+- **It needs a connected schedule.** Two groups that never play each other have no common scale.
+- **Unbeaten and winless teams have no finite estimate.** Early in a season that is much of the
+  league. A ridge penalty (a normal prior on `s`) fixes this and steadies weak connections; tune the
+  penalty walk-forward like any other.
+- **Ties need another model.** Plain Bradley-Terry has two outcomes. Use the Davidson or Rao-Kupper
+  extension, or an ordered logit, for soccer and regular-season NFL ties. Do not drop ties or count
+  them as half a win without saying so.
+- **It throws the margin away.** Our ridge ratings on margin are the linear twin of this model
+  (a design equivalent to `+1` / `-1`, squared error instead of log loss) and use more of each game. Reach for
+  Bradley-Terry when only the winner is known or the margin misleads: tennis, fights, a tournament
+  committee's "who did you beat".
+
+No sdv-py module fits a Bradley-Terry model today. `literature.md` lists the papers and the
+`BradleyTerry2` R package.
+
+**Elo is the same curve, updated one game at a time**: after each game
+`rating += k * (result - expected)`, a gradient step on the Bradley-Terry log likelihood. It handles
+strengths that drift, and it is walk-forward by construction. What it adds is constants to fit:
+
+| constant | what it does | how to set it |
+|---|---|---|
+| `k` | step size: too high chases noise, too low lags real change | sweep walk-forward on log loss or Brier; it depends on the scale `z`, so never copy one without the other |
+| `z` | the rating gap that means 10-to-1 odds, `p = 1 / (1 + 10 ** (-diff / z))` | sweep together with `k` |
+| carryover | share of the gap to the mean kept between seasons | sweep; the shipped study regresses to the conference mean in college and the league mean in the pros |
+| home edge | rating points added for the home side, 0 at a neutral site | sweep with `k` and `z`; it moves between eras, so allow a value per season |
+| margin multiplier | bigger wins move ratings more | `ln(abs(margin) + 1)` with the correction for favorites winning big, or favorites get too much credit |
+
+`sportsdataverse.wexp.elo` (`EloConfig`, `elo_ratings`) is the shipped engine: every constant
+above is a field except the `2.2` and `0.001` inside the margin multiplier, and its docstring records that the folk recipe (`k = 20`, home edge 65, one third reversion)
+did not survive testing. `cfb_simulations.py` and `nfl_simulations.py` carry the nflseedR Elo, and
+the college one uses constants refitted on FBS results.
+
 ## EP / WP / CP / xYAC (the football model recipe)
 
 **Not covered.** The corpus is entirely basketball-scoped; no source

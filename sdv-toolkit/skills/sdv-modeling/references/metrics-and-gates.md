@@ -548,6 +548,47 @@ def pooled_residual_bias(outcome, expectation):
     return float(np.mean(np.asarray(outcome, float) - np.asarray(expectation, float)))
 ```
 
+### Stabilization: how much play before a rate means something
+
+Ask this before ranking players or teams on any rate, and before setting a "minimum N".
+
+**Method** (`tools/fit_rate_gates.py`, reused by `tools/fit_football_hockey_stabilization.py`):
+
+1. Put each player-season's games in date order and split them odd against even. Cut both halves at
+   the first `n` units of the rate's **real denominator**: attempts, dropbacks, rebound chances, not
+   games or minutes.
+2. Subtract each season's mean from each half, or league-wide drift counts as reliability and `M`
+   comes out too small. Then correlate the halves across players at several `n` and fit `r(n) = n / (n + M)`. `M` is the
+   sample at which the rate is half signal (`r = 0.5`). `r = 0.7` needs `2.33 * M`.
+3. An `M` past twice the largest sample seen is "never settles in one season". Publish no rank
+   (`math.inf` in `rate_gates.py`), not a big guessed number.
+4. Fit `M` on training seasons and check it on later ones. The football and hockey study called a
+   minimum good when reliability at it, on seasons the fit never saw, was at least 0.40, weak from
+   1/3 to 0.40, and failed below that.
+5. Resample player-seasons for a range on `M`.
+
+**Rules that came out of it:**
+
+- **Fit each population alone.** Pooling positions inflates reliability, because the halves agree on
+  who is a forward, not on who is good.
+- **`M` moves between eras.** NFL EPA per dropback needed about 480 dropbacks on 2010-2019 and about
+  210 on 2020-2025.
+- **Volume settles fast and finishing does not.** NHL skaters' shots settled in 2 to 3 hours of ice
+  time; no shooting or save percentage held up on later seasons.
+- **`n / (n + M)` is also the shrinkage weight** toward the population mean, so a published rate can
+  carry the same number as its gate.
+- **A rating with a prior needs a prior per half.** When both halves shrink toward one prior built
+  from the whole season, each has seen the other's games. That added 0.07 to 0.10 for the NBA's
+  box-prior rating and 0.08 to 0.19 for the WNBA's. Pass `prior_for` to
+  `nba_model_validation.reliability`.
+- **A half-season correlation is not a full-season one.** Spearman-Brown, `2r / (1 + r)`, steps it
+  up. Say which one is quoted.
+
+What is measured: basketball team, on/off and per-game player box rates, with lineups borrowing the
+team gate (sportsdataverse-py #1126, constants in `sportsdataverse/_common/rate_gates.py`) and 72 football and NHL rates (sportsdataverse-py #1768,
+report `tools/validation/reports/2026-12-22-football-hockey-stabilization.md`). Of those 72, 47 have
+a minimum that held on later seasons, 6 have one that did not, and 19 never settle inside a season.
+
 ### Error analysis by segment is where the real defects surface
 
 An aggregate metric is the last place a sports-model bug shows up, because the

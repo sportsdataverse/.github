@@ -158,14 +158,19 @@ fourth downs is fit on a non-random sample of game states.
 
 Named honestly so nobody mistakes silence for absence:
 
-- **Stabilization applied to most of our own stats.** It has been run for
-  shooter talent (split-half, `nba_shot_value_constants.py`) and nowhere else;
-  for every other published rate we do not know the minimum possessions or
-  attempts.
+- **Stabilization outside basketball, football and the NHL.** The method and
+  results are in `metrics-and-gates.md` (sportsdataverse-py #1126 and #1768,
+  plus shooter talent in `nba_shot_value_constants.py`). Baseball, softball,
+  soccer and PWHL rates have no measured minimum.
 - **Survival/hazard models** (31 corpus papers) — injury, drive continuation,
   career length. No SDV model uses them.
 - **Count and zero-inflated models** (45 corpus papers) — the natural family for
-  scoring, which we currently model as a continuous margin.
+  scoring. sdv-py uses a Poisson for NHL goals (`nhl_market.py`), a Poisson or
+  negative binomial for NBA and NHL player props (`nba_player_props.py`,
+  `nhl_player_props.py`), and a Poisson for MLB props
+  (`mlb_prop_projection.py`) and expected basketball box lines
+  (`_common/player_box_expected.py`). Football and basketball game scores are
+  still a continuous margin, and nothing is zero-inflated.
 - **Multiple-testing correction** (34 corpus papers). We scan thousands of
   players and dozens of features and report the extremes without correction.
 - **Copula / correlated simulation** (8 corpus papers), which the odds workstream

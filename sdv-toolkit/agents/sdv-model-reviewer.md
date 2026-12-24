@@ -253,6 +253,20 @@ to surface prior threshold values for comparison against the current one.
   constant base-rate prediction scores ECE 0.0000 under quantile binning
   because the bins collapse (measured). Require a resolution or separation
   statistic with it.
+- **Check whether the misses come in streaks.** A calibration table averages
+  over time, so a model can look calibrated overall and be wrong for weeks at a
+  stretch: a rule change, a stale rating, an injured quarterback. Ask for this on
+  out-of-sample residuals (`actual − predicted`) in date order, per team or
+  player and for the league as a whole: the lag-1 correlation or a runs test,
+  against a null that shuffles the order inside each team-season (for the league
+  check, one residual per game shuffled inside the season). Two traps: a
+  team with a steady bias also shows runs, so subtract each team-season's mean
+  residual first and report that bias as its own finding; and plays inside one
+  game are dependent, so use one residual per game. **MUST-FIX when the code
+  relies on errors being independent from game to game (a season simulator, a
+  plain standard error) and nobody checked, ADVISORY elsewhere.** This says
+  nothing about legs of one parlay: those need their own same-game correlation
+  check.
 - **A model that emits draws must be scored with CRPS**, not only a
   calibration slope: the slope checks the probabilities are honest and says
   nothing about the shape of the simulated distribution.
