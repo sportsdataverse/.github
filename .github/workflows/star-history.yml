@@ -69,6 +69,11 @@ jobs:
             "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Vercel ignores [skip ci] and deploys this branch too: a failed preview
+          # every day in repos whose docs need a build. It reads the setting from the
+          # pushed commit, in the project's Root Directory (the repo root or docs/).
+          mkdir -p docs
+          printf '%s\n' '{ "git": { "deploymentEnabled": false } }' | tee vercel.json > docs/vercel.json
           git add -A
           git commit -q -m 'chore: update star history [skip ci]'
           git push -q origin HEAD:star-history
