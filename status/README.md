@@ -37,6 +37,10 @@ Public repositories only: the generator drops private repos explicitly.
     `season`, `stale_after_days`, `in_season`, `updated_at` (newest play-level
     asset), `any_updated_at` (newest asset across all its tags), `age_days`,
     `through_season`, `through_tags`, `through_by_tag` (each of those tags' own season),
+    `leagues[]` (one row per calendar when those tags follow more than one, as MLB and
+    college baseball do: `label`, `tags`, `season`, `in_season`, `through_season`,
+    `updated_at`, `age_days`, `data_state`; `[]` for every other producer, and the
+    producer's own `data_state` is the worst of them),
     `data_state`, `state`
     (`fresh|idle|stale|failing|unknown`), `tags` (a count), `tag_names[]`,
     `badge_dir`, `carried_forward`, `workflows[]`, and the tag-level problems, which sit
@@ -99,8 +103,8 @@ Every file follows the shields endpoint schema: `schemaVersion: 1`, `label`,
 | key | label | message |
 |---|---|---|
 | `updated.json` | `data updated` | `YYYY-MM-DD` — newest release asset among the producer's play-level tags (`through_tags`), else all its counted tags |
-| `through.json` | `through` | `YYYY season` — newest season year in the asset names of those same tags (a span `2025-26` reads as 2026) |
-| `status.json` | `pipeline` | `fresh`, `idle (off-season)`, `stale Nd`, `failing`, `unknown` |
+| `through.json` | `through` | `YYYY season` — newest season year in the asset names of those same tags (a span `2025-26` reads as 2026); `MLB 2026, college 2027` while a producer's leagues differ |
+| `status.json` | `pipeline` | `fresh`, `idle (off-season)`, `stale Nd` (`MLB stale Nd` when the producer has more than one league), `failing`, `unknown` |
 | `wf-<workflow-file-stem>.json` | the workflow's name | `passing · YYYY-MM-DD`, `failing · …`, `cancelled · …`, `disabled · …`, `no runs` |
 | `ecosystem/cran-downloads.json` | `CRAN downloads` | all-time CRAN downloads (RStudio mirror, via cranlogs) summed over `package_repos` with valid R package names, e.g. `252k`; `namedLogo: "r"`; a failed cranlogs read carries the previous number forward |
 
@@ -150,13 +154,13 @@ Append `&label=<text>` to override the label (shields query parameter).
   staleness and the `failing` comparison, so a pre-season schedule file cannot
   claim the next season and an unrelated daily output cannot hide stalled
   play-by-play. Optional `tag_windows` — `[{prefix, stale_after_days, current_season?,
-  season?, note}]`, first matching prefix wins (an empty prefix covers every tag; a prefix must
+  season?, label?, note}]`, first matching prefix wins (an empty prefix covers every tag; a prefix must
   route to this producer and may not be shadowed by an earlier one): a tag's own
   staleness window, `null` for annual or on-retrain outputs (unwatched, and by default
   not checked for the current season either), and `current_season: false` for a tag
   that is not expected to carry the producer's current season, and `season` (`start`/`end`
   MM-DD) for tags on their own calendar inside the producer (baseballr-data's
-  `ncaa_baseball_` tags). Tags without an entry use the producer's `stale_after_days`.
+  `mlb_` and `ncaa_baseball_` tags); `label` names that league on the badges and the page. Tags without an entry use the producer's `stale_after_days`.
   Optional `off_github` — a short reason (droplet cron, sdv-orch, dispatch from the raw
   repo, manual) when publishing is driven partly or fully from outside the producer's
   public crons: the cron check then reads `off_github` (vouching for nothing; the public
