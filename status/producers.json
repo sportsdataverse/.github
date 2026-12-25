@@ -294,7 +294,10 @@
    "season": {"start": "02-13", "end": "11-02"},
    "stale_after_days": 7,
    "orch_windows": {"ncaa_baseball": {"season": {"start": "02-13", "end": "06-30"}, "stale_after_days": 3, "note": "college baseball, opening weekend to the College World Series (2026: Feb 13 to Jun 22; re-check yearly). The producer's season also runs MLB to the World Series. 3 days: the capture is daily"}},
-   "tag_windows": [{"prefix": "ncaa_baseball_", "season": {"start": "02-13", "end": "06-30"}, "stale_after_days": 7, "note": "college tags on the college calendar: after June they update monthly, not stale"}],
+   "tag_windows": [
+    {"prefix": "mlb_", "label": "MLB", "season": {"start": "03-26", "end": "11-02"}, "stale_after_days": 7, "note": "MLB tags on the MLB calendar: college baseball opens six weeks earlier"},
+    {"prefix": "ncaa_baseball_", "label": "college", "season": {"start": "02-13", "end": "06-30"}, "stale_after_days": 7, "note": "college tags on the college calendar: after June they update monthly, not stale"}
+   ],
    "update_workflows": ["mlb_models_cron.yml"],
    "through_tags": ["mlb_pbp", "ncaa_baseball_pbp"]
   },

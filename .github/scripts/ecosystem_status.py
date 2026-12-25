@@ -145,6 +145,11 @@ def _gh_once(path: str):
     return json.loads(r.stdout or "null")
 
 
+# The hub passed 500 releases in December 2026 and the oldest tags (the ESPN play-by-play
+# ones) fell off the end of a 5-page read. GitHub serves at most 10,000 releases.
+RELEASE_PAGES = 100
+
+
 def gh(path: str, paginate: bool = False, pages_cap: int = 5):
     """Call `gh api`; None only when the resource is absent (404/410/non-rate-limit
     403); GhError otherwise. Manual pagination (old gh has no --slurp), capped at
@@ -442,6 +447,8 @@ def load_producers(path: Path) -> dict:
                 raise SystemExit(f"{where}: stale_after_days must be a positive integer or null")
             if not isinstance(w.get("current_season", True), bool):
                 raise SystemExit(f"{where}: current_season must be true or false")
+            if not isinstance(w.get("label", ""), str):
+                raise SystemExit(f"{where}: label must be text")
             if "season" in w:
                 try:
                     for k in ("start", "end"):
@@ -490,6 +497,46 @@ def tag_window(tag: str, p: dict) -> dict:
             return {"stale_after_days": w["stale_after_days"], "current_season": current,
                     "season": w.get("season", p["season"])}
     return {"stale_after_days": p["stale_after_days"], "current_season": True, "season": p["season"]}
+
+
+def league_rows(play: dict, p: dict, today: date, now: datetime) -> list:
+    """One row per calendar among a producer's play-level tags, when there are several.
+
+    `play` maps each play-level tag to its hub release (or None). A producer with two
+    leagues is stale when either is, so neither can hide behind the other's fresh files.
+    Empty for a producer whose play-level tags share one calendar."""
+    groups: dict = {}
+    for t in play:
+        groups.setdefault(tag_calendar(t, p), []).append(t)
+    if len(groups) < 2:
+        return []
+    out = []
+    for prefix, tags in groups.items():
+        w = next((w for w in p["tag_windows"] if w["prefix"] == prefix), {}) if prefix else {}
+        season = w.get("season", p["season"])
+        rels = [play[t] for t in tags if play[t]]
+        updated_at = max((x["newest_asset_at"] for x in rels if x.get("newest_asset_at")), default=None)
+        stale_after = w.get("stale_after_days") or p["stale_after_days"]
+        state, age = data_state(updated_at, season, stale_after, today, now)
+        out.append({
+            "label": w.get("label") or prefix.rstrip("_") or p["label"],
+            "tags": tags,
+            "season": season,
+            "in_season": in_season(season, today),
+            "through_season": max((x["max_season"] for x in rels if x.get("max_season")), default=None),
+            "updated_at": updated_at,
+            "age_days": age,
+            "data_state": state,
+        })
+    return out
+
+
+def through_text(p: dict) -> str:
+    """"2026 season", or "MLB 2026, college 2027" once a producer's leagues differ; "" when unknown."""
+    leagues = p.get("leagues") or []
+    if len({x["through_season"] for x in leagues}) > 1:
+        return ", ".join(f"{x['label']} {x['through_season'] or 'unknown'}" for x in leagues)
+    return f"{p['through_season']} season" if p["through_season"] else ""
 
 
 def tag_state(t: dict, rule: dict | None, p: dict | None, today: date, now: datetime) -> str:
@@ -715,14 +762,19 @@ def producer_badges(p: dict) -> dict:
         else badge("data updated", "unknown", COLORS["unknown"])
     )
     through = (
-        badge("through", f"{p['through_season']} season", "blue")
+        badge("through", through_text(p), "blue")
         if p["through_season"]
         else badge("through", "unknown", COLORS["unknown"])
+    )
+    late = [x for x in p.get("leagues") or [] if x["data_state"] == "stale"]
+    stale = (
+        ", ".join(f"{x['label']} stale {int(x['age_days'] or 0)}d" for x in late)
+        or f"stale {int(p['age_days'] or 0)}d"
     )
     msg = {
         "fresh": "fresh",
         "idle": "idle (off-season)",
-        "stale": f"stale {int(p['age_days'] or 0)}d",
+        "stale": stale,
         "failing": "failing",
         "unknown": "unknown",
     }[p["state"]]
@@ -899,7 +951,7 @@ def snapshot_repo(r: dict, backfill: bool = False, prev: dict | None = None) -> 
     ]
     rels = [
         rel
-        for rel in gh(f"repos/{full}/releases?per_page=100", paginate=True, pages_cap=5) or []
+        for rel in gh(f"repos/{full}/releases?per_page=100", paginate=True, pages_cap=RELEASE_PAGES) or []
         if not rel.get("draft")  # a local run with the owner's token sees drafts
     ]
     newest_asset = None
@@ -1120,6 +1172,9 @@ def build_summary(
                 continue
             wfs.append(pub(p["repo"], w))
         ds, age = data_state(updated_at, p["season"], p["stale_after_days"], today, now)
+        leagues = league_rows({t: hub.get(t) for t in play}, p, today, now)
+        if leagues:  # the worst league speaks for the producer
+            ds = min((x["data_state"] for x in leagues), key=("stale", "fresh", "idle", "unknown").index)
         through = max(play_seasons.values(), default=None)
         reached: dict = {}  # calendar -> the season its own play-level tags have reached
         for t, season in play_seasons.items():
@@ -1161,6 +1216,8 @@ def build_summary(
                 "through_tags": p.get("through_tags"),
                 # each named play-level tag's own season: mlb_pbp and ncaa_baseball_pbp differ in spring
                 "through_by_tag": {t: play_seasons.get(t) for t in p.get("through_tags") or []},
+                # one row per calendar when those tags follow more than one, else []
+                "leagues": leagues,
                 "data_state": ds,
                 "state": producer_state(ds, wfs, updated_at),
                 "tags": len(tags),
@@ -1435,7 +1492,7 @@ def render_md(snap: dict, summary: dict) -> str:
         L.append(
             f"| [{bare(p['repo'])}](https://github.com/{p['repo']}) | {p['state']} | "
             f"{'yes' if p['in_season'] else 'no'} | {(p['updated_at'] or '')[:10]} | "
-            f"{(p['any_updated_at'] or '')[:10]} | {_cell(p['through_season'])} | {wfs or '—'} | "
+            f"{(p['any_updated_at'] or '')[:10]} | {_cell(through_text(p).removesuffix(' season') or None)} | {wfs or '—'} | "
             f"{len(p.get('stale_tags', []))} | {len(p.get('empty_tags', []))} | "
             f"{len(p.get('season_gap_tags', []))} | {p.get('harness_errors', 0)} |"
         )

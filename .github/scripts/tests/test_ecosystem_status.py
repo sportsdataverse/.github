@@ -548,6 +548,14 @@ class GhErrors(Base):
         self.assertEqual(len(got), 200)
         self.assertTrue(any("pagination cap" in w for w in es.WARNINGS))
 
+    def test_a_releases_read_goes_past_500(self):
+        # the hub had 530 releases on 2026-12-25: a 5-page read lost espn_nba_pbp and 29 more
+        pages = [[{"n": i}] * 100 for i in range(5)] + [[{"n": 5}] * 30]
+        with mock.patch.object(es, "_gh_once", lambda p: pages[int(p.rsplit("=", 1)[1]) - 1]):
+            got = es.gh("repos/x/y/releases?per_page=100", paginate=True, pages_cap=es.RELEASE_PAGES)
+        self.assertEqual(len(got), 530)
+        self.assertFalse(any("pagination cap" in w for w in es.WARNINGS))
+
 
 class Snapshots(Base):
     def test_snapshot_workflows_filters_and_backfills(self):
@@ -1946,6 +1954,46 @@ class OrchWindows(Base):
         self.assertEqual(st("mlb_pbp", college), "stale")  # other tags keep the producer's season
         self.assertEqual(es.tag_window("mlb_pbp", college)["season"], bb["season"])
 
+    def _two_leagues(self, mlb_at, college_at, now):
+        """baseballr-data as producers.json has it, with these two play-by-play releases."""
+        cfg = es.load_producers(PRODUCERS)
+        snap = fake_snap()
+        snap["repos"][es.HUB]["releases"] = {
+            tag: {"assets": 1, "newest_asset_at": at, "max_season": season}
+            for tag, at, season in (("mlb_pbp", mlb_at, 2027), ("ncaa_baseball_pbp", college_at, 2027)) if at}
+        return find(es.build_summary(snap, cfg, now), "baseballr-data")
+
+    def test_one_league_cannot_hide_behind_the_other(self):
+        fresh, old = "2027-05-09T09:00:00Z", "2027-04-20T09:00:00Z"
+        may = datetime(2027, 5, 10, 12, tzinfo=timezone.utc)  # both leagues in season
+        states = lambda row: {x["label"]: x["data_state"] for x in row["leagues"]}  # noqa: E731
+        for mlb, college, late in ((old, fresh, "MLB"), (fresh, old, "college")):
+            row = self._two_leagues(mlb, college, may)
+            self.assertEqual(row["updated_at"], fresh)
+            self.assertEqual(row["data_state"], "stale")
+            self.assertEqual(states(row)[late], "stale")
+            self.assertEqual(es.producer_badges({**row, "state": "stale"})["status"]["message"], f"{late} stale 20d")
+        both = self._two_leagues(fresh, fresh, may)
+        self.assertEqual((both["data_state"], states(both)), ("fresh", {"MLB": "fresh", "college": "fresh"}))
+        self.assertEqual(es.producer_badges(both)["through"]["message"], "2027 season")
+
+    def test_each_league_is_judged_on_its_own_calendar(self):
+        last_fall, day = "2026-12-22T09:00:00Z", "2027-03-09T09:00:00Z"
+        march = self._two_leagues(last_fall, day, datetime(2027, 3, 10, 12, tzinfo=timezone.utc))
+        self.assertEqual([x["data_state"] for x in march["leagues"]], ["idle", "fresh"])  # MLB opens March 26
+        self.assertEqual(march["data_state"], "fresh")
+        self.assertNotIn("mlb_pbp", march["stale_tags"])
+        august = self._two_leagues("2027-08-09T09:00:00Z", "2027-07-01T09:00:00Z",
+                                   datetime(2027, 8, 10, 12, tzinfo=timezone.utc))
+        self.assertEqual([x["data_state"] for x in august["leagues"]], ["fresh", "idle"])
+        self.assertEqual(august["data_state"], "fresh")
+        missing = self._two_leagues(day, None, datetime(2027, 4, 1, 12, tzinfo=timezone.utc))
+        self.assertEqual(missing["leagues"][1]["data_state"], "unknown")
+
+    def test_a_producer_with_one_calendar_has_no_league_rows(self):
+        s = es.build_summary(fake_snap(), fake_cfg(), NOW)
+        self.assertEqual({p["repo"]: p["leagues"] for p in s["producers"] if p["leagues"]}, {})
+
     def test_a_league_is_behind_only_its_own_play_by_play(self):
         # February: college baseball has opened 2027 and MLB has not. Judged on one shared
         # season, every mlb_ tag read "behind" until late March.
@@ -1966,6 +2014,7 @@ class OrchWindows(Base):
         self.assertEqual(sorted(row["season_gap_tags"]), ["mlb_teams", "ncaa_baseball_rosters"])
         self.assertEqual(row["through_season"], 2027)  # the producer's own stays the newest
         self.assertEqual(row["through_by_tag"], {"mlb_pbp": 2026, "ncaa_baseball_pbp": 2027})
+        self.assertEqual(es.producer_badges(row)["through"]["message"], f"{bb['label']} 2026, ncaa_baseball 2027")
         # a calendar with no play-level season yet has nothing to be behind
         del snap["repos"][es.HUB]["releases"]["ncaa_baseball_pbp"]
         later = es.build_summary(snap, cfg, now, prev_summary=s)
