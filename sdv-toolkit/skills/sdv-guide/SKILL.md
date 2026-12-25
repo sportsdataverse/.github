@@ -46,6 +46,7 @@ files already on disk — don't hand-maintain a second copy of any of it.
 5. **Upstream skill routing tables.** Any catalog entry with a `pulls`
    field routes its general (non-SDV-specific) concerns to an external
    skill; render one table per such entry, `lens/lane -> upstream skill`.
+   `upstream-skills.json` says which upstream version each was last checked at.
    Today that's `sdv-r-reviewer` (R: `r-skills:*`, `r-lib:*`). No catalog
    entry currently declares an ML/DS `pulls` list — say that plainly
    rather than fabricating one.

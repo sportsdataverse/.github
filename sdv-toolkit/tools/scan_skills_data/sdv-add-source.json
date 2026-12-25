@@ -1,0 +1,146 @@
+{
+ "skill": {
+  "name": "sdv-add-source"
+ },
+ "risk_assessment": {
+  "score": 31,
+  "severity": "MEDIUM",
+  "recommendation": "CAUTION",
+  "max_issue_severity": "HIGH"
+ },
+ "components": [
+  {
+   "path": "SKILL.md",
+   "type": "markdown",
+   "lines": 448,
+   "executable": false,
+   "size_bytes": 19108,
+   "source_url": null,
+   "source_identity": null,
+   "source_digest": null
+  },
+  {
+   "path": "references/cbs.md",
+   "type": "markdown",
+   "lines": 73,
+   "executable": false,
+   "size_bytes": 2788,
+   "source_url": null,
+   "source_identity": null,
+   "source_digest": null
+  },
+  {
+   "path": "references/espn.md",
+   "type": "markdown",
+   "lines": 155,
+   "executable": false,
+   "size_bytes": 5493,
+   "source_url": null,
+   "source_identity": null,
+   "source_digest": null
+  },
+  {
+   "path": "references/fox.md",
+   "type": "markdown",
+   "lines": 67,
+   "executable": false,
+   "size_bytes": 2636,
+   "source_url": null,
+   "source_identity": null,
+   "source_digest": null
+  },
+  {
+   "path": "references/sports247.md",
+   "type": "markdown",
+   "lines": 51,
+   "executable": false,
+   "size_bytes": 2310,
+   "source_url": null,
+   "source_identity": null,
+   "source_digest": null
+  },
+  {
+   "path": "references/torvik.md",
+   "type": "markdown",
+   "lines": 46,
+   "executable": false,
+   "size_bytes": 1798,
+   "source_url": null,
+   "source_identity": null,
+   "source_digest": null
+  },
+  {
+   "path": "references/yahoo.md",
+   "type": "markdown",
+   "lines": 103,
+   "executable": false,
+   "size_bytes": 3842,
+   "source_url": null,
+   "source_identity": null,
+   "source_digest": null
+  }
+ ],
+ "issues": [
+  {
+   "id": "SC2",
+   "category": "Supply Chain",
+   "pattern": "External Script Fetching",
+   "severity": "HIGH",
+   "confidence": 0.9,
+   "location": {
+    "file": "references/cbs.md",
+    "start_line": 33,
+    "end_line": null,
+    "start_column": 0
+   },
+   "finding": "curl -s \"https://api.cbssports.com/napi/resource/endpoint/registry\" \\\n  | python",
+   "explanation": "Remote code is downloaded and executed. This bypasses code review and could introduce malicious code."
+  },
+  {
+   "id": "E1",
+   "category": "Data Exfiltration",
+   "pattern": "External Transmission",
+   "severity": "MEDIUM",
+   "confidence": 0.5,
+   "location": {
+    "file": "references/cbs.md",
+    "start_line": 11,
+    "end_line": null,
+    "start_column": 18
+   },
+   "finding": "https://api.cbssports.com/",
+   "explanation": "Data is being sent to an external URL. This could be legitimate telemetry or data exfiltration. Manual review is recommended."
+  },
+  {
+   "id": "E1",
+   "category": "Data Exfiltration",
+   "pattern": "External Transmission",
+   "severity": "MEDIUM",
+   "confidence": 0.5,
+   "location": {
+    "file": "references/cbs.md",
+    "start_line": 33,
+    "end_line": null,
+    "start_column": 9
+   },
+   "finding": "https://api.cbssports.com/",
+   "explanation": "Data is being sent to an external URL. This could be legitimate telemetry or data exfiltration. Manual review is recommended."
+  },
+  {
+   "id": "E1",
+   "category": "Data Exfiltration",
+   "pattern": "External Transmission",
+   "severity": "MEDIUM",
+   "confidence": 0.5,
+   "location": {
+    "file": "references/fox.md",
+    "start_line": 11,
+    "end_line": null,
+    "start_column": 14
+   },
+   "finding": "https://api.foxsports.com/",
+   "explanation": "Data is being sent to an external URL. This could be legitimate telemetry or data exfiltration. Manual review is recommended."
+  }
+ ],
+ "execution_successful": true
+}

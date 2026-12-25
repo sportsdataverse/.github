@@ -145,6 +145,11 @@ repo protection); the pilots proved 20-file PRs get real bot reviews and
 - **Pre-commit hooks mutate**: ruff-format strips not-yet-used imports (add
   imports in the same edit as first use); a hook-modified file aborts the
   commit — re-add and re-commit; ALWAYS confirm with `git log -1`.
+- **Run lint and format inside the repo tree.** ruff takes its config from the
+  file's own folder and up, so a script checked from a scratch copy (`/tmp`, another
+  repo's checkout) gets default rules and line length, passes there, then fails
+  that repo's CI or is reformatted by its hook. Copy the file into the repo first,
+  then run that repo's own `uv run ruff check` and `uv run ruff format --check`.
 - **Windows process checks lie**: `pgrep -f` cannot see native `python.exe`
   command lines, and a `CommandLine -match` filter matches the checking shell
   itself. Judge liveness by log growth or an explicit watched PID

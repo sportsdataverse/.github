@@ -133,6 +133,13 @@ Every spine builds the validation substrate before the model:
   rating/rate as-of the event's date; if a per-date recompute is intractable
   at fixture scale, DROP the "as-of" claim and document the full-season
   snapshot caveat — never label as-of anything that isn't.
+- **Simple baselines, scored on the same held-out rows**: a constant (the league
+  base rate or mean), home field alone, and Elo. Report the model beside all
+  three. A model that does not beat Elo by more than its interval has not
+  shown it is worth its features, whatever its own gate says. Use the nearest equivalent
+  where one does not apply (a neutral-site sport has no home field; a player
+  model uses the league mean and last season's value). `references/metrics-and-gates.md`
+  in `sdv-modeling` has the table to fill in.
 - **Oracle fixtures**: sourced from Phase 0 (column contracts, Utf8 ids, name
   crosswalk, provenance README). Defer expensive per-game oracle samples to
   the phase that consumes them — don't block this phase on a rate-limited
@@ -261,6 +268,11 @@ Do not substitute `general-purpose`.
 ## Stop conditions (report, don't push through)
 
 - Baseline suite red before any change.
+- **A leak check that finds something.** Stop at the first hit: no more tuning, no
+  comparison against baselines, no published number until the leak is fixed and
+  every score computed before the fix is thrown away and recomputed. A leaked
+  score is not a slightly high score; it says nothing. Too good counts as a hit: a
+  result well past the closing market line or the published oracle is a leak until traced.
 - An oracle gate below its floor after debugging — surface the numbers and the
   hypotheses tried; do not lower the gate or skip it.
 - The plan contradicts a repo convention (CLAUDE.md governs — flag, don't guess).

@@ -21,8 +21,8 @@ this file — it will drift.
 | `tidy-idiom` | — | `r-skills:tidyverse-patterns` |
 | `metaprogramming` | — | `r-skills:rlang-patterns` |
 | `style` | — | `r-skills:r-style-guide` |
-| `package-structure` | — | `r-skills:r-package-development`, `r-lib:testing-r-packages` |
-| `cran` | testthat `WARN > 0` in a CI test job; examples or tests that open a browser (the Debian detritus NOTE); DESCRIPTION spelling (below) | `r-lib:cran-extrachecks` |
+| `package-structure` | — | `r-skills:r-package-development`, `r-lib:r-testthat` |
+| `cran` | testthat `WARN > 0` in a CI test job; examples or tests that open a browser (the Debian detritus NOTE); DESCRIPTION spelling (below) | `r-lib:r-cran-extrachecks` |
 | `performance` | — | `r-skills:r-performance` |
 | `parity` | R↔Python numeric/ID fidelity | hand off to `sdv-parity-reviewer` |
 | `conditions` | `tryCatch(warning = )` that silently empties results; empty-payload branches | owned below |
@@ -40,10 +40,15 @@ history:
 - `r-lib:r-package-development` — a devtools/testthat/roxygen2 **workflow**
   reference (key commands, `air format`, base-pipe style, NEWS.md bullet
   conventions). It has no "structure" content of its own; its testing
-  section overlaps `r-lib:testing-r-packages` (already routed separately)
+  section overlaps `r-lib:r-testthat` (already routed separately)
   and its style content overlaps `r-skills:r-style-guide` (already routed
   from the `style` lens). Not routed from this agent — nothing here is its
   unique concern.
+
+**Renamed upstream on 2026-10-06:** `r-lib:r-testthat` was `testing-r-packages` and
+`r-lib:r-cran-extrachecks` was `cran-extrachecks`. An install older than that has only the
+old names. `upstream-skills.json` pins the version of every routed skill, and a weekly
+workflow reports when one moves on.
 
 For every lens except `roxygen` and `conditions`, do not attempt the check
 yourself — read the named upstream skill(s), apply their rules to the target

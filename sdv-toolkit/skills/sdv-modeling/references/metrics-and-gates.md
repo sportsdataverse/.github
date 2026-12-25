@@ -59,6 +59,28 @@ The shared implementation every per-sport `*_prediction_constants` /
 were duplicated verbatim across every league before consolidation
 (`metrics.py:1-8, 23-163`).
 
+### First compare with three simple baselines, on the same held-out rows
+
+A metric means nothing alone. A Brier of 0.21 is good where a constant scores 0.25 and
+poor where home field alone already scores 0.21. Score all of these on exactly the rows the
+model is scored on, each fitted only on earlier data:
+
+| Baseline | What it is | What losing to it means |
+|---|---|---|
+| Constant | the training base rate (probability) or mean (margin, total, rate) | the model has no signal, or a sign or join is wrong |
+| Home field | the constant plus one home-edge term | the features add nothing to knowing who hosts |
+| Elo | §"Paired comparisons" in `methods.md`, constants fitted on the training seasons | the model is not worth its features |
+
+Report the paired difference with an interval that resamples whole games (weeks or
+slates where games share a date), not two scores side by side. Where a row does not
+apply, use the nearest equivalent and say so: no home field at a neutral-site event;
+for a player model, the league mean and the player's last value shrunk to it.
+
+**When a leak check finds something, stop.** Fix it, throw away every score computed before
+the fix, and score the baselines and the model again. Do not tune, compare or publish in
+between. A result well past the closing line or the published oracle counts as a hit until
+it is traced.
+
 ### Probabilities → Brier + calibration table
 
 `brier_score` is mean squared error between predicted probability and the
