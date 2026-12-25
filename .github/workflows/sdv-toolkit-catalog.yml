@@ -35,6 +35,9 @@ jobs:
       - name: Rendered surfaces are current
         working-directory: sdv-toolkit
         run: python tools/render.py --check
+      - name: Every borrowed skill has a pinned version
+        working-directory: sdv-toolkit
+        run: python tools/check_upstream.py --pins
 
   # The official Claude Code validator, so a bad manifest, agent front matter or hook
   # event fails here instead of after bump + mirror + `claude plugin update` + restart.
@@ -71,3 +74,25 @@ jobs:
           cat "$RUNNER_TEMP/out.txt"
           grep -q 'zz-probe.md' "$RUNNER_TEMP/out.txt" && grep -q 'NotAnEvent' "$RUNNER_TEMP/out.txt" \
             || { echo "::error::validator failed but did not name both broken files"; exit 1; }
+
+  # NVIDIA SkillSpector over the skills, agents and hooks this change touches. Report-only:
+  # the first full scan was 127 findings and no real problem (tools/scan_skills.py says why),
+  # so a finding is a warning on the line. The job is red only when a scan did not run.
+  skill-scan:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          enable-cache: false
+      - name: Scan what this change touches
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 sdv-toolkit/tools/scan_skills.py --base "$BASE_SHA" --summary "$GITHUB_STEP_SUMMARY"

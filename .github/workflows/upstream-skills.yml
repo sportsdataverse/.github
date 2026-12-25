@@ -1,0 +1,63 @@
+name: Upstream skills
+
+# Weekly: have the skills sdv-toolkit sends people to (other people's marketplaces, pinned in
+# sdv-toolkit/upstream-skills.json) changed, moved or gone since we last read them? The only
+# output is one labeled issue, rewritten in place and closed when every pin is current.
+# Nothing from those repos is checked out or run.
+
+on:
+  schedule:
+    - cron: '23 13 * * 1'  # Mondays, 9:23 AM ET (8:23 in winter)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-skills
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Compare the pins with upstream
+        id: compare
+        run: |
+          set -o pipefail
+          python3 sdv-toolkit/tools/check_upstream.py --report "$RUNNER_TEMP/report.md" | tee out.txt
+          tail -n 1 out.txt >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Update the issue
+        env:
+          CHANGED: ${{ steps.compare.outputs.changed }}
+        run: |
+          set -euo pipefail
+          label=upstream-skills
+          title="Borrowed skills: $CHANGED changed since we last read them"
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --label "$label" --state open --json number --jq '.[0].number // empty')
+          if [ "$CHANGED" = 0 ]; then
+            if [ -n "$open" ]; then
+              gh issue close "$open" -R "$GITHUB_REPOSITORY" --comment "Every pin is current again."
+            fi
+            exit 0
+          fi
+          {
+            cat "$RUNNER_TEMP/report.md"
+            printf '\n---\nTo clear a line: read the change, fix the route in `catalog.json` and `agents/` if it moved, '
+            printf 'then set the new commit and date in `sdv-toolkit/upstream-skills.json`.\n'
+          } > "$RUNNER_TEMP/body.md"
+          if [ -n "$open" ]; then
+            gh issue edit "$open" -R "$GITHUB_REPOSITORY" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh label create "$label" -R "$GITHUB_REPOSITORY" --color 5319E7 --description "Skills we route to but do not own" --force
+            gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body-file "$RUNNER_TEMP/body.md" --label "$label"
+          fi

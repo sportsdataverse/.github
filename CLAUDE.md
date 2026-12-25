@@ -37,6 +37,13 @@ publishes the marketplace and the bundled `sdv-toolkit` plugin.
   `python -m unittest discover -s tools -p 'test_*.py'`, `python tools/check_catalog.py .`,
   and `python tools/render.py --check` (run from `sdv-toolkit/`).
 - `ecosystem-status.yml` — scheduled `status/` snapshot (`[skip ci]` commits).
+- `sdv-toolkit-catalog.yml` also checks that every borrowed skill is pinned
+  (`check_upstream.py --pins`) and, on a PR, runs NVIDIA SkillSpector over the changed skills,
+  agents and hooks (`tools/scan_skills.py`). That scan warns and never blocks: the first full
+  run was 127 findings and no real problem.
+- `upstream-skills.yml` — Mondays: compares the pins in `sdv-toolkit/upstream-skills.json` with
+  the marketplaces they come from and keeps one `upstream-skills` issue. After reading a change,
+  fix the route if it moved, then move the pin.
 - `orphan-scripts.yml` — reusable `workflow_call` gate used by the `-raw`/`-data` repos.
 - `api-spec-sync.yml` — reusable `workflow_call` detector called daily by cfbfastR (CFBD) and hoopR (CBBD): diffs the upstream OpenAPI spec against `R/` and upserts one `api-sync` issue + a ClaudeCowork mirror. Commit-free. Script + tests live in `sdv-toolkit/skills/sdv-api-sync/`.
 

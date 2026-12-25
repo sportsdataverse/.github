@@ -1,0 +1,26 @@
+{
+  "about": "Skills this toolkit sends people to but does not own. `commit` is the upstream version the routing was last checked against. tools/check_upstream.py compares it with the newest one every week. After reading what changed: fix the routes, move `commit` and `checked`.",
+  "marketplaces": {
+    "r-lib": {
+      "repo": "https://github.com/posit-dev/skills",
+      "commit": "2cacc6651c71834cdfa2055be63642c743669c2a",
+      "checked": "2026-12-25",
+      "skills": {
+        "r-cran-extrachecks": "r-lib/r-cran-extrachecks",
+        "r-testthat": "r-lib/r-testthat"
+      }
+    },
+    "r-skills": {
+      "repo": "https://github.com/ab604/claude-code-r-skills",
+      "commit": "39eb7c9b5f4c909540405cb9c9ad12a9e8fd5b5f",
+      "checked": "2026-12-25",
+      "skills": {
+        "r-package-development": ".claude/skills/r-package-development",
+        "r-performance": ".claude/skills/r-performance",
+        "r-style-guide": ".claude/skills/r-style-guide",
+        "rlang-patterns": ".claude/skills/rlang-patterns",
+        "tidyverse-patterns": ".claude/skills/tidyverse-patterns"
+      }
+    }
+  }
+}
