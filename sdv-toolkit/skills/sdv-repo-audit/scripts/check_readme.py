@@ -124,7 +124,13 @@ def check_text(name: str, text: str, ctx: dict) -> tuple[list[str], list[str]]:
     e, alts = badge_alts(name, text)
     errs += e
     wf = ctx["workflows"]
-    tests = any(re.fullmatch(r"(tests?|ci)\.ya?ml", w) for w in wf)
+    # a tests badge may name any workflow file that exists (sportypy's is package-coverage.yml)
+    shown = re.findall(
+        rf"\[!\[(?:tests?|ci|build)\b[^\]]*\]\([^)]*actions/workflow/status/{re.escape(slug)}/([\w.-]+)",
+        text,
+        flags=re.I,
+    )
+    tests = any(re.fullmatch(r"(tests?|ci)\.ya?ml", w) or w in shown for w in wf)
     docs = any(re.match(r"docs?[-_]?deploy|pkgdown", w) for w in wf)
     expect: dict[str, tuple[str, bool | None]] = {
         "tests": (r"^(tests?|ci|build)\b", tests),
@@ -142,7 +148,15 @@ def check_text(name: str, text: str, ctx: dict) -> tuple[list[str], list[str]]:
         expect["PyPI version"] = (r"^pypi", ctx["registry"])
         expect["Python versions"] = (r"^python", ctx["registry"])
         expect["Downloads"] = (r"downloads", ctx["registry"])
-    if kind == "js":
+    members = ctx.get("members") or []
+    if members:  # a monorepo has no version of its own: each package shows its own
+        del expect["Dev version"]
+        expect["Node engines"] = (r"^node", ctx["registry"])
+        for pkg in members if ctx["registry"] else ():
+            for what, path in (("version", "v"), ("downloads", r"d[a-z]")):
+                if not re.search(rf"shields\.io/npm/{path}/{re.escape(pkg)}\b", text):
+                    errs.append(f"{name}: no npm {what} badge for {pkg}")
+    elif kind == "js":
         expect["npm version"] = (r"^npm( version)?$", ctx["registry"])
         expect["npm downloads"] = (r"downloads", ctx["registry"])
         expect["Node engines"] = (r"^node", ctx["registry"])
@@ -167,10 +181,10 @@ def check_text(name: str, text: str, ctx: dict) -> tuple[list[str], list[str]]:
             if i < 0 or j < i:
                 errs.append(f"{name}: no generated '{block}' block")
     if kind in ("python", "js") and ctx["registry"]:
-        pkg = re.escape(ctx["pkg"])
+        pkg = "|".join(re.escape(p) for p in members or [ctx["pkg"]])
         tools = {
-            "python": {"pip": rf"pip install \S*{pkg}", "uv": rf"uv add \S*{pkg}"},
-            "js": {"npm": rf"npm (install|i|add) \S*{pkg}"},
+            "python": {"pip": rf"pip install \S*({pkg})", "uv": rf"uv add \S*({pkg})"},
+            "js": {"npm": rf"npm (install|i|add) \S*({pkg})"},
         }[kind]
         for tool, rx in tools.items():
             if not re.search(rx, text):
@@ -212,6 +226,18 @@ def metadata(repo: Path, kind: str) -> tuple[str | None, str, list[str]]:
     return None, "0", []
 
 
+def workspace_members(repo: Path) -> dict[str, str]:
+    """{package name: version} of the public packages/* of a private workspace root."""
+    root = json.loads((repo / "package.json").read_text(encoding="utf-8"))
+    if not root.get("private"):
+        return {}
+    pkgs = [
+        json.loads(f.read_text(encoding="utf-8"))
+        for f in sorted(repo.glob("packages/*/package.json"))
+    ]
+    return {p["name"]: p.get("version", "0") for p in pkgs if not p.get("private")}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo-dir", required=True, type=Path)
@@ -226,6 +252,9 @@ def main() -> int:
         ap.error("cannot tell the archetype: pass --archetype")
     repo_name = a.slug.split("/")[1]
     pkg, version, aut = metadata(a.repo_dir, kind)
+    members = workspace_members(a.repo_dir) if kind == "js" else {}
+    if members:  # the least mature package sets the lifecycle
+        version = min(members.values(), key=lambda v: int(v.split(".")[0]))
     folder = a.repo_dir / ".github" / "workflows"
     files = sorted(folder.glob("*.y*ml")) if folder.exists() else []
     registry = {
@@ -240,7 +269,12 @@ def main() -> int:
         "version": version,
         "major": int((re.match(r"\d+", version) or [0])[0]),
         "aut": aut,
-        "registry": http_ok(registry) if registry else False,
+        "members": list(members),
+        "registry": any_ok(f"https://registry.npmjs.org/{m}" for m in members)
+        if members
+        else http_ok(registry)
+        if registry
+        else False,
         "workflows": [f.name for f in files],
         "coverage": any(
             re.search(r"codecov|coverage", f.read_text(encoding="utf-8"), re.I)

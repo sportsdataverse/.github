@@ -68,7 +68,8 @@ to this standard and pass `sdv-repo-audit/scripts/check_r_readme.py`; use it, no
 - **python-package** — Installation (pip/uv, extras, JS twin); Usage with an image per
   example; Documentation (site, gallery, env-var table); Logos, trademarks and data (same text
   everywhere marks ship); footer.
-- **js-package** — Packages table for monorepos (per-member npm badges live there);
+- **js-package** — Packages table for monorepos (per-member npm badges live there; no
+  `Dev version` badge, since each package has its own version);
   Installation (npm/pnpm, ESM import, engines); TS Usage; Documentation (site + typedoc);
   Development; trademarks if marks ship; footer. Each published member has a short README
   linking the root.

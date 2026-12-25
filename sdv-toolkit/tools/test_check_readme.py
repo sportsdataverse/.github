@@ -212,6 +212,61 @@ class CheckReadmeTest(unittest.TestCase):
             [],
         )
 
+    def test_a_tests_badge_may_name_any_workflow_that_exists(self):
+        shield = "https://img.shields.io/github/actions/workflow/status/o/repox/"
+        text = good("python").replace(
+            "[![tests](https://img.shields.io/x)", f"[![tests]({shield}coverage.yml)"
+        )
+        self.assertEqual(
+            errors(text, "python", workflows=["coverage.yml", "docs-deploy.yml"]), []
+        )
+        # the workflow is there, but the badge does not name it
+        self.assertEqual(
+            errors(
+                good("python"), "python", workflows=["coverage.yml", "docs-deploy.yml"]
+            ),
+            ["README.md: badge 'tests' has no backing - remove it"],
+        )
+
+    def test_a_monorepo_shows_each_package_and_no_version_of_its_own(self):
+        text = good("js")
+        for badge in ("npm", "npm downloads", "Dev version"):
+            text = text.replace(
+                f"[![{badge}](https://img.shields.io/x)](https://github.com/o/repox)\n",
+                "",
+            )
+        text = text.replace("npm install repox", "npm install @o/a")
+        npm = "https://img.shields.io/npm/"
+        text += f"{npm}v/@o/a {npm}dm/@o/a {npm}v/@o/b {npm}dt/@o/b\n"
+        members = ["@o/a", "@o/b"]
+        self.assertEqual(errors(text, "js", members=members), [])
+        self.assertEqual(
+            errors(text.replace(f"{npm}dt/@o/b", ""), "js", members=members),
+            ["README.md: no npm downloads badge for @o/b"],
+        )
+        self.assertEqual(
+            errors(text.replace("npm install @o/a", ""), "js", members=members),
+            ["README.md: no npm install line for repox"],
+        )
+        self.assertEqual(
+            errors(text.replace("[![Node]", "[![gone]"), "js", members=members),
+            ["README.md: missing badge 'Node engines'"],
+        )
+
+    def test_workspace_members_are_the_public_packages_of_a_private_root(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = pathlib.Path(d)
+            for path, body in (
+                ("package.json", '{"name": "root", "private": true}'),
+                ("packages/a/package.json", '{"name": "@o/a", "version": "0.3.0"}'),
+                ("packages/b/package.json", '{"name": "@o/b", "private": true}'),
+            ):
+                (repo / path).parent.mkdir(parents=True, exist_ok=True)
+                (repo / path).write_text(body, encoding="utf-8")
+            self.assertEqual(cr.workspace_members(repo), {"@o/a": "0.3.0"})
+            (repo / "package.json").write_text('{"name": "one"}', encoding="utf-8")
+            self.assertEqual(cr.workspace_members(repo), {})
+
     def test_install_lines(self):
         self.assertTrue(
             any(
