@@ -1,6 +1,6 @@
 ---
 name: sdv-model-build
-description: Use when executing a model-spine implementation plan or building any oracle-gated analytics module in an SDV repo — prediction stacks, ratings engines, projection and impact models, simulators, backtests. Phases — (0) capture the external oracle/validation corpus into committed fixtures (Torvik/KenPom ratings, ESPN BPI/predictor/odds, market closing lines, MoneyPuck, published RAPM/EPM) with column contracts, Utf8-id discipline, and a provenance README, (1) isolated worktree plus baseline, (2) Phase-0 oracle harness — metrics, constants, leakage split, fixtures, (3) per-task TDD with verified commits, (4) oracle gates under the never-lower rule, (5) league-shim parity, (6) mypy and codegen close-out, (7) reviewer pass, (8) session restart prompt. Invoke for "implement T<x>", "start the model spine", "continue the prediction stack", "build the ratings engine", "capture the oracle", "capture a validation corpus", "add oracle fixtures", or any multi-phase model build.
+description: Use when executing a model-spine implementation plan or building any oracle-gated analytics module in an SDV repo — prediction stacks, ratings engines, projection and impact models, simulators, backtests. Phases — (0) capture the external oracle/validation corpus into committed fixtures (Torvik/KenPom ratings, ESPN BPI/predictor/odds, market closing lines, MoneyPuck, published RAPM/EPM) with column contracts, Utf8-id discipline, and a provenance README, (1) isolated worktree plus baseline, (2) Phase-0 oracle harness — metrics, constants, leakage split, fixtures, a go/repair/stop table check, (3) per-task TDD with verified commits, (4) oracle gates under the never-lower rule, (5) league-shim parity, (6) mypy and codegen close-out, (7) reviewer pass, (8) session restart prompt. Invoke for "implement T<x>", "start the model spine", "continue the prediction stack", "build the ratings engine", "capture the oracle", "capture a validation corpus", "add oracle fixtures", or any multi-phase model build.
 ---
 
 # Execute a model spine (SDV)
@@ -145,6 +145,49 @@ Every spine builds the validation substrate before the model:
   the phase that consumes them — don't block this phase on a rate-limited
   scrape (see Phase 0's rate-limit rules).
 
+### Phase 2b — Read the training table before fitting anything
+
+A model that behaves oddly is often a table that is not what its name says. Write
+down four things first: what one row is, its key, the moment the prediction is made,
+and the seasons and populations meant to be in it. Then measure them:
+
+```python
+key = ["season", "game_id", "team_id"]                     # the claimed key
+assert df.select(pl.any_horizontal(pl.col(key).is_null()).any()).item() is False
+dupes = df.filter(pl.struct(key).is_duplicated())          # read these rows, don't unique() them
+missing = finished.join(df, on=["season", "game_id"], how="anti")  # finished games with no row at all
+per_game = df.group_by("season", "game_id").len()["len"].value_counts()  # 2 for a team-game table
+seasons = df.group_by("season").agg(
+    pl.len().alias("rows"), pl.col("game_id").n_unique().alias("games"),
+    pl.col("team_id").n_unique().alias("teams"), pl.col(TARGET).mean().alias("base_rate"),
+    pl.col(FEATURES).null_count() / pl.len(),              # by season: an overall rate hides an era
+).sort("season")
+```
+
+- **Compare the games with something outside the table**: `finished` is the schedule's
+  finished games. A season with half its games fits without an error, and no count
+  inside the table can show a game that has no rows.
+  A team count above the league's size is usually an All-Star game (WNBA 2024 reads 14, not 12).
+- **Every feature null for a whole era, provider or role** is a structural break, not
+  noise. Say which it is: it did not exist, was not collected, or a join dropped it.
+- **Extremes and impossible values**: overtime, ties, forfeits and postponed games, and
+  a target outside what the sport allows. A two-row table's win rate is 0.5 by
+  construction, so home advantage needs the home rows only.
+- **Name the columns that are not known at prediction time.** Being in the table is
+  fine; being in `FEATURES` is a leak (`sdv-model-reviewer` has the full check).
+
+Finish with one written verdict, in the plan or the model's README, with the counts:
+
+| Verdict | When | Then |
+|---|---|---|
+| **go** | the key is unique, no finished game or team row is missing, each null pattern has a reason | start Phase 3 |
+| **repair** | a cause is known and can be fixed: a partial season, a missing join, unfinished games mixed in | fix it at the source, measure again |
+| **stop** | a null or duplicate key with no explanation, or a game without the rows its grain needs | no fitting; report it |
+
+`unique()` on an unexplained duplicate is not a repair: a repeated pull, a provider
+revision and two mixed grains need three different fixes. (The go, repair, stop
+verdict is adapted from `eda-sports` in WalrusQuant/sports-analytic-skills, MIT.)
+
 ### Phase 3 — Per-task TDD loop (one commit per task)
 
 1. Write the failing test (plan code verbatim where given).
@@ -268,6 +311,8 @@ Do not substitute `general-purpose`.
 ## Stop conditions (report, don't push through)
 
 - Baseline suite red before any change.
+- **A training table with a "stop" verdict** (Phase 2b): a null or duplicated key, or games
+  missing the rows their grain needs, with no explanation.
 - **A leak check that finds something.** Stop at the first hit: no more tuning, no
   comparison against baselines, no published number until the leak is fixed and
   every score computed before the fix is thrown away and recomputed. A leaked
