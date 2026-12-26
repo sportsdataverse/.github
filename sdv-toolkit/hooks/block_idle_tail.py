@@ -6,7 +6,8 @@ only mentions the idiom (a quoted grep pattern, a commit message, a comment, a h
 that feeds a document) is not a finding.
 
 Imported by guards.py. A heuristic, not a shell parser; it misses the idiom rather than
-stop a command it cannot read.
+stop a command it cannot read. Known misses: `python -c "..."` and a command held in a
+variable (`c='...'; eval "$c"`, or a Python name).
 """
 
 import ast
@@ -48,6 +49,15 @@ PREFIX = re.compile(  # what may stand before `tail`: timeout -k 5 10, nohup, VA
     r"|\{|-\S*|[A-Z\d.]+[smhd]?|\w+=\S*"
 )
 FOLLOW = re.compile(r"-[a-zA-Z\d]*[fF][a-zA-Z\d]*|--follow(?:=\w+)?")
+# In Python text: a string that is a shell command, `read` or `exec` first and then `<(`.
+READS = re.compile(
+    r"(?:^|[;&|\n\"'(]|\b(?:do|if|then|until|while)\b|!)\s*(?:read|exec)\b[^;&|\n]*<\("
+)
+MODULES = ("subprocess", "sp", "os", "asyncio")
+STARTERS = {
+    *("run", "call", "check_call", "check_output", "getoutput", "getstatusoutput"),
+    *("Popen", "system", "popen", "create_subprocess_shell", "create_subprocess_exec"),
+}
 
 
 def has_idle_tail(code):
@@ -108,21 +118,55 @@ def in_shell(text):
     return any(found) or has_idle_tail(live)
 
 
+def literal(node):
+    """The text of a string or f-string node, else None."""
+    if isinstance(node, ast.JoinedStr):
+        return "".join(literal(v) or "_" for v in node.values)
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    return None
+
+
+def command_of(call):
+    """The command node of subprocess.run(...), os.system(...) and the like, else None."""
+    f = call.func
+    if isinstance(f, ast.Attribute):
+        known = isinstance(f.value, ast.Name) and f.value.id in MODULES
+        name = f.attr if known else ""
+    else:
+        name = getattr(f, "id", "")
+    if name not in STARTERS:
+        return None
+    named = [k.value for k in call.keywords if k.arg in ("args", "cmd", "command")]
+    return (call.args + named + [None])[0]
+
+
 def in_python(text):
-    """A string literal holds the idiom, docstrings aside."""
+    """A string that runs as a command, or that reads as one (`read ... <(`), holds it."""
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             nodes = list(ast.walk(ast.parse(textwrap.dedent(text))))
     except (SyntaxError, ValueError):  # an Edit fragment: every line but the comments
-        return has_idle_tail(re.sub(r"(?m)(?:^|(?<=\s))#.*", "", text))
-    docs = {id(n.value) for n in nodes if isinstance(n, ast.Expr)}
+        code = re.sub(r"(?m)(?:^|(?<=\s))#.*", "", text)
+        return bool(READS.search(code)) and has_idle_tail(code)
+    seen = {id(n.value) for n in nodes if isinstance(n, ast.Expr)}  # docstrings
+    for n in nodes:
+        command = command_of(n) if isinstance(n, ast.Call) else None
+        if isinstance(
+            command, (ast.List, ast.Tuple)
+        ):  # only the word after `bash -c` runs
+            words = [literal(e) or "" for e in command.elts]
+            seen.update(map(id, command.elts))
+            for i in range(2, len(words)):
+                if RUNS_NEXT_WORD.search(" ".join(words[:i]) + " "):
+                    if in_shell(words[i]):
+                        return True
+        elif command is not None and in_shell(literal(command) or ""):
+            return True
     return any(
-        in_shell(n.value)
+        id(n) not in seen and READS.search(literal(n) or "") and in_shell(literal(n))
         for n in nodes
-        if isinstance(n, ast.Constant)
-        and isinstance(n.value, str)
-        and id(n) not in docs
     )
 
 

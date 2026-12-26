@@ -3,6 +3,7 @@
 The checks that came from inline shell are compared with the shell itself: the command in
 testdata/hooks-0.34.1.json (the last release that had it) and the entry in hooks.json get
 the same stdin in the same directory, and stdout, stderr and exit code must be equal bytes.
+Both run through bash, so `python` is found on PATH as it is for Claude Code.
 """
 
 import json
@@ -13,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 HOOKS = pathlib.Path(__file__).resolve().parent
@@ -44,6 +46,7 @@ ENV = {
     "PATH": os.path.dirname(sys.executable) + os.pathsep + os.environ["PATH"],
     "PYTHONIOENCODING": "utf-8",
 }
+ENV.pop("NODEFAULTCURRENTDIRECTORYINEXEPATH", None)  # it would hide a ruff.bat
 
 
 def entries(hooks, event, matcher):
@@ -63,21 +66,25 @@ def run(argv, payload, cwd, **env):
 
 
 def old(event, matcher, markers, payload, cwd, **env):
-    """The old hooks whose text holds a marker (None: all), added up in their order."""
-    code, out, err = 0, b"", b""
+    """The old hooks whose text holds a marker (None: all), added up in their order.
+
+    When some block, only theirs: Claude Code shows Claude no stderr of a hook that exits 0.
+    """
+    got = []
     for h in entries(OLD, event, matcher):
         if markers is None or any(m in h["command"] for m in markers):
             c, o, e = run([BASH, "-c", h["command"]], payload, cwd, **env)
             # GNU tr's complaint about the old `tr '\\'` is not a message of ours.
             e = re.sub(rb"tr: warning: .*\n", b"", e)
-            code, out, err = max(code, c), out + o, err + e
-    return code, out, err
+            got.append((c, o, e))
+    code = max(c for c, _, _ in got)
+    got = [g for g in got if g[0] == code]
+    return code, b"".join(g[1] for g in got), b"".join(g[2] for g in got)
 
 
 def new(event, matcher, payload, cwd, **env):
     (h,) = entries(NEW, event, matcher)
-    args = [a.replace("${CLAUDE_PLUGIN_ROOT}", str(HOOKS.parent)) for a in h["args"]]
-    return run([sys.executable, *args], payload, cwd, **env)
+    return run([BASH, "-c", h["command"]], payload, cwd, **env)
 
 
 def git(repo, *args):
@@ -128,11 +135,15 @@ class BashText(Parity):
         self.same("echo 'Co-Authored-By:\nClaude'", mark, False)  # grep reads by line
         self.same("echo 'Co-Authored-By: Pat <pat@example.com>'", mark, False)
 
-    def test_ai_trailer_under_a_code_page(self):
-        # Known hole, kept: a byte cp1252 lacks (here from a curly quote) disables it.
+    def test_input_is_utf8_whatever_the_locale(self):
+        # Changed on purpose: a byte cp1252 lacks (from a curly quote) disabled the old one.
         mark, env = ["AI co-author"], {"PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"}
         self.same("echo 'caf\u00e9 %s'" % TRAILER, mark, True, 2, **env)
-        self.same("echo '\u201d %s'" % TRAILER, mark, False, **env)
+        payload = {"tool_input": {"command": "echo '\u201d %s'" % TRAILER}}
+        self.assertEqual(old("PreToolUse", "Bash", mark, payload, HOOKS, **env)[0], 0)
+        self.assertEqual(new("PreToolUse", "Bash", payload, HOOKS, **env)[0], 2)
+        raw = json.dumps(payload).encode().replace(b"echo", b"\xff")  # not UTF-8 at all
+        self.assertEqual(new("PreToolUse", "Bash", raw, HOOKS, **env)[0], 2)
 
     def test_unbounded_crawl(self):
         mark = ["attempt bound"]
@@ -148,6 +159,9 @@ class BashText(Parity):
         git(repo, "worktree", "add", "-q", str(repo / "wt"), "-b", "wt")
         self.same("git stash", mark, True, 2)
         self.same("git stash list", mark, False)
+        both = {"tool_input": {"command": "git stash; echo '%s'" % TRAILER}}
+        err = new("PreToolUse", "Bash", both, repo)[2]
+        self.assertEqual(err.count(b"BLOCKED:"), 2)
 
 
 class BashGit(Parity):
@@ -225,7 +239,7 @@ class BashGit(Parity):
         err = self.same("python crawl.py && git commit -m x", None, True)
         self.assertEqual(err.count(b"NOTE:"), 4)
         err = self.same("git commit -m '%s'" % TRAILER, None, True, 2)
-        self.assertEqual((err.count(b"NOTE:"), err.count(b"BLOCKED:")), (3, 1))
+        self.assertEqual((err.count(b"NOTE:"), err.count(b"BLOCKED:")), (0, 1))
 
     def test_ordinary_command_matches_the_whole_old_set(self):
         self.repo()
@@ -283,19 +297,26 @@ class EditAfter(Parity):
 
     @unittest.skipUnless(shutil.which("ruff"), "needs ruff on PATH")
     def test_ruff_format(self):
+        ugly = b"x = {  'a':1 }\n"
         path = self.dir / "a.py"
-        forms = [str(path), path.as_posix(), "a.py"]
+        (self.dir / "a.txt").write_bytes(ugly)
+        # Neither may be chosen: a ruff.bat here, and on Windows a venv made in WSL.
+        write(self.dir, "ruff.bat", "ruff")
+        if os.name == "nt":
+            write(self.dir, ".venv/bin/ruff", text="\x7fELF")
+        forms = [str(path), "a.py", "a.txt"]
         if os.name == "nt":
             forms.append("/" + path.drive[0].lower() + path.as_posix()[2:])
         for form in forms:
-            path.write_text("x = {  'a':1 }\n", encoding="utf-8")
-            self.same(form, ["ruff"], False)  # the old hook, then the new one
-            path.write_text("x = {  'a':1 }\n", encoding="utf-8")
-            new(self.event, EDIT, {"tool_input": {"file_path": form}}, self.dir)
-            self.assertEqual(path.read_text("utf-8"), 'x = {"a": 1}\n', form)
-        write(self.dir, "a.txt", text="x = {  'a':1 }\n")
-        self.same("a.txt", ["ruff"], False)
-        self.assertIn("  'a':1", (self.dir / "a.txt").read_text("utf-8"))
+            payload = {"tool_input": {"file_path": form}}
+            files = self.dir / ("a.txt" if form == "a.txt" else "a.py")
+            files.write_bytes(ugly)
+            want = old(self.event, EDIT, ["ruff"], payload, self.dir)
+            formatted = files.read_bytes()
+            files.write_bytes(ugly)
+            self.assertEqual(new(self.event, EDIT, payload, self.dir), want)
+            self.assertEqual(files.read_bytes(), formatted, form)
+            self.assertEqual(formatted == ugly, form == "a.txt", form)
 
     def test_codegen_source(self):
         mark = ["codegen source changed"]
@@ -338,6 +359,7 @@ class IdleTail(unittest.TestCase):
         "cat <<EOF | tee -a run/wait.bash\n%s\nEOF" % WAIT,
         "cat <<EOF | bash\n%s\nEOF" % WAIT,
         "python - <<'EOF'\nrun(['bash', '-c', '%s'])\nEOF" % WAIT,
+        "python - <<'EOF'\nos.system('cat %s')\nEOF" % IDLE,
         "echo it\\'s; " + WAIT,
         "# don't\n" + WAIT,
     ]
@@ -350,6 +372,7 @@ class IdleTail(unittest.TestCase):
         "git commit -m \"$(cat <<'EOF'\nfix: don't use %s\nEOF\n)\"" % IDLE,
         "git commit -F - <<'EOF'\nfix: `%s`\nEOF" % WAIT,
         "cat > notes.md <<'EOF'\n%s\nEOF" % WAIT,
+        "python - <<'EOF'\nprint('never use %s')\nEOF" % IDLE,
         "python post.py --body - <<'EOF'\nDon't use %s\nEOF" % WAIT,
         "ls  # not %s" % IDLE,
         "docker run -d img tail -f /dev/null",
@@ -374,6 +397,17 @@ class IdleTail(unittest.TestCase):
             ("/r/a.py", run_it, True),
             ("/r/a.py", "    if x:\n        " + run_it, True),
             ("/r/a.py", "else:\n    " + run_it, True),  # does not parse on its own
+            ("/r/a.py", "cmd = '%s'\n" % WAIT, True),
+            ("/r/a.py", "cmd = f'read -t {n} < %s'\n" % IDLE, True),
+            ("/r/a.py", "subprocess.run('cat %s', shell=True)\n" % IDLE, True),
+            ("/r/a.py", "MESSAGE = 'never use %s'\n" % IDLE, False),
+            ("/r/a.py", "MESSAGE = 'Do not `%s`.'\n" % WAIT, False),
+            ("/r/a.py", "subprocess.run(['rg', '%s'])\n" % WAIT, False),
+            (
+                "/r/a.py",
+                "subprocess.run(['git', 'commit', '-m', '%s'])\n" % IDLE,
+                False,
+            ),
             ("/r/a.py", '"""Never %s."""\n# nor %s\n' % (IDLE, IDLE), False),
             ("/r/a.py", "else:\n    pass  # not %s\n" % IDLE, False),
             ("/r/notes.md", WAIT, False),
@@ -423,7 +457,8 @@ class Robust(unittest.TestCase):
             ("git commit " + TRAILER, 2),
         ):
             payload = {"tool_input": {"command": command}}
-            got = new("PreToolUse", "Bash", payload, HOOKS, PATH="")
+            argv = [sys.executable, str(HOOKS / "guards.py"), "pre-bash"]
+            got = run(argv, payload, HOOKS, PATH="")
             self.assertEqual(got[0], code, got)
             self.assertEqual(got[2].count(b"\n"), code // 2, got)
 
@@ -431,13 +466,42 @@ class Robust(unittest.TestCase):
         code = (
             "import sys; sys.path.insert(0, sys.argv[1]); import guards\n"
             "def bad(data, text): raise RuntimeError\n"
-            "guards.EVENTS['pre-bash'] = (bad, guards.ai_trailer, bad)\n"
+            "guards.EVENTS['pre-bash'] = ((bad, guards.ai_trailer, bad), ())\n"
             "sys.exit(guards.main('pre-bash'))"
         )
         payload = {"tool_input": {"command": TRAILER}}
         got = run([sys.executable, "-c", code, str(HOOKS)], payload, HOOKS)
         self.assertEqual(got[0], 2)
         self.assertIn(b"BLOCKED", got[2])
+
+
+class HangingGit(unittest.TestCase):
+    # Like Git for Windows, git.exe starts the real one, which keeps the pipe open.
+    SLEEP = "import time; time.sleep(8)"
+    FAKE = "import subprocess, sys; subprocess.run([sys.executable, '-c', %r])" % SLEEP
+    RUN = (
+        "import sys; sys.path.insert(0, sys.argv[1]); import guards, run_tool\n"
+        "run_tool.TIMEOUT = 0.5\n"
+        "starts = []\n"
+        "run_tool.command = lambda name: starts.append(name) or [sys.executable, '-c', %r]\n"
+        "code = guards.main('pre-bash')\n"
+        "print(len(starts), end='')\n"
+        "sys.exit(code)" % FAKE
+    )
+
+    def ask(self, command):
+        payload = {"tool_input": {"command": command}}
+        began = time.monotonic()
+        got = run([sys.executable, "-c", self.RUN, str(HOOKS)], payload, HOOKS)
+        self.assertLess(time.monotonic() - began, 6)  # it did not wait for the sleeper
+        return got
+
+    def test_a_trailer_still_blocks(self):
+        code, _, err = self.ask("git stash; git commit -m '%s'" % TRAILER)
+        self.assertEqual((code, err.count(b"BLOCKED")), (2, 1))
+
+    def test_notes_give_up_after_one_wait(self):
+        self.assertEqual(self.ask("git commit -m x && git push"), (0, b"1", b""))
 
 
 class Processes(unittest.TestCase):
@@ -484,6 +548,7 @@ class Processes(unittest.TestCase):
         for event in ("PreToolUse", "PostToolUse"):
             for matcher in ("Bash", EDIT):
                 self.assertEqual(len(entries(NEW, event, matcher)), 1)
+                self.assertNotIn("args", entries(NEW, event, matcher)[0])
         self.assertEqual(set(guards.EVENTS), {self.arg(e, m) for e, m in self.pairs()})
 
     @staticmethod
@@ -492,7 +557,7 @@ class Processes(unittest.TestCase):
 
     @staticmethod
     def arg(event, matcher):
-        return entries(NEW, event, matcher)[0]["args"][-1]
+        return entries(NEW, event, matcher)[0]["command"].split()[-1]
 
 
 if __name__ == "__main__":

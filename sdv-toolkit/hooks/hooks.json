@@ -16,11 +16,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/guards.py",
-              "pre-edit"
-            ]
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/guards.py\" pre-edit",
+            "timeout": 60
           }
         ]
       },
@@ -29,11 +26,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/guards.py",
-              "pre-bash"
-            ]
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/guards.py\" pre-bash",
+            "timeout": 60
           }
         ]
       }
@@ -44,11 +38,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/guards.py",
-              "post-edit"
-            ]
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/guards.py\" post-edit",
+            "timeout": 60
           }
         ]
       },
@@ -57,11 +48,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/guards.py",
-              "post-bash"
-            ]
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/guards.py\" post-bash",
+            "timeout": 60
           }
         ]
       }

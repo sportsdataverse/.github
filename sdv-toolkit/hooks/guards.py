@@ -4,12 +4,14 @@
 hooks.json used to start one shell plus one `python -c` (and grep, tr, git) per check: nine
 hooks for one Bash call. Here a check is a function `check(data, text)` that writes its
 message to stderr and returns 2 to block, or nothing. `text` is the command or the file
-path. All messages of an event are printed; one block is enough to block. A check that
-crashes is skipped, and unreadable input exits 0: a broken guard never stops a tool call.
+path. The checks that can block run first and end the event if one does, so slow git work
+for a note never costs a block. A check that crashes or times out is skipped, and unreadable
+input exits 0: a broken guard never stops a tool call.
 
 Keep the ordinary case free: test the string first, start git only when a check needs it.
-The checks answer exactly as the shell versions did, oddities included; the tests compare
-the two (test_guards.py, testdata/hooks-0.34.1.json).
+The checks answer as the shell versions did, oddities included; the tests compare the two
+(test_guards.py, testdata/hooks-0.34.1.json). One change is deliberate: stdin is UTF-8
+whatever the locale, so a curly quote no longer turns the checks off.
 """
 
 import fnmatch
@@ -28,30 +30,29 @@ def say(message):
 
 
 def field(data, name):
-    """tool_input[name] as `$(python -c "print(...)")` gave it: "" if it can't be printed."""
-    try:
-        value = str(data.get("tool_input", {}).get(name, ""))
-        value.encode(sys.stdout.encoding, sys.stdout.errors)
-    except Exception:
-        return ""
+    """tool_input[name] as `$(python -c "print(...)")` gave it."""
+    value = str(data.get("tool_input", {}).get(name, ""))
     return value.replace("\0", "").rstrip("\n")
 
 
 _git = {}
+_git_failed = []
 
 
 def git(*args):
-    """(exit code, stdout) in the hook's own directory; each question is asked once."""
+    """(exit code, stdout) in the hook's own directory; each question is asked once, and
+    none after git hung or could not start."""
+    if _git_failed:
+        raise RuntimeError("git failed before")
     if args not in _git:
-        import subprocess
+        import run_tool
 
-        r = subprocess.run(
-            ["git", *args],
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-        )
-        _git[args] = r.returncode, r.stdout.decode("utf-8", "surrogateescape")
+        try:
+            code, out = run_tool.run([*run_tool.command("git"), *args])
+        except Exception:
+            _git_failed.append(args)
+            raise
+        _git[args] = code, out.decode("utf-8", "surrogateescape")
     return _git[args]
 
 
@@ -263,22 +264,15 @@ def ruff_format(data, path):
     path = local(path.replace("\\", "/"))
     if not path.endswith(".py") or not os.path.isfile(path):
         return
-    import shutil
-    import subprocess
+    import run_tool
 
-    for ruff in (".venv/Scripts/ruff.exe", ".venv/bin/ruff"):
-        if os.access(ruff, os.X_OK):
-            ruff = os.path.abspath(ruff)
-            break
+    # On Windows .venv/bin belongs to WSL and can't start; the shell's -x knew that.
+    venv = ".venv/Scripts/ruff.exe" if os.name == "nt" else ".venv/bin/ruff"
+    if os.access(venv, os.X_OK):
+        ruff = [os.path.abspath(venv)]
     else:
-        ruff = shutil.which("ruff")
-    if ruff:
-        subprocess.run(
-            [ruff, "format", path],
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        ruff = run_tool.command("ruff")
+    run_tool.run([*ruff, "format", path])
 
 
 def codegen_source(data, path):
@@ -318,33 +312,40 @@ def r_source(data, path):
 
 # -- main --------------------------------------------------------------------
 
+# event: (checks that can block, checks that only write a note)
 EVENTS = {
     "pre-bash": (
-        shared_stash,
-        idle_tail,
-        ai_trailer,
-        unbounded_crawl,
-        lock_without_pyproject,
-        pyproject_without_recipe,
-        push_without_codegen,
-        fixture_without_readme,
-        commit_on_main,
+        (ai_trailer, idle_tail, shared_stash),  # only the last one starts git
+        (
+            unbounded_crawl,
+            lock_without_pyproject,
+            pyproject_without_recipe,
+            push_without_codegen,
+            fixture_without_readme,
+            commit_on_main,
+        ),
     ),
-    "post-bash": (verify_commit,),
-    "pre-edit": (codegen_output, flat_sdd_task, trycatch_warning, idle_tail_in_script),
-    "post-edit": (ruff_format, codegen_source, parser_without_schema, r_source),
+    "post-bash": ((), (verify_commit,)),
+    "pre-edit": (
+        (codegen_output, flat_sdd_task, idle_tail_in_script),
+        (trycatch_warning,),
+    ),
+    "post-edit": ((), (ruff_format, codegen_source, parser_without_schema, r_source)),
 }
 
 
 def main(event):
-    data = json.loads(sys.stdin.read())
+    data = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
     text = field(data, "command" if event.endswith("bash") else "file_path")
     code = 0
-    for check in EVENTS[event]:
-        try:
-            code = check(data, text) or code
-        except Exception:
-            pass
+    for checks in EVENTS[event]:
+        for check in checks:
+            try:
+                code = check(data, text) or code
+            except Exception:
+                pass
+        if code:
+            break
     return code
 
 

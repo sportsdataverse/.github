@@ -12,8 +12,9 @@ import json
 import os
 import re
 import shlex
-import subprocess
 import sys
+
+import run_tool
 
 MUTATING = {
     "push",
@@ -115,21 +116,15 @@ def stash_targets(command, cwd):
 
 
 def worktrees(here, opts, env):
-    out = subprocess.run(
-        ["git", *opts, "worktree", "list", "--porcelain"],
+    code, out = run_tool.run(
+        [*run_tool.command("git"), *opts, "worktree", "list", "--porcelain"],
         cwd=here,
         env={**os.environ, **env},
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=10,
     )
-    if out.returncode != 0:
+    if code != 0:
         return []
-    return [
-        line[9:] for line in out.stdout.splitlines() if line.startswith("worktree ")
-    ]
+    lines = out.decode("utf-8", "replace").splitlines()
+    return [line[9:] for line in lines if line.startswith("worktree ")]
 
 
 def check(data):

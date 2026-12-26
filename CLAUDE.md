@@ -34,8 +34,8 @@ publishes the marketplace and the bundled `sdv-toolkit` plugin.
 
 `.github/workflows/`:
 - `sdv-toolkit-catalog.yml` — on changes under `sdv-toolkit/**` or `.claude-plugin/**`:
-  `python -m unittest discover -s tools -p 'test_*.py'`, `python tools/check_catalog.py .`,
-  and `python tools/render.py --check` (run from `sdv-toolkit/`).
+  `python -m unittest discover -s tools -p 'test_*.py'`, the same with `-s hooks`,
+  `python tools/check_catalog.py .`, and `python tools/render.py --check` (run from `sdv-toolkit/`).
 - `ecosystem-status.yml` — scheduled `status/` snapshot (`[skip ci]` commits).
 - `sdv-toolkit-catalog.yml` also checks that every borrowed skill is pinned
   (`check_upstream.py --pins`) and, on a PR, runs NVIDIA SkillSpector over the changed skills,
@@ -47,8 +47,7 @@ publishes the marketplace and the bundled `sdv-toolkit` plugin.
 - `orphan-scripts.yml` — reusable `workflow_call` gate used by the `-raw`/`-data` repos.
 - `api-spec-sync.yml` — reusable `workflow_call` detector called daily by cfbfastR (CFBD) and hoopR (CBBD): diffs the upstream OpenAPI spec against `R/` and upserts one `api-sync` issue + a ClaudeCowork mirror. Commit-free. Script + tests live in `sdv-toolkit/skills/sdv-api-sync/`.
 
-Run the same three catalog commands locally before pushing a toolkit change, plus
-`python -m unittest discover -s hooks -p 'test_*.py'` for hook and router changes.
+Run the same four commands locally before pushing a toolkit change.
 
 ## Conventions
 
