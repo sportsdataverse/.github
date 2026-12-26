@@ -24,8 +24,8 @@ publishes the marketplace and the bundled `sdv-toolkit` plugin.
   - `skills/<name>/SKILL.md` (+ `references/`, `scripts/`) and `agents/*.md` — see
     `catalog.json` or `README.md` for the current list; counts are not repeated here
     because they drift.
-  - `hooks/hooks.json` + `hooks/sdv_router.py` — guard hooks and the SessionStart
-    archetype router (`hooks/test_sdv_router.py`).
+  - `hooks/hooks.json` + `hooks/guards.py` + `hooks/sdv_router.py` — guard hooks (one
+    process per tool-call event) and the SessionStart archetype router.
   - `tools/` — `check_catalog.py`, `render.py`, the README renderers, and their
     `test_*.py` (including `test_pr_context.py` for `skills/sdv-review-pr/scripts/`).
   - `.mcp.json` — MCP servers (`context7`, HTTP; `sdv-docs`, stdio via `uvx`).
@@ -34,8 +34,8 @@ publishes the marketplace and the bundled `sdv-toolkit` plugin.
 
 `.github/workflows/`:
 - `sdv-toolkit-catalog.yml` — on changes under `sdv-toolkit/**` or `.claude-plugin/**`:
-  `python -m unittest discover -s tools -p 'test_*.py'`, `python tools/check_catalog.py .`,
-  and `python tools/render.py --check` (run from `sdv-toolkit/`).
+  `python -m unittest discover -s tools -p 'test_*.py'`, the same with `-s hooks`,
+  `python tools/check_catalog.py .`, and `python tools/render.py --check` (run from `sdv-toolkit/`).
 - `ecosystem-status.yml` — scheduled `status/` snapshot (`[skip ci]` commits).
 - `sdv-toolkit-catalog.yml` also checks that every borrowed skill is pinned
   (`check_upstream.py --pins`) and, on a PR, runs NVIDIA SkillSpector over the changed skills,
@@ -47,8 +47,7 @@ publishes the marketplace and the bundled `sdv-toolkit` plugin.
 - `orphan-scripts.yml` — reusable `workflow_call` gate used by the `-raw`/`-data` repos.
 - `api-spec-sync.yml` — reusable `workflow_call` detector called daily by cfbfastR (CFBD) and hoopR (CBBD): diffs the upstream OpenAPI spec against `R/` and upserts one `api-sync` issue + a ClaudeCowork mirror. Commit-free. Script + tests live in `sdv-toolkit/skills/sdv-api-sync/`.
 
-Run the same three catalog commands locally before pushing a toolkit change, plus
-`python -m unittest discover -s hooks -p 'test_*.py'` for router changes.
+Run the same four commands locally before pushing a toolkit change.
 
 ## Conventions
 
@@ -58,7 +57,9 @@ Run the same three catalog commands locally before pushing a toolkit change, plu
 - A skill/agent/hook change bumps `sdv-toolkit/.claude-plugin/plugin.json` `version`,
   adds or updates its `catalog.json` row, and re-renders with `python tools/release.py render`.
   A new skill without a catalog row fails CI.
-- `sdv-toolkit/hooks/hooks.json` encodes SDV house rules: block edits to
+- `sdv-toolkit/hooks/guards.py` encodes SDV house rules, one function per check. Add a check
+  there, never a second `hooks.json` entry: each entry is a process on every tool call in
+  every session. The rules: block edits to
   codegen-generated files (`*_espn_ext.py`, `tools/codegen/_generated/*`,
   `docs/docs/*/reference/*`); **block AI co-author / "generated with AI" trailers**;
   warn on unbounded capture/crawl loops; remind to regenerate after codegen-source
@@ -67,7 +68,10 @@ Run the same three catalog commands locally before pushing a toolkit change, plu
   `tryCatch(warning = )` added to an R package's `R/` (the handler unwinds and silently
   empties results; tests in `hooks/test_note_trycatch_warning.py`). `hooks/block_shared_stash.py` blocks mutating
   `git stash` when the repo has more than one worktree (one stash stack per repo;
-  tests in `hooks/test_block_shared_stash.py`).
+  tests in `hooks/test_block_shared_stash.py`). `hooks/block_idle_tail.py` blocks
+  `<(tail -f /dev/null)` in commands and scripts (it leaves a process behind each time).
+  `hooks/test_guards.py` compares every check that used to be inline shell with that shell,
+  kept in `hooks/testdata/hooks-0.34.1.json`; it needs bash.
 - Two `README.md` files with distinct roles: the **root** one is the repo/marketplace
   page; **`profile/README.md`** is the rendered org profile. Edit the right one.
 

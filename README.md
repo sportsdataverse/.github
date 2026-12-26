@@ -36,7 +36,9 @@ get identical automation everywhere.
   `devtools::document()` after R edits; note a `tryCatch(warning = )` added to an R
   package (it unwinds and silently empties results); block mutating `git stash` in a
   repo with more than one worktree (the stash stack is shared, so parallel sessions pop
-  each other's work).
+  each other's work); block `<(tail -f /dev/null)` as a timer (it leaves a process behind
+  on every use). The checks run in one Python process before a tool
+  call and one after it.
 - **Skills** (`/sdv-<name>`) — sources and endpoints (`/sdv-add-source`,
   `/sdv-api-sync`), producers and datasets (`/sdv-data-pipeline`,
   `/sdv-dataset-lifecycle`), docs (`/sdv-document`, `/sdv-regen-docs`), repo health

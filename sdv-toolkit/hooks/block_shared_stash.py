@@ -5,14 +5,17 @@
 sessions popped each other's stashes three times (GOP 2026-09-28, sdv-py
 2026-09-30) and silently cross-contaminated worktrees. `list`/`show` are
 read-only and allowed. Fails open (exit 0) on any parse or git error.
+Run by guards.py, or on its own.
 """
 
 import json
 import os
 import re
 import shlex
-import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # PYTHONSAFEPATH
+import run_tool  # noqa: E402
 
 MUTATING = {
     "push",
@@ -114,25 +117,18 @@ def stash_targets(command, cwd):
 
 
 def worktrees(here, opts, env):
-    out = subprocess.run(
-        ["git", *opts, "worktree", "list", "--porcelain"],
+    code, out = run_tool.run(
+        [*run_tool.command("git"), *opts, "worktree", "list", "--porcelain"],
         cwd=here,
         env={**os.environ, **env},
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=10,
     )
-    if out.returncode != 0:
+    if code != 0:
         return []
-    return [
-        line[9:] for line in out.stdout.splitlines() if line.startswith("worktree ")
-    ]
+    lines = out.decode("utf-8", "replace").splitlines()
+    return [line[9:] for line in lines if line.startswith("worktree ")]
 
 
-def main():
-    data = json.loads(sys.stdin.read())
+def check(data):
     command = (data.get("tool_input") or {}).get("command") or ""
     if "stash" not in command:
         return 0
@@ -152,6 +148,6 @@ def main():
 
 if __name__ == "__main__":
     try:
-        sys.exit(main())
+        sys.exit(check(json.loads(sys.stdin.read())))
     except Exception:  # fail open: never break an unrelated command
         sys.exit(0)

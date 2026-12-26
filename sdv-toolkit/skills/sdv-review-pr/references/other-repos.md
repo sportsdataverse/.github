@@ -105,7 +105,7 @@ feed bots). **The maintainers' private notes repo** (authored Quarto papers). Mo
   `dotfiles:claude/plugins/sdv-toolkit/` mirrors the released version (compare with
   `diff -r --strip-trailing-cr`); never edit the mirror first.
 - **TK-3** `[major]` Router changes (`hooks/sdv_router.py`) come with
-  `hooks/test_sdv_router.py` cases; the AI-attribution guard in `hooks/hooks.json` stays
+  `hooks/test_sdv_router.py` cases; the AI-attribution guard in `hooks/guards.py` stays
   (dropping it was reverted); new signal regexes carry positive and negative tests.
 - **TK-4** `[major]` Skill text follows the toolkit's own discipline: rules cite a real
   incident, descriptions state triggers, no enumerating everything; a new rule is added
