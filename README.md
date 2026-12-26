@@ -10,7 +10,7 @@ This repository also serves as the **SportsDataverse Claude Code plugin marketpl
 
 ### Install
 
-The `sdv-docs` MCP server runs through `uvx`, so install [uv](https://docs.astral.sh/uv/getting-started/installation/) first and make sure `uvx` is on your `PATH`. The other MCP server, `context7`, is remote and needs nothing local.
+The `sdv-docs` MCP server runs through `uvx`, so install [uv](https://docs.astral.sh/uv/getting-started/installation/) first and make sure `uvx` is on your `PATH`. The first start after an install downloads its packages (about 1.1 GB on Linux); if Claude Code reports that it timed out, reconnect it from `/mcp`, or start once with more time: `MCP_TIMEOUT=120000 claude`. The other MCP server, `context7`, is remote and needs nothing local.
 
 ```sh
 claude plugin marketplace add sportsdataverse/sportsdataverse
