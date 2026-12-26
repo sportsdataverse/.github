@@ -156,6 +156,7 @@ key = ["season", "game_id", "team_id"]                     # the claimed key
 assert df.select(pl.any_horizontal(pl.col(key).is_null()).any()).item() is False
 dupes = df.filter(pl.struct(key).is_duplicated())          # read these rows, don't unique() them
 missing = finished.join(df, on=["season", "game_id"], how="anti")  # finished games with no row at all
+unfinished = df.join(finished, on=["season", "game_id"], how="anti")  # rows whose game is not in finished
 per_game = df.group_by("season", "game_id").len()["len"].value_counts()  # 2 for a team-game table
 seasons = df.group_by("season").agg(
     pl.len().alias("rows"), pl.col("game_id").n_unique().alias("games"),
@@ -167,6 +168,11 @@ seasons = df.group_by("season").agg(
 - **Compare the games with something outside the table**: `finished` is the schedule's
   finished games. A season with half its games fits without an error, and no count
   inside the table can show a game that has no rows.
+  Read `unfinished` the same way. Its game was not played yet, was called off, is not in the
+  schedule, or was played and the schedule row is stale. Look before dropping rows: ESPN's
+  2024-25 men's schedule still has 401726454 as scheduled, 0-0, while its team box has the
+  121-49 final. If it was played, correct that schedule row's status and score in the build,
+  measure again, and name the game in the verdict.
   A team count above the league's size is usually an All-Star game (WNBA 2024 reads 14, not 12).
 - **Every feature null for a whole era, provider or role** is a structural break, not
   noise. Say which it is: it did not exist, was not collected, or a join dropped it.
@@ -180,9 +186,9 @@ Finish with one written verdict, in the plan or the model's README, with the cou
 
 | Verdict | When | Then |
 |---|---|---|
-| **go** | the key is unique, no finished game or team row is missing, each null pattern has a reason | start Phase 3 |
-| **repair** | a cause is known and can be fixed: a partial season, a missing join, unfinished games mixed in | fix it at the source, measure again |
-| **stop** | a null or duplicate key with no explanation, or a game without the rows its grain needs | no fitting; report it |
+| **go** | the key is unique, no finished game or team row is missing, every row's game is finished, each null pattern has a reason | start Phase 3 |
+| **repair** | a cause is known and can be fixed: a partial season, a missing join, unfinished games mixed in, a stale schedule row | fix it at the source, measure again |
+| **stop** | a null or duplicate key with no explanation, a game without the rows its grain needs, or rows from a game nobody can confirm was played | no fitting; report it |
 
 `unique()` on an unexplained duplicate is not a repair: a repeated pull, a provider
 revision and two mixed grains need three different fixes. (The go, repair, stop
@@ -311,8 +317,8 @@ Do not substitute `general-purpose`.
 ## Stop conditions (report, don't push through)
 
 - Baseline suite red before any change.
-- **A training table with a "stop" verdict** (Phase 2b): a null or duplicated key, or games
-  missing the rows their grain needs, with no explanation.
+- **A training table with a "stop" verdict** (Phase 2b): a null or duplicated key, games
+  missing the rows their grain needs, or rows from an unfinished game, with no explanation.
 - **A leak check that finds something.** Stop at the first hit: no more tuning, no
   comparison against baselines, no published number until the leak is fixed and
   every score computed before the fix is thrown away and recomputed. A leaked
