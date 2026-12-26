@@ -7,7 +7,7 @@ baseballr had 126 of these; espn_mlb_team_current_roster() returned 0 rows for e
 team (2026-11-09). This only prints a NOTE (exit 0): a handler that substitutes a
 fallback value on purpose is legitimate. Code that already resumes with
 invokeRestart("muffleWarning") is a calling handler and is not flagged.
-Fails open on any parse error.
+Fails open on any parse error. Run by guards.py, or on its own.
 """
 
 import json
@@ -28,12 +28,12 @@ NOTE = (
 )
 
 
-def new_text(tool_input):
+def new_texts(tool_input):
     parts = [tool_input.get("content") or "", tool_input.get("new_string") or ""]
     for e in tool_input.get("edits") or []:
         if isinstance(e, dict):
             parts.append(e.get("new_string") or "")
-    return "\n".join(parts)
+    return parts
 
 
 def should_note(payload):
@@ -41,7 +41,7 @@ def should_note(payload):
     path = str(ti.get("file_path") or "").replace("\\", "/")
     if not R_SOURCE.search(path):
         return False
-    text = new_text(ti)
+    text = "\n".join(new_texts(ti))
     if "muffleWarning" in text:
         return False
     return bool(TRYCATCH.search(text) and WARN_HANDLER.search(text))

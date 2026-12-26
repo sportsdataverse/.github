@@ -34,10 +34,10 @@ files already on disk — don't hand-maintain a second copy of any of it.
    surface its `phases` (phase menu), `dispatches` (reviewers it calls),
    and `hands_off_to`, when the entry has them — those aren't in the
    plain README table.
-3. **Hook inventory.** Read `hooks/hooks.json`; list each hook by its
-   trigger event (`SessionStart` / `PreToolUse` / `PostToolUse`) plus
-   matcher, and a one-line purpose drawn from the command's own
-   `echo`/message text.
+3. **Hook inventory.** Read `EVENTS` in `hooks/guards.py` (and
+   `hooks/hooks.json` for the wiring); list each check by its trigger
+   event (`SessionStart` / `PreToolUse` / `PostToolUse`) plus matcher,
+   and a one-line purpose drawn from the check's own message text.
 4. **Archetype routing matrix.** Read `ARCHETYPE_BINDINGS` and
    `ARCHETYPE_GATES` in `hooks/sdv_router.py`; render one row per
    archetype (binding rule + gate command) — this is what the

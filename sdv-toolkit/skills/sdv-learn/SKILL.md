@@ -83,7 +83,8 @@ the six field labels, or a budget bullet whose numbers differ from the row.
 The fields and an example row are in
 `references/loop-components.md`.
 
-If the finding is a hook instead of a skill/agent, add it to `hooks.json`
+If the finding is a hook instead of a skill/agent, add a check to
+`hooks/guards.py` (not a new `hooks.json` entry, which is one more process per call)
 and the catalog row's `kind` is `"hook"` — there is no on-disk directory
 check for hooks, only the catalog row.
 

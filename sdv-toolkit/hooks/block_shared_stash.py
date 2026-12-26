@@ -5,6 +5,7 @@
 sessions popped each other's stashes three times (GOP 2026-09-28, sdv-py
 2026-09-30) and silently cross-contaminated worktrees. `list`/`show` are
 read-only and allowed. Fails open (exit 0) on any parse or git error.
+Run by guards.py, or on its own.
 """
 
 import json
@@ -131,8 +132,7 @@ def worktrees(here, opts, env):
     ]
 
 
-def main():
-    data = json.loads(sys.stdin.read())
+def check(data):
     command = (data.get("tool_input") or {}).get("command") or ""
     if "stash" not in command:
         return 0
@@ -152,6 +152,6 @@ def main():
 
 if __name__ == "__main__":
     try:
-        sys.exit(main())
+        sys.exit(check(json.loads(sys.stdin.read())))
     except Exception:  # fail open: never break an unrelated command
         sys.exit(0)
