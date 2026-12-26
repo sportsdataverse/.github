@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # sdv_lock_refresh.sh: first step of a scheduled data job. Moves the repo's uv.lock pin on
 # sportsdataverse-py to main's head (or, with --green, the newest main commit whose `tests` run
-# passed), syncs the venv, checks the venv imports that commit, then commits and pushes uv.lock.
+# passed), syncs the venv, checks that commit is installed and imports, then commits and pushes uv.lock.
 #
 #   sdv_lock_refresh.sh [-C DIR] [--green] [--no-push] [--strict]
 #
@@ -75,7 +75,14 @@ stay() {
   echo "SDV_PY_SHA=${got:-$1}"   # the commit the job will actually import
   exit $rc
 }
-hold() { log "held by .sdv-lock-hold ($(head -1 .sdv-lock-hold)); staying on ${old:0:8}"; stay "$old"; }
+# A hold counts on disk, or committed: a sparse checkout can leave the file out. So releasing one
+# means committing its deletion. rev-parse, not cat-file: it needs no blob, which a partial clone may lack.
+is_held() { [ -f .sdv-lock-hold ] || git rev-parse -q --verify HEAD:./.sdv-lock-hold >/dev/null; }
+held() {
+  if [ -f .sdv-lock-hold ]; then head -1 .sdv-lock-hold
+  else echo "$(git show HEAD:./.sdv-lock-hold 2>/dev/null | head -1), committed in HEAD but not on disk"; fi
+}
+hold() { log "held by .sdv-lock-hold ($(held)); staying on ${old:0:8}"; stay "$old"; }
 # GET a GitHub API path, print one field (python expression on `d`, the decoded JSON)
 api() {
   local body
@@ -100,7 +107,7 @@ if ! git diff --quiet HEAD -- uv.lock; then   # someone's edit, staged or not: l
   exit 0
 fi
 [ -n "$old" ] || fail "uv.lock does not pin sportsdataverse from git"
-[ -f .sdv-lock-hold ] && hold
+is_held && hold
 branch=$(git symbolic-ref -q --short HEAD) || fail "detached HEAD: check out the branch the job pushes to"
 
 # Serialize with the other git writers in this repo family. Git and uv run with the lock fd
@@ -111,7 +118,7 @@ if command -v flock >/dev/null; then
 fi
 git pull -q --ff-only origin "$branch" 9>&- || fail "git pull --ff-only origin $branch"
 old=$(pinned)
-[ -f .sdv-lock-hold ] && hold   # a hold committed elsewhere arrives with the pull
+is_held && hold   # a hold committed elsewhere arrives with the pull
 
 if [ $GREEN = 1 ]; then
   want=$(api "repos/$SDV_REPO/actions/workflows/tests.yml/runs?branch=main&event=push&status=success&per_page=1" \
@@ -140,7 +147,9 @@ new=$(pinned)
 [ "$new" = "$want" ] || fail "lock resolved ${new:-nothing}, expected ${want:0:8}"
 sync || fail "uv sync at ${new:0:8}"
 got=$(venv_sha)
-[ "$got" = "$new" ] || fail "venv imports sportsdataverse at '${got:-?}', expected ${new:0:8}"
+[ "$got" = "$new" ] || fail "venv has sportsdataverse at '${got:-?}', expected ${new:0:8}"
+# a commit can install and still not import: that must not reach the job, or the other jobs through the push
+uv run --frozen --no-sync python -c "import sportsdataverse" >/dev/null 9>&- || fail "sportsdataverse at ${new:0:8} does not import"
 
 msg="chore(deps): bump sportsdataverse-py ${old:0:8} -> ${new:0:8} [skip ci]"
 ours() { [ "$(git log -1 --format=%s)" = "$msg" ]; }

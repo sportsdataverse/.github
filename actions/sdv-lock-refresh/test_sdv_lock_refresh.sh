@@ -117,7 +117,19 @@ git clone -q "$T/origin.git" "$T/w2" 2>/dev/null
 ( cd "$T/w2" && git config user.email t@t && git config user.name t && echo "reprocess elsewhere" > .sdv-lock-hold \
   && git add .sdv-lock-hold && git commit -qm hold && git push -q origin HEAD:main 2>/dev/null )
 check "a hold pulled from origin pins the lock" '[ "$(run)" = "SDV_PY_SHA=$OLD" ] && [ -f .sdv-lock-hold ] && said "held by"'
+# a sparse checkout that leaves the hold file out still sees the committed hold
+git pull -q --ff-only origin main 2>/dev/null || git reset -q --hard origin/main
+git sparse-checkout set --no-cone /pyproject.toml /uv.lock
+check "a hold outside the sparse checkout pins the lock" '[ ! -f .sdv-lock-hold ] && [ "$(run)" = "SDV_PY_SHA=$OLD" ] && said "held by .sdv-lock-hold (reprocess elsewhere, committed in HEAD"'
+git sparse-checkout disable
 reset_to "$INIT"
+
+# a commit that installs but does not import: a module of that name in the job's directory shadows the package
+echo 'raise ImportError("broken")' > sportsdataverse.py
+run >/dev/null; rc=$?
+check "a bump that does not import: exit 0, old pin, nothing committed" \
+  '[ $rc = 0 ] && [ "$(pin)" = "$OLD" ] && git diff --quiet HEAD -- uv.lock && [ "$(git rev-parse HEAD)" = "$INIT" ] && at_origin && said "does not import"'
+rm -rf sportsdataverse.py __pycache__
 
 git checkout -q --detach
 run --strict >/dev/null; rc=$?

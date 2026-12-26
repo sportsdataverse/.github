@@ -1,7 +1,7 @@
 name: sdv-lock-refresh
 description: >-
   Move uv.lock's sportsdataverse-py pin to main's head (or the newest green main commit), sync the
-  venv, check it imports that commit, then commit and push uv.lock. Put it after astral-sh/setup-uv and
+  venv, check that commit imports, then commit and push uv.lock. Put it after astral-sh/setup-uv and
   before the job's own `uv sync`. The job needs `permissions: contents: write` and a `concurrency:`
   group shared by the repo's workflows, so two runs never race on uv.lock. A failed refresh keeps the
   old pin and does not fail the job unless `strict` is true.
