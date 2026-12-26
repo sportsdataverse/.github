@@ -148,8 +148,9 @@ new=$(pinned)
 sync || fail "uv sync at ${new:0:8}"
 got=$(venv_sha)
 [ "$got" = "$new" ] || fail "venv has sportsdataverse at '${got:-?}', expected ${new:0:8}"
-# a commit can install and still not import: that must not reach the job, or the other jobs through the push
-uv run --frozen --no-sync python -c "import sportsdataverse" >/dev/null 9>&- || fail "sportsdataverse at ${new:0:8} does not import"
+# a commit can install and still not import: that must not reach the job, or the other jobs through the push.
+# -I: only the installed package counts, not a module of that name in the job's directory or on PYTHONPATH
+uv run --frozen --no-sync python -I -c "import sportsdataverse" >/dev/null 9>&- || fail "sportsdataverse at ${new:0:8} does not import"
 
 msg="chore(deps): bump sportsdataverse-py ${old:0:8} -> ${new:0:8} [skip ci]"
 ours() { [ "$(git log -1 --format=%s)" = "$msg" ]; }
