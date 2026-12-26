@@ -20,6 +20,9 @@ import os
 import re
 import sys
 
+# PYTHONSAFEPATH leaves this folder out, and a check that can't import is skipped.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 # -- helpers -----------------------------------------------------------------
 
 

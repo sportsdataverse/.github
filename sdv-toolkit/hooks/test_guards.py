@@ -162,6 +162,13 @@ class BashText(Parity):
         both = {"tool_input": {"command": "git stash; echo '%s'" % TRAILER}}
         err = new("PreToolUse", "Bash", both, repo)[2]
         self.assertEqual(err.count(b"BLOCKED:"), 2)
+        alone = [sys.executable, str(HOOKS / "block_shared_stash.py")]
+        for code, _, err in (
+            run(alone, both, repo, PYTHONSAFEPATH="1"),
+            new("PreToolUse", "Bash", both, repo, PYTHONSAFEPATH="1"),
+        ):
+            self.assertEqual(code, 2)
+            self.assertIn(b"worktrees", err)
 
 
 class BashGit(Parity):
@@ -372,6 +379,8 @@ class IdleTail(unittest.TestCase):
         "git commit -m \"$(cat <<'EOF'\nfix: don't use %s\nEOF\n)\"" % IDLE,
         "git commit -F - <<'EOF'\nfix: `%s`\nEOF" % WAIT,
         "cat > notes.md <<'EOF'\n%s\nEOF" % WAIT,
+        "python - <<'EOF'\nopen('a.md', 'w').write(\"\"\"\n```\n%s\n```\n\"\"\")\nEOF"
+        % WAIT,
         "python - <<'EOF'\nprint('never use %s')\nEOF" % IDLE,
         "python post.py --body - <<'EOF'\nDon't use %s\nEOF" % WAIT,
         "ls  # not %s" % IDLE,
@@ -396,9 +405,10 @@ class IdleTail(unittest.TestCase):
             ("/r/wait.sh", "# never %s\nls\n" % IDLE, False),
             ("/r/a.py", run_it, True),
             ("/r/a.py", "    if x:\n        " + run_it, True),
-            ("/r/a.py", "else:\n    " + run_it, True),  # does not parse on its own
-            ("/r/a.py", "cmd = '%s'\n" % WAIT, True),
-            ("/r/a.py", "cmd = f'read -t {n} < %s'\n" % IDLE, True),
+            ("/r/a.py", "else:\n    " + run_it, False),  # known miss: does not parse
+            ("/r/a.py", "os.popen(f'read -t {n} < %s')\n" % IDLE, True),
+            ("/r/a.py", "IDIOM = '%s'\n" % WAIT, False),
+            ("/r/a.py", "IDIOM = f'read -t {n} < %s'\n" % IDLE, False),
             ("/r/a.py", "subprocess.run('cat %s', shell=True)\n" % IDLE, True),
             ("/r/a.py", "MESSAGE = 'never use %s'\n" % IDLE, False),
             ("/r/a.py", "MESSAGE = 'Do not `%s`.'\n" % WAIT, False),
@@ -414,6 +424,11 @@ class IdleTail(unittest.TestCase):
             ("/r/notes", WAIT, False),
         ):
             self.assertEqual(block_idle_tail.in_file(path, text), want, (path, text))
+
+    def test_long_digit_run_is_fast(self):
+        began = time.monotonic()
+        block_idle_tail.in_shell("<(" + "tail " + "1" * 50000 + " /dev/null)")
+        self.assertLess(time.monotonic() - began, 2)
 
     def test_through_the_hooks(self):
         def check(matcher, tool_input, code):
@@ -450,6 +465,15 @@ class Robust(unittest.TestCase):
                 for raw in self.INPUTS:
                     got = new(event, matcher, raw, HOOKS)
                     self.assertEqual(got, (0, b"", b""), (event, matcher, raw))
+
+    def test_a_missing_script_does_not_block(self):
+        payload = {"tool_input": {"command": TRAILER, "file_path": "/r/a_espn_ext.py"}}
+        for event in ("PreToolUse", "PostToolUse"):
+            for matcher in ("Bash", EDIT):
+                got = new(event, matcher, payload, HOOKS, CLAUDE_PLUGIN_ROOT="/nowhere")
+                self.assertEqual(got, (0, b"", b""), (event, matcher))
+                want = 2 if event == "PreToolUse" else 0
+                self.assertEqual(new(event, matcher, payload, HOOKS)[0], want)
 
     def test_no_git(self):
         for command, code in (

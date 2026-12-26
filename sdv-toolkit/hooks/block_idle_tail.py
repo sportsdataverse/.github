@@ -6,8 +6,9 @@ only mentions the idiom (a quoted grep pattern, a commit message, a comment, a h
 that feeds a document) is not a finding.
 
 Imported by guards.py. A heuristic, not a shell parser; it misses the idiom rather than
-stop a command it cannot read. Known misses: `python -c "..."` and a command held in a
-variable (`c='...'; eval "$c"`, or a Python name).
+stop a command it cannot read. Known misses: `python -c "..."`, a command held in a
+variable (`c='...'; eval "$c"`, or a Python name), and an Edit whose new Python text does
+not parse on its own.
 """
 
 import ast
@@ -43,16 +44,13 @@ PYTHON = re.compile(r"\bpython")
 # piped into a shell, or when it is written to a script file. Otherwise it is data.
 READS_IT = r"%s[\d.]*(?:\.exe)?(?:\s+-\S*)*\s*$"
 WRITES_IT = r"(?:>|\btee\b)[^|;&]*\.%s\b"
-REDIRECT = re.compile(r"\d*>+\s*(?:&\s*)?\S+")
+REDIRECT = re.compile(r"(?<!\d)\d*>+\s*(?:&\s*)?\S+")
 PREFIX = re.compile(  # what may stand before `tail`: timeout -k 5 10, nohup, VAR=x, {
     r"(?:\S*/)?(?:timeout|nohup|exec|command|env|nice|stdbuf)(?:\.exe)?"
     r"|\{|-\S*|[A-Z\d.]+[smhd]?|\w+=\S*"
 )
 FOLLOW = re.compile(r"-[a-zA-Z\d]*[fF][a-zA-Z\d]*|--follow(?:=\w+)?")
-# In Python text: a string that is a shell command, `read` or `exec` first and then `<(`.
-READS = re.compile(
-    r"(?:^|[;&|\n\"'(]|\b(?:do|if|then|until|while)\b|!)\s*(?:read|exec)\b[^;&|\n]*<\("
-)
+# Python calls that run their first argument.
 MODULES = ("subprocess", "sp", "os", "asyncio")
 STARTERS = {
     *("run", "call", "check_call", "check_output", "getoutput", "getstatusoutput"),
@@ -142,32 +140,26 @@ def command_of(call):
 
 
 def in_python(text):
-    """A string that runs as a command, or that reads as one (`read ... <(`), holds it."""
+    """A string passed to something that runs it holds the idiom; other strings are text."""
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             nodes = list(ast.walk(ast.parse(textwrap.dedent(text))))
-    except (SyntaxError, ValueError):  # an Edit fragment: every line but the comments
-        code = re.sub(r"(?m)(?:^|(?<=\s))#.*", "", text)
-        return bool(READS.search(code)) and has_idle_tail(code)
-    seen = {id(n.value) for n in nodes if isinstance(n, ast.Expr)}  # docstrings
+    except (SyntaxError, ValueError):
+        return False
     for n in nodes:
         command = command_of(n) if isinstance(n, ast.Call) else None
         if isinstance(
             command, (ast.List, ast.Tuple)
         ):  # only the word after `bash -c` runs
             words = [literal(e) or "" for e in command.elts]
-            seen.update(map(id, command.elts))
             for i in range(2, len(words)):
                 if RUNS_NEXT_WORD.search(" ".join(words[:i]) + " "):
                     if in_shell(words[i]):
                         return True
         elif command is not None and in_shell(literal(command) or ""):
             return True
-    return any(
-        id(n) not in seen and READS.search(literal(n) or "") and in_shell(literal(n))
-        for n in nodes
-    )
+    return False
 
 
 def in_file(path, text):

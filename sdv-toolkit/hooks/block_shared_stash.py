@@ -14,7 +14,8 @@ import re
 import shlex
 import sys
 
-import run_tool
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # PYTHONSAFEPATH
+import run_tool  # noqa: E402
 
 MUTATING = {
     "push",
