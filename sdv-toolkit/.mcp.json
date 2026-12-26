@@ -7,7 +7,10 @@
     "sdv-docs": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["--from", "sportsdataverse[mcp]>=0.2.0b1", "sdv-docs"]
+      "args": ["--from", "sportsdataverse[mcp]>=0.2.0b1", "sdv-docs"],
+      "env": {
+        "UV_CACHE_DIR": "${CLAUDE_PLUGIN_DATA}/uv-cache"
+      }
     }
   }
 }
