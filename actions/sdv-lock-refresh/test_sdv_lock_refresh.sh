@@ -117,7 +117,36 @@ git clone -q "$T/origin.git" "$T/w2" 2>/dev/null
 ( cd "$T/w2" && git config user.email t@t && git config user.name t && echo "reprocess elsewhere" > .sdv-lock-hold \
   && git add .sdv-lock-hold && git commit -qm hold && git push -q origin HEAD:main 2>/dev/null )
 check "a hold pulled from origin pins the lock" '[ "$(run)" = "SDV_PY_SHA=$OLD" ] && [ -f .sdv-lock-hold ] && said "held by"'
+# a sparse checkout that leaves the hold file out still sees the committed hold
+git pull -q --ff-only origin main 2>/dev/null || git reset -q --hard origin/main
+git sparse-checkout set --no-cone /pyproject.toml /uv.lock
+check "a hold outside the sparse checkout pins the lock" '[ ! -f .sdv-lock-hold ] && [ "$(run)" = "SDV_PY_SHA=$OLD" ] && said "held by .sdv-lock-hold (reprocess elsewhere, committed in HEAD"'
+git sparse-checkout disable
 reset_to "$INIT"
+
+# a commit that installs but does not import: this uv breaks the package once, right after the first sync.
+# The job's own healthy module of that name must not hide it.
+mkdir "$T/bin"
+cat > "$T/bin/uv" <<EOF
+#!/usr/bin/env bash
+"$(command -v uv)" "\$@" || exit
+[ "\$1" = sync ] && [ ! -f "$T/broke-once" ] || exit 0
+touch "$T/broke-once"
+for f in .venv/lib/python*/site-packages/sportsdataverse/__init__.py; do
+  rm "\$f" && echo 'raise ImportError("broken")' > "\$f"   # rm first: uv hard-links files from its cache
+done
+EOF
+chmod +x "$T/bin/uv"
+echo > sportsdataverse.py
+PATH="$T/bin:$PATH" run >/dev/null; rc=$?
+check "a bump that does not import: exit 0, old pin, nothing committed" \
+  '[ -f "$T/broke-once" ] && [ $rc = 0 ] && [ "$(pin)" = "$OLD" ] && git diff --quiet HEAD -- uv.lock && [ "$(git rev-parse HEAD)" = "$INIT" ] && at_origin && said "does not import"'
+check "the job is left with the old commit, importable" 'uv run --frozen --no-sync python -I -c "import sportsdataverse"'
+# a broken module of that name in the job's directory is not the package's fault: the bump goes through
+echo 'raise ImportError("not the package")' > sportsdataverse.py
+run --no-push >/dev/null; rc=$?
+check "a broken local module does not block a good bump" '[ $rc = 0 ] && [ "$(pin)" != "$OLD" ] && said "bumped"'
+rm -rf sportsdataverse.py __pycache__; reset_to "$INIT"
 
 git checkout -q --detach
 run --strict >/dev/null; rc=$?
