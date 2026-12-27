@@ -356,6 +356,7 @@ class IdleTail(unittest.TestCase):
         "read -t 1 < <(" + "tail /dev/null -f)",
         "read -t 1 < <(" + "tail --follow /dev/null 2>&1)",
         "read -t 1 < <(" + "tail --follow=name -n 0 '/dev/null')",
+        "read -t 1 < <(" + "/usr/bin/tail.exe -f /dev/null)",
         "read -t 1 < <("
         + "timeout -k 5 10 /usr/bin/tail -n0 -F /dev/null 2>/dev/null)",
         "timeout 60 " + "bash -c 'read -t 5 < %s'" % IDLE,
@@ -410,6 +411,44 @@ class IdleTail(unittest.TestCase):
             ("/r/a.py", "IDIOM = '%s'\n" % WAIT, False),
             ("/r/a.py", "IDIOM = f'read -t {n} < %s'\n" % IDLE, False),
             ("/r/a.py", "subprocess.run('cat %s', shell=True)\n" % IDLE, True),
+            ("/r/a.py", "create_subprocess_exec('bash', '-c', '%s')\n" % WAIT, True),
+            ("/r/a.py", "asyncio.create_subprocess_exec('rg', '%s')\n" % WAIT, False),
+            ("/r/a.py", "import subprocess as s\ns.call('%s')\n" % WAIT, True),
+            ("/r/a.py", "from os import system as r\nr('%s')\n" % WAIT, True),
+            ("/r/a.py", "from subprocess import run\nrun('%s')\n" % WAIT, True),
+            (
+                "/r/a.py",
+                "from subprocess import run\nclass A:\n    def run(self): pass\nrun('%s')\n"
+                % WAIT,
+                True,
+            ),
+            (
+                "/r/a.py",
+                "def f():\n    from rich import run\nfrom subprocess import run\nrun('%s')\n"
+                % WAIT,
+                True,
+            ),
+            (
+                "/r/a.py",
+                "class A:\n    def run(self): pass\nrun('%s')\n" % WAIT,
+                True,
+            ),
+            (
+                "/r/a.py",
+                "def run(c):\n    subprocess.run(c, shell=True)\nrun('%s')\n" % WAIT,
+                True,
+            ),
+            (
+                "/r/a.py",
+                "from asyncio.subprocess import create_subprocess_shell as c\nc('%s')\n"
+                % WAIT,
+                True,
+            ),
+            ("/r/a.py", "from .subprocess import run\nrun('%s')\n" % WAIT, False),
+            ("/r/a.py", "import sh as sp\nsp.run('%s')\n" % WAIT, False),
+            ("/r/a.py", "from rich import run\nrun('%s')\n" % WAIT, False),
+            ("/r/a.py", "def run(x):\n    print(x)\nrun('%s')\n" % WAIT, False),
+            ("/r/a.py", "run('%s')\n" % WAIT, True),  # an Edit without the imports
             ("/r/a.py", "MESSAGE = 'never use %s'\n" % IDLE, False),
             ("/r/a.py", "MESSAGE = 'Do not `%s`.'\n" % WAIT, False),
             ("/r/a.py", "subprocess.run(['rg', '%s'])\n" % WAIT, False),
@@ -526,6 +565,8 @@ class HangingGit(unittest.TestCase):
 
     def test_notes_give_up_after_one_wait(self):
         self.assertEqual(self.ask("git commit -m x && git push"), (0, b"1", b""))
+        # a stash check that hung counts too
+        self.assertEqual(self.ask("git stash && git commit -m x"), (0, b"1", b""))
 
 
 class Processes(unittest.TestCase):

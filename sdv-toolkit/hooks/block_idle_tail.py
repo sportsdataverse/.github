@@ -125,16 +125,49 @@ def literal(node):
     return None
 
 
-def command_of(call):
+def names_in(nodes):
+    """(names of the modules, {name: starter}) as this text imports or defines them. A name
+    it does not explain keeps its usual meaning: an Edit's new text rarely has the imports."""
+    modules, starters = set(MODULES), {name: name for name in STARTERS}
+    ours, others, methods = {}, set(), set()
+    for n in nodes:
+        if isinstance(n, ast.Import):
+            for a in n.names:
+                if a.asname and a.name in (*MODULES, "asyncio.subprocess"):
+                    modules.add(a.asname)
+                elif a.asname:  # import sh as sp
+                    modules.discard(a.asname)
+        elif isinstance(n, ast.ImportFrom):
+            known = not n.level and n.module in (*MODULES, "asyncio.subprocess")
+            for a in n.names:
+                if known and a.name in STARTERS:
+                    ours[a.asname or a.name] = a.name
+                else:
+                    others.add(a.asname or a.name)
+        elif isinstance(n, ast.ClassDef):
+            methods.update(n.body)
+    for n in nodes:  # the text's own `run` is not subprocess.run, unless it calls it
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n not in methods:
+            calls = (c for c in ast.walk(n) if isinstance(c, ast.Call))
+            if not any(command_of(c, modules, starters) for c in calls):
+                others.add(n.name)
+    for name in others:
+        starters.pop(name, None)
+    return modules, {**starters, **ours}
+
+
+def command_of(call, modules, starters):
     """The command node of subprocess.run(...), os.system(...) and the like, else None."""
     f = call.func
     if isinstance(f, ast.Attribute):
-        known = isinstance(f.value, ast.Name) and f.value.id in MODULES
-        name = f.attr if known else ""
+        known = isinstance(f.value, ast.Name) and f.value.id in modules
+        name = f.attr if known and f.attr in STARTERS else None
     else:
-        name = getattr(f, "id", "")
-    if name not in STARTERS:
+        name = starters.get(getattr(f, "id", ""))
+    if name is None:
         return None
+    if name == "create_subprocess_exec":  # (program, *arguments), not one list
+        return ast.List(elts=call.args)
     named = [k.value for k in call.keywords if k.arg in ("args", "cmd", "command")]
     return (call.args + named + [None])[0]
 
@@ -147,8 +180,9 @@ def in_python(text):
             nodes = list(ast.walk(ast.parse(textwrap.dedent(text))))
     except (SyntaxError, ValueError):
         return False
+    modules, starters = names_in(nodes)
     for n in nodes:
-        command = command_of(n) if isinstance(n, ast.Call) else None
+        command = command_of(n, modules, starters) if isinstance(n, ast.Call) else None
         if isinstance(
             command, (ast.List, ast.Tuple)
         ):  # only the word after `bash -c` runs
