@@ -79,9 +79,15 @@ def local(path):
 
 def shared_stash(data, command):
     if "stash" in command:
+        import subprocess
+
         import block_shared_stash
 
-        return block_shared_stash.check(data)
+        try:
+            return block_shared_stash.check(data)
+        except subprocess.TimeoutExpired as e:
+            _git_failed.append(e.cmd)  # the notes would wait for git again
+            raise
 
 
 def idle_tail(data, command):
