@@ -1,8 +1,8 @@
 # SportsDataverse ecosystem status
 
-_82 public repos · generated 2026-12-28T20:14Z by `.github/workflows/ecosystem-status.yml` · machine-readable twins: `ecosystem.json`, `summary.json` · badges: `badges/`._
+_82 public repos · generated 2026-12-29T17:28Z by `.github/workflows/ecosystem-status.yml` · machine-readable twins: `ecosystem.json`, `summary.json` · badges: `badges/`._
 
-**Coverage:** 14/17 producers in season · 6 stale tags · 0 empty tags · 7 behind the season · 0 cron gaps · 0 with no public cron · 10 publishing partly or fully off GitHub (not checked) · 0 cron windows unknown · 45 harness findings · 2 new, 0 cleared since the last run · droplet (sdv-orch 2026-12-28): 0 rollover gaps · 0 inactive in season · 0 droplet cron gaps · 0 unknown · not checked: repository_dispatch chains, droplet crons for sdv-reference-data, season rollover for nba_stats, nhl_pregame, warehouse, wnba_stats
+**Coverage:** 14/17 producers in season · 5 stale tags · 0 empty tags · 7 behind the season · 0 cron gaps · 0 with no public cron · 10 publishing partly or fully off GitHub (not checked) · 0 cron windows unknown · 25 harness findings · 3 new, 2 cleared since the last run · droplet (sdv-orch 2026-12-29): 0 rollover gaps · 1 inactive in season · 0 droplet cron gaps · 0 unknown · not checked: repository_dispatch chains, droplet crons for sdv-reference-data, season rollover for nba_stats, nhl_pregame, warehouse, wnba_stats
 
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
@@ -27,597 +27,597 @@ _82 public repos · generated 2026-12-28T20:14Z by `.github/workflows/ecosystem-
 
 | tag | producer | state | assets | newest asset | age (d) | window (d) | first season | through season | current season |
 |---|---|---|---|---|---|---|---|---|---|
-| ncaa_mbb_rapm_within_team | ncaa-mbb-hoops-data | stale | 55 | 2026-08-24T02:01 | 126.8 | 14 | 2010 | 2026 | **no** |
-| ncaa_wbb_rapm_within_team | ncaa-wbb-hoops-data | stale | 55 | 2026-08-24T02:04 | 126.8 | 14 | 2010 | 2026 | **no** |
-| cfb_team_info | cfbfastR-cfb-data | unwatched | 52 | 2026-08-27T11:01 | 123.4 |  | 2001 | 2026 |  |
-| espn_cfb_teams | cfbfastR-cfb-data | unwatched | 78 | 2026-08-27T11:09 | 123.4 |  | 2001 | 2026 |  |
-| nfl_4th_down_models | nfl-data | unwatched | 6 | 2026-09-02T18:28 | 117.1 |  |  |  |  |
-| phf_player_boxscores |  | unwatched | 10 | 2026-09-02T18:29 | 117.1 |  | 2016 | 2023 |  |
-| phf_schedules |  | unwatched | 10 | 2026-09-02T18:29 | 117.1 |  | 2016 | 2023 |  |
-| phf_team_boxscores |  | unwatched | 10 | 2026-09-02T18:29 | 117.1 |  | 2016 | 2023 |  |
-| wnba_stats_draft | wehoop-wnba-stats-data | idle | 95 | 2026-10-11T13:12 | 78.3 | 7 | 1997 | 2026 | yes |
-| wnba_stats_standings | wehoop-wnba-stats-data | idle | 8 | 2026-10-11T13:14 | 78.3 | 7 | 2026 | 2026 | yes |
-| nfl_ngs_teams | nfl-ngs-data | unwatched | 33 | 2026-10-12T06:52 | 77.6 |  | 2013 | 2026 |  |
-| nba_stats_draft_combine | hoopR-nba-stats-data | unwatched | 137 | 2026-10-18T14:16 | 71.2 |  | 2001 | 2027 |  |
-| ncaa_mfb_teams | ncaa-mfb-football-data | unwatched | 46 | 2026-10-27T17:13 | 62.1 |  | 2013 | 2026 |  |
-| ncaa_mfb_rosters | ncaa-mfb-football-data | stale | 46 | 2026-10-27T17:13 | 62.1 | 12 | 2013 | 2026 | yes |
-| mlb_schedules | baseballr-data | idle | 121 | 2026-10-29T12:35 | 60.3 | 7 | 1988 | 2026 | yes |
-| ncaa_whockey_groups |  | unwatched | 66 | 2026-11-03T00:16 | 55.8 |  | 1999 | 2027 |  |
-| mlb_groups | sdv-reference-data | unwatched | 263 | 2026-11-03T11:20 | 55.4 |  | 1950 | 2026 |  |
-| nba_stats_draft | hoopR-nba-stats-data | unwatched | 95 | 2026-11-08T14:06 | 50.3 |  | 1997 | 2027 |  |
-| mlb_statcast | baseballr-data | idle | 40 | 2026-11-09T13:37 | 49.3 | 7 | 2015 | 2026 | yes |
-| espn_wnba_standings | wehoop-wnba-data | idle | 80 | 2026-11-13T10:19 | 45.4 | 7 | 2002 | 2026 | yes |
-| espn_wnba_player_core | wehoop-wnba-data | idle | 79 | 2026-11-13T13:16 | 45.3 | 7 | 2002 | 2026 | yes |
-| wnba_stats_matchups | wehoop-wnba-stats-data | idle | 45 | 2026-11-21T06:29 | 37.6 | 7 | 2023 | 2026 | yes |
-| ncaa_softball_crosswalk |  | unwatched | 5 | 2026-11-25T19:57 | 33.0 |  |  |  |  |
-| soccer_transfermarkt |  | unwatched | 11 | 2026-11-27T05:07 | 31.6 |  |  |  |  |
-| nhl_groups | sdv-reference-data | unwatched | 229 | 2026-11-30T14:37 | 28.2 |  | 1950 | 2027 |  |
-| espn_wnba_player_season_stats | wehoop-wnba-data | idle | 95 | 2026-11-30T19:55 | 28.0 | 7 | 1997 | 2026 | yes |
-| cfb_recruits | cfbfastR-cfb-data | stale | 27 | 2026-12-02T16:41 | 26.1 | 12 | 2002 | 2026 | yes |
-| ncaa_baseball_rosters | baseballr-data | idle | 52 | 2026-12-05T02:12 | 23.8 | 7 | 2011 | 2026 | yes |
-| ncaa_baseball_teams | baseballr-data | idle | 52 | 2026-12-05T02:14 | 23.8 | 7 | 2011 | 2026 | yes |
-| ncaa_baseball_situational_stats | baseballr-data | idle | 49 | 2026-12-05T02:30 | 23.7 | 7 | 2012 | 2026 | yes |
-| ncaa_baseball_player_stats | baseballr-data | idle | 49 | 2026-12-05T02:38 | 23.7 | 7 | 2012 | 2026 | yes |
-| ncaa_baseball_team_stats | baseballr-data | idle | 49 | 2026-12-05T02:52 | 23.7 | 7 | 2012 | 2026 | yes |
-| ncaa_baseball_linescore | baseballr-data | idle | 49 | 2026-12-05T02:57 | 23.7 | 7 | 2012 | 2026 | yes |
-| ncaa_baseball_schedules | baseballr-data | idle | 64 | 2026-12-05T03:00 | 23.7 | 7 | 2011 | 2026 | yes |
-| espn_nba_pbp_pre_order_2026-12 | hoopR-nba-data | snapshot | 82 | 2026-12-05T15:29 | 23.2 |  | 2002 | 2027 |  |
-| espn_wnba_pbp_pre_order_2026-12 | wehoop-wnba-data | snapshot | 79 | 2026-12-05T15:45 | 23.2 |  | 2002 | 2026 |  |
-| espn_mens_college_basketball_pbp_pre_order_2026-12 | hoopR-mbb-data | snapshot | 73 | 2026-12-05T18:44 | 23.1 |  | 2003 | 2027 |  |
-| espn_womens_college_basketball_pbp_pre_order_2026-12 | wehoop-wbb-data | snapshot | 76 | 2026-12-05T20:46 | 23.0 |  | 2004 | 2027 |  |
-| nba_stats_pbp_pre_order_2026-12 | hoopR-nba-stats-data | snapshot | 94 | 2026-12-05T21:11 | 23.0 |  | 1997 | 2027 |  |
-| wnba_stats_pbp_pre_order_2026-12 | wehoop-wnba-stats-data | snapshot | 99 | 2026-12-05T21:21 | 23.0 |  | 1997 | 2026 |  |
-| nba_stats_possessions_pre_order_2026-12 | hoopR-nba-stats-data | snapshot | 94 | 2026-12-05T21:34 | 22.9 |  | 1997 | 2027 |  |
-| wnba_stats_possessions_pre_order_2026-12 | wehoop-wnba-stats-data | snapshot | 91 | 2026-12-05T21:38 | 22.9 |  | 1997 | 2026 |  |
-| nba_stats_lineups_pre_order_2026-12 | hoopR-nba-stats-data | snapshot | 64 | 2026-12-05T21:47 | 22.9 |  | 2008 | 2027 |  |
-| wnba_stats_lineups_pre_order_2026-12 | wehoop-wnba-stats-data | snapshot | 8 | 2026-12-05T21:47 | 22.9 |  | 2026 | 2026 |  |
-| nba_stats_game_lineups_pre_order_2026-12 | hoopR-nba-stats-data | snapshot | 94 | 2026-12-05T21:53 | 22.9 |  | 1997 | 2027 |  |
-| wnba_stats_game_lineups_pre_order_2026-12 | wehoop-wnba-stats-data | snapshot | 91 | 2026-12-05T21:56 | 22.9 |  | 1997 | 2026 |  |
-| wnba_crosswalk | wehoop-wnba-data | idle | 232 | 2026-12-06T17:23 | 22.1 | 7 | 2002 | 2026 | yes |
-| wnba_stats_gravity | wehoop-wnba-stats-data | idle | 9 | 2026-12-07T18:49 | 21.1 | 7 | 2025 | 2026 | yes |
-| wnba_stats_shot_quality | wehoop-wnba-stats-data | idle | 9 | 2026-12-07T18:49 | 21.1 | 7 | 2025 | 2026 | yes |
-| cfb_fpi_weekly | cfbfastR-cfb-data | stale | 70 | 2026-12-08T03:16 | 20.7 | 12 | 2005 | 2026 | yes |
-| mlb_hitting_models | baseballr-data | idle | 182 | 2026-12-12T02:46 | 16.7 | 7 | 2015 | 2026 | yes |
-| mlb_pitching_models | baseballr-data | idle | 221 | 2026-12-12T02:51 | 16.7 | 7 | 2015 | 2026 | yes |
-| wnba_shot_value | wehoop-wnba-stats-data | idle | 183 | 2026-12-13T22:11 | 14.9 | 7 | 1997 | 2026 | yes |
-| wnba_playtype_impact | wehoop-wnba-stats-data | idle | 15 | 2026-12-13T22:11 | 14.9 | 7 | 2023 | 2026 | yes |
-| cfb_player_war | cfbfastR-cfb-data | stale | 77 | 2026-12-15T02:43 | 13.7 | 12 | 2004 | 2026 | yes |
-| cfb_model_artifacts | cfbfastR-cfb-data | unwatched | 38 | 2026-12-15T16:15 | 13.2 |  |  |  |  |
-| mlb_savant_swing_path | baseballr-data | idle | 16 | 2026-12-16T02:40 | 12.7 | 7 | 2023 | 2026 | yes |
-| mlb_savant_active_spin | baseballr-data | idle | 34 | 2026-12-16T02:47 | 12.7 | 7 | 2017 | 2026 | yes |
-| mlb_savant_arm_angles | baseballr-data | idle | 25 | 2026-12-16T02:50 | 12.7 | 7 | 2020 | 2026 | yes |
-| mlb_savant_arm_strength | baseballr-data | idle | 25 | 2026-12-16T02:51 | 12.7 | 7 | 2020 | 2026 | yes |
-| mlb_savant_baserunning | baseballr-data | idle | 37 | 2026-12-16T02:54 | 12.7 | 7 | 2016 | 2026 | yes |
-| mlb_savant_baserunning_run_value | baseballr-data | idle | 37 | 2026-12-16T02:56 | 12.7 | 7 | 2016 | 2026 | yes |
-| mlb_savant_basestealing_run_value | baseballr-data | idle | 37 | 2026-12-16T02:59 | 12.7 | 7 | 2016 | 2026 | yes |
-| mlb_savant_bat_tracking | baseballr-data | idle | 16 | 2026-12-16T03:02 | 12.7 | 7 | 2023 | 2026 | yes |
-| mlb_savant_batted_ball | baseballr-data | idle | 40 | 2026-12-16T03:09 | 12.7 | 7 | 2015 | 2026 | yes |
-| mlb_savant_catch_probability | baseballr-data | idle | 37 | 2026-12-16T03:12 | 12.7 | 7 | 2016 | 2026 | yes |
-| mlb_savant_catcher_blocking | baseballr-data | idle | 31 | 2026-12-16T03:14 | 12.7 | 7 | 2018 | 2026 | yes |
-| mlb_savant_catcher_framing | baseballr-data | idle | 31 | 2026-12-16T03:16 | 12.7 | 7 | 2018 | 2026 | yes |
-| mlb_savant_catcher_stance | baseballr-data | idle | 25 | 2026-12-16T03:19 | 12.7 | 7 | 2020 | 2026 | yes |
-| mlb_savant_catcher_throwing | baseballr-data | idle | 37 | 2026-12-16T03:47 | 12.7 | 7 | 2016 | 2026 | yes |
-| mlb_savant_exit_velocity_barrels | baseballr-data | idle | 40 | 2026-12-16T03:49 | 12.7 | 7 | 2015 | 2026 | yes |
-| mlb_savant_expected_stats | baseballr-data | idle | 40 | 2026-12-16T03:51 | 12.7 | 7 | 2015 | 2026 | yes |
-| mlb_savant_fielding_run_value | baseballr-data | idle | 37 | 2026-12-16T03:53 | 12.7 | 7 | 2016 | 2026 | yes |
-| mlb_savant_home_runs | baseballr-data | idle | 28 | 2026-12-16T03:54 | 12.7 | 7 | 2019 | 2026 | yes |
-| mlb_savant_outfield_directional_oaa | baseballr-data | idle | 37 | 2026-12-16T03:56 | 12.7 | 7 | 2016 | 2026 | yes |
-| mlb_savant_outfield_jump | baseballr-data | idle | 37 | 2026-12-16T03:57 | 12.7 | 7 | 2016 | 2026 | yes |
-| mlb_savant_outs_above_average | baseballr-data | idle | 37 | 2026-12-16T03:58 | 12.7 | 7 | 2016 | 2026 | yes |
-| mlb_savant_park_factors | baseballr-data | idle | 40 | 2026-12-16T04:00 | 12.7 | 7 | 2015 | 2026 | yes |
-| mlb_savant_percentile_rankings | baseballr-data | idle | 40 | 2026-12-16T04:02 | 12.7 | 7 | 2015 | 2026 | yes |
-| mlb_savant_pitch_arsenal_stats | baseballr-data | idle | 28 | 2026-12-16T04:03 | 12.7 | 7 | 2019 | 2026 | yes |
-| mlb_savant_pitch_arsenals | baseballr-data | idle | 61 | 2026-12-16T04:07 | 12.7 | 7 | 2008 | 2026 | yes |
-| mlb_savant_pitch_movement | baseballr-data | idle | 34 | 2026-12-16T04:09 | 12.7 | 7 | 2017 | 2026 | yes |
-| mlb_savant_pitch_tempo | baseballr-data | idle | 55 | 2026-12-16T04:11 | 12.7 | 7 | 2010 | 2026 | yes |
-| mlb_savant_pitcher_running_game | baseballr-data | idle | 37 | 2026-12-16T04:13 | 12.7 | 7 | 2016 | 2026 | yes |
-| mlb_savant_poptime | baseballr-data | idle | 40 | 2026-12-16T04:15 | 12.7 | 7 | 2015 | 2026 | yes |
-| mlb_savant_running_splits | baseballr-data | idle | 40 | 2026-12-16T04:17 | 12.7 | 7 | 2015 | 2026 | yes |
-| mlb_savant_spin_direction | baseballr-data | idle | 25 | 2026-12-16T04:18 | 12.7 | 7 | 2020 | 2026 | yes |
-| mlb_savant_sprint_speed | baseballr-data | idle | 40 | 2026-12-16T04:20 | 12.7 | 7 | 2015 | 2026 | yes |
-| mlb_savant_swing_take | baseballr-data | idle | 61 | 2026-12-16T04:48 | 12.6 | 7 | 2008 | 2026 | yes |
-| mlb_savant_swing_timing | baseballr-data | idle | 16 | 2026-12-16T04:49 | 12.6 | 7 | 2023 | 2026 | yes |
-| mlb_savant_timer_infractions | baseballr-data | idle | 16 | 2026-12-16T04:50 | 12.6 | 7 | 2023 | 2026 | yes |
-| mlb_savant_year_to_year | baseballr-data | idle | 31 | 2026-12-16T04:52 | 12.6 | 7 | 2017 | 2025 | **no** |
-| wnba_stats_team_strength | wehoop-wnba-stats-data | idle | 93 | 2026-12-16T15:42 | 12.2 | 7 | 1997 | 2026 | yes |
-| espn_wbb_event_odds |  | unwatched | 3 | 2026-12-16T16:38 | 12.2 |  | 2027 | 2027 |  |
-| cfb_team_portal | cfbfastR-cfb-data | fresh | 14 | 2026-12-20T09:45 | 8.4 | 12 | 2015 | 2026 | yes |
-| cfb_groups | sdv-reference-data | unwatched | 329 | 2026-12-22T02:18 | 6.7 |  | 1950 | 2026 |  |
-| mbb_groups | sdv-reference-data | unwatched | 67 | 2026-12-22T02:18 | 6.7 |  | 2002 | 2027 |  |
-| nba_groups | sdv-reference-data | unwatched | 129 | 2026-12-22T02:18 | 6.7 |  | 1971 | 2027 |  |
-| ncaa_mhockey_groups |  | unwatched | 66 | 2026-12-22T02:18 | 6.7 |  | 1999 | 2027 |  |
-| ncaa_softball_groups | sdv-reference-data | unwatched | 98 | 2026-12-22T02:18 | 6.7 |  | 1982 | 2026 |  |
-| nfl_groups | sdv-reference-data | unwatched | 129 | 2026-12-22T02:19 | 6.7 |  | 1970 | 2026 |  |
-| wbb_groups | sdv-reference-data | unwatched | 67 | 2026-12-22T02:19 | 6.7 |  | 2002 | 2027 |  |
-| wnba_groups | sdv-reference-data | unwatched | 75 | 2026-12-22T02:19 | 6.7 |  | 1997 | 2026 |  |
-| ncaa_baseball_groups | sdv-reference-data | unwatched | 42 | 2026-12-22T02:19 | 6.7 |  | 2010 | 2026 |  |
-| mlb_runners | baseballr-data | idle | 121 | 2026-12-22T04:52 | 6.6 | 7 | 1988 | 2026 | yes |
-| mlb_officials | baseballr-data | idle | 121 | 2026-12-22T04:52 | 6.6 | 7 | 1988 | 2026 | yes |
-| cfb_recruiting_proj | cfbfastR-cfb-data | fresh | 16 | 2026-12-22T05:36 | 6.6 | 12 | 2016 | 2026 | yes |
-| source_mlb_stats_api_pbp |  | unwatched | 40 | 2026-12-22T12:46 | 6.3 |  | 1988 | 2026 |  |
-| ncaa_baseball_crosswalk | baseballr-data | idle | 5 | 2026-12-22T19:46 | 6.0 | 7 |  |  |  |
-| phf_pbp |  | unwatched | 7 | 2026-12-23T05:30 | 5.6 |  | 2016 | 2023 |  |
-| espn_nba_draft | hoopR-nba-data | unwatched | 77 | 2026-12-23T05:52 | 5.6 |  | 2003 | 2026 |  |
-| espn_wnba_draft | wehoop-wnba-data | idle | 32 | 2026-12-23T06:16 | 5.6 | 7 | 2018 | 2026 | yes |
-| wnba_stats_game_rosters | wehoop-wnba-stats-data | idle | 95 | 2026-12-23T07:38 | 5.5 | 7 | 1997 | 2026 | yes |
-| wnba_stats_lineups | wehoop-wnba-stats-data | idle | 8 | 2026-12-23T07:38 | 5.5 | 7 | 2026 | 2026 | yes |
-| wnba_stats_officials | wehoop-wnba-stats-data | idle | 74 | 2026-12-23T07:39 | 5.5 | 7 | 2004 | 2026 | yes |
-| wnba_stats_player_boxscores | wehoop-wnba-stats-data | idle | 8 | 2026-12-23T07:39 | 5.5 | 7 | 2026 | 2026 | yes |
-| wnba_stats_player_game_logs | wehoop-wnba-stats-data | idle | 95 | 2026-12-23T07:39 | 5.5 | 7 | 1997 | 2026 | yes |
-| wnba_stats_player_season_stats | wehoop-wnba-stats-data | idle | 8 | 2026-12-23T07:39 | 5.5 | 7 | 2026 | 2026 | yes |
-| wnba_stats_rolling_windows | wehoop-wnba-stats-data | idle | 93 | 2026-12-23T07:40 | 5.5 | 7 | 1997 | 2026 | yes |
-| wnba_stats_shots | wehoop-wnba-stats-data | idle | 95 | 2026-12-23T07:40 | 5.5 | 7 | 1997 | 2026 | yes |
-| wnba_stats_team_boxscores | wehoop-wnba-stats-data | idle | 8 | 2026-12-23T07:40 | 5.5 | 7 | 2026 | 2026 | yes |
-| wnba_stats_team_season_stats | wehoop-wnba-stats-data | idle | 8 | 2026-12-23T07:41 | 5.5 | 7 | 2026 | 2026 | yes |
-| espn_wnba_schedules | wehoop-wnba-data | idle | 100 | 2026-12-23T07:57 | 5.5 | 7 | 1997 | 2026 | yes |
-| espn_wnba_team_season_stats | wehoop-wnba-data | idle | 95 | 2026-12-23T07:58 | 5.5 | 7 | 1997 | 2026 | yes |
-| espn_wnba_game_rosters | wehoop-wnba-data | idle | 80 | 2026-12-23T07:58 | 5.5 | 7 | 2002 | 2026 | yes |
-| espn_wnba_officials | wehoop-wnba-data | idle | 77 | 2026-12-23T07:59 | 5.5 | 7 | 2003 | 2026 | yes |
-| espn_wnba_percentiles | wehoop-wnba-data | idle | 73 | 2026-12-23T07:59 | 5.5 | 7 | 2004 | 2026 | yes |
-| source_espn_wnba_pbp |  | unwatched | 27 | 2026-12-23T20:10 | 5.0 |  | 2002 | 2026 |  |
-| source_wnba_stats_pbp |  | unwatched | 32 | 2026-12-23T20:10 | 5.0 |  | 1997 | 2026 |  |
-| wnba_stats_metric_curves | wehoop-wnba-stats-data | idle | 93 | 2026-12-24T00:42 | 4.8 | 7 | 1997 | 2026 | yes |
-| ncaa_baseball_player_batting_from_pbp | baseballr-data | idle | 34 | 2026-12-24T00:43 | 4.8 | 7 | 2013 | 2023 | **no** |
-| ncaa_baseball_pbp | baseballr-data | idle | 56 | 2026-12-24T00:58 | 4.8 | 7 | 2012 | 2026 | yes |
-| wnba_stats_leaguedash | wehoop-wnba-stats-data | idle | 771 | 2026-12-24T04:49 | 4.6 | 7 | 1997 | 2026 | yes |
-| soccer_world_cup |  | unwatched | 14 | 2026-12-24T05:01 | 4.6 |  |  |  |  |
-| mlb_retrosheet | baseballr-data | idle | 707 | 2026-12-24T07:25 | 4.5 | 7 | 1950 | 2026 | yes |
-| mlb_lahman | baseballr-data | idle | 33 | 2026-12-24T08:49 | 4.5 | 7 |  |  |  |
-| mlb_pbp | baseballr-data | idle | 121 | 2026-12-24T19:08 | 4.0 | 7 | 1988 | 2026 | yes |
-| ncaa_tournament_games |  | unwatched | 5 | 2026-12-25T03:53 | 3.7 |  |  |  |  |
-| nba_best_stretches | hoopR-nba-stats-data | fresh | 6 | 2026-12-25T10:55 | 3.4 | 8 |  |  |  |
-| espn_mens_college_basketball_player_core | hoopR-mbb-data | fresh | 79 | 2026-12-25T12:42 | 3.3 | 7 | 2003 | 2027 | yes |
-| espn_mens_college_basketball_percentiles | hoopR-mbb-data | fresh | 73 | 2026-12-25T13:09 | 3.3 | 7 | 2005 | 2027 | yes |
-| mlb_fielding_models | baseballr-data | idle | 293 | 2026-12-25T18:20 | 3.1 | 7 | 2015 | 2026 | yes |
-| cfb_poll_analytics | cfbfastR-cfb-data | fresh | 73 | 2026-12-25T19:33 | 3.0 | 12 | 2004 | 2026 | yes |
-| cfb_poll_week_summary | cfbfastR-cfb-data | fresh | 73 | 2026-12-25T19:33 | 3.0 | 12 | 2004 | 2026 | yes |
-| ncaa_mbb_team_ids | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-26T00:48 | 2.8 | 14 | 2010 | 2027 | yes |
-| ncaa_mbb_team_rosters | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-26T00:48 | 2.8 | 14 | 2010 | 2027 | yes |
-| venues |  | unwatched | 2 | 2026-12-26T03:01 | 2.7 |  |  |  |  |
-| ncaa_wbb_team_ids | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-26T04:34 | 2.7 | 14 | 2010 | 2027 | yes |
-| ncaa_wbb_team_rosters | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-26T04:35 | 2.7 | 14 | 2010 | 2027 | yes |
-| wnba_player_impact | wehoop-wnba-stats-data | idle | 186 | 2026-12-26T05:26 | 2.6 | 7 | 1997 | 2026 | yes |
-| nba_college_to_pro | hoopR-nba-stats-data | fresh | 9 | 2026-12-26T05:29 | 2.6 | 8 |  |  |  |
-| espn_wnba_official_seasons | wehoop-wnba-data | idle | 45 | 2026-12-26T05:45 | 2.6 | 7 | 2013 | 2026 | yes |
-| espn_mens_college_basketball_official_seasons | hoopR-mbb-data | fresh | 66 | 2026-12-26T05:48 | 2.6 | 7 | 2005 | 2027 | yes |
-| espn_wnba_game_team_splits | wehoop-wnba-data | idle | 63 | 2026-12-26T05:59 | 2.6 | 7 | 2007 | 2026 | yes |
-| espn_wnba_game_player_splits | wehoop-wnba-data | idle | 63 | 2026-12-26T06:01 | 2.6 | 7 | 2007 | 2026 | yes |
-| espn_mens_college_basketball_game_team_splits | hoopR-mbb-data | fresh | 54 | 2026-12-26T07:04 | 2.5 | 7 | 2011 | 2027 | yes |
-| espn_mens_college_basketball_game_player_splits | hoopR-mbb-data | fresh | 54 | 2026-12-26T07:08 | 2.5 | 7 | 2011 | 2027 | yes |
-| ncaa_baseball_games | baseballr-data | idle | 49 | 2026-12-26T08:00 | 2.5 | 7 | 2012 | 2026 | yes |
-| nba_timeout_habits | hoopR-nba-stats-data | fresh | 9 | 2026-12-26T10:30 | 2.4 | 8 |  |  |  |
-| pwhl_shootout | fastRhockey-pwhl-data | fresh | 7 | 2026-12-26T17:21 | 2.1 | 10 | 2026 | 2026 | **no** |
-| espn_womens_college_basketball_official_seasons | wehoop-wbb-data | fresh | 27 | 2026-12-26T20:25 | 2.0 | 7 | 2020 | 2027 | yes |
-| espn_womens_college_basketball_game_team_splits | wehoop-wbb-data | fresh | 48 | 2026-12-26T20:28 | 2.0 | 7 | 2012 | 2027 | yes |
-| espn_womens_college_basketball_game_player_splits | wehoop-wbb-data | fresh | 48 | 2026-12-26T20:29 | 2.0 | 7 | 2012 | 2027 | yes |
-| mlb_parks | sdv-reference-data | unwatched | 4 | 2026-12-27T01:27 | 1.8 |  |  |  |  |
-| nfl_model_artifacts | nfl-data | unwatched | 31 | 2026-12-27T03:38 | 1.7 |  |  |  |  |
-| nfl_ratings_weekly | nfl-data | fresh | 32 | 2026-12-27T04:56 | 1.6 | 10 | 1999 | 2026 | yes |
-| nfl_player_war | nfl-data | fresh | 68 | 2026-12-27T05:22 | 1.6 | 10 | 2006 | 2026 | yes |
-| nhl_game_predictions | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:16 | 1.6 | 8 | 2010 | 2027 | yes |
-| wnba_stats_pbp | wehoop-wnba-stats-data | idle | 96 | 2026-12-27T06:19 | 1.6 | 7 | 1997 | 2026 | yes |
-| nhl_player_props | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:19 | 1.6 | 8 | 2010 | 2027 | yes |
-| wnba_stats_possessions | wehoop-wnba-stats-data | idle | 91 | 2026-12-27T06:19 | 1.6 | 7 | 1997 | 2026 | yes |
-| wnba_stats_game_lineups | wehoop-wnba-stats-data | idle | 91 | 2026-12-27T06:19 | 1.6 | 7 | 1997 | 2026 | yes |
-| nhl_score_distribution | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:21 | 1.6 | 8 | 2010 | 2027 | yes |
-| nhl_team_ratings | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:23 | 1.6 | 8 | 2010 | 2027 | yes |
-| nhl_total_goals_distribution | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:25 | 1.6 | 8 | 2010 | 2027 | yes |
-| mlb_pitches | baseballr-data | idle | 121 | 2026-12-27T06:29 | 1.6 | 7 | 1988 | 2026 | yes |
-| nhl_goalie_gsax | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:41 | 1.6 | 8 | 2010 | 2027 | yes |
-| nhl_skater_rapm | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:43 | 1.6 | 8 | 2010 | 2027 | yes |
-| nhl_skater_war | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:45 | 1.6 | 8 | 2010 | 2027 | yes |
-| nhl_special_teams_value | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:45 | 1.6 | 8 | 2010 | 2027 | yes |
-| nhl_unit_ratings | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:47 | 1.6 | 8 | 2010 | 2027 | yes |
-| wnba_game_stints | wehoop-wnba-stats-data | idle | 93 | 2026-12-27T07:40 | 1.5 | 7 | 1997 | 2026 | yes |
-| wnba_game_units | wehoop-wnba-stats-data | idle | 63 | 2026-12-27T07:44 | 1.5 | 7 | 1997 | 2026 | yes |
-| wnba_game_on_off | wehoop-wnba-stats-data | idle | 93 | 2026-12-27T07:47 | 1.5 | 7 | 1997 | 2026 | yes |
-| mlb_game_state | baseballr-data | idle | 149 | 2026-12-27T08:00 | 1.5 | 7 | 2015 | 2026 | yes |
-| nhl_shootout | fastRhockey-nhl-data | fresh | 58 | 2026-12-27T08:09 | 1.5 | 8 | 2010 | 2027 | yes |
-| wnba_current_impact | wehoop-wnba-stats-data | idle | 62 | 2026-12-27T08:11 | 1.5 | 7 | 2007 | 2026 | yes |
-| espn_cfb_rosters | cfbfastR-cfb-data | fresh | 76 | 2026-12-27T09:22 | 1.5 | 12 | 2004 | 2026 | yes |
-| espn_cfb_team_box | cfbfastR-cfb-data | fresh | 95 | 2026-12-27T09:32 | 1.4 | 12 | 2004 | 2026 | yes |
-| espn_cfb_drives | cfbfastR-cfb-data | fresh | 95 | 2026-12-27T09:32 | 1.4 | 12 | 2004 | 2026 | yes |
-| espn_cfb_player_box | cfbfastR-cfb-data | fresh | 95 | 2026-12-27T09:32 | 1.4 | 12 | 2004 | 2026 | yes |
-| espn_cfb_play_participants | cfbfastR-cfb-data | fresh | 55 | 2026-12-27T09:32 | 1.4 | 12 | 2014 | 2026 | yes |
-| espn_cfb_betting | cfbfastR-cfb-data | fresh | 95 | 2026-12-27T09:33 | 1.4 | 12 | 2004 | 2026 | yes |
-| espn_cfb_schedules | cfbfastR-cfb-data | fresh | 95 | 2026-12-27T09:33 | 1.4 | 12 | 2004 | 2026 | yes |
-| espn_cfb_power_index | cfbfastR-cfb-data | fresh | 81 | 2026-12-27T09:33 | 1.4 | 12 | 2005 | 2026 | yes |
-| espn_cfb_linescores | cfbfastR-cfb-data | fresh | 95 | 2026-12-27T09:34 | 1.4 | 12 | 2004 | 2026 | yes |
-| espn_cfb_game_rosters | cfbfastR-cfb-data | fresh | 95 | 2026-12-27T09:35 | 1.4 | 12 | 2004 | 2026 | yes |
-| cfb_defense_vs_position | cfbfastR-cfb-data | fresh | 43 | 2026-12-27T09:56 | 1.4 | 12 | 2014 | 2026 | yes |
-| espn_cfb_adv_position_group_usage | cfbfastR-cfb-data | fresh | 43 | 2026-12-27T10:05 | 1.4 | 12 | 2014 | 2026 | yes |
-| ncaa_mbb_rapm | ncaa-mbb-hoops-data | fresh | 55 | 2026-12-27T10:05 | 1.4 | 14 | 2011 | 2027 | yes |
-| espn_cfb_adv_tackles | cfbfastR-cfb-data | fresh | 43 | 2026-12-27T10:06 | 1.4 | 12 | 2014 | 2026 | yes |
-| espn_cfb_adv_position_group_tackles | cfbfastR-cfb-data | fresh | 43 | 2026-12-27T10:08 | 1.4 | 12 | 2014 | 2026 | yes |
-| espn_cfb_usage_position_groups | cfbfastR-cfb-data | fresh | 43 | 2026-12-27T10:14 | 1.4 | 12 | 2014 | 2026 | yes |
-| espn_cfb_usage_tackles | cfbfastR-cfb-data | fresh | 43 | 2026-12-27T10:16 | 1.4 | 12 | 2014 | 2026 | yes |
-| espn_cfb_usage_position_group_tackles | cfbfastR-cfb-data | fresh | 43 | 2026-12-27T10:17 | 1.4 | 12 | 2014 | 2026 | yes |
-| ncaa_wbb_rapm | ncaa-wbb-hoops-data | fresh | 55 | 2026-12-27T11:13 | 1.4 | 14 | 2011 | 2027 | yes |
-| cfb_matchup_features | cfbfastR-cfb-data | fresh | 43 | 2026-12-27T12:08 | 1.3 | 12 | 2014 | 2026 | yes |
-| espn_wnba_rosters | wehoop-wnba-data | idle | 80 | 2026-12-27T12:43 | 1.3 | 7 | 2002 | 2026 | yes |
-| source_ncaa_mbb_pbp |  | unwatched | 20 | 2026-12-27T13:05 | 1.3 |  | 2010 | 2027 |  |
-| source_ncaa_wbb_pbp |  | unwatched | 20 | 2026-12-27T13:05 | 1.3 |  | 2010 | 2027 |  |
-| source_ncaa_baseball_pbp |  | unwatched | 17 | 2026-12-27T13:06 | 1.3 |  | 2012 | 2026 |  |
-| nba_stats_game_report_moments | hoopR-nba-stats-data | fresh | 5 | 2026-12-27T14:20 | 1.2 | 8 | 2027 | 2027 | yes |
-| nba_stats_game_report_shots | hoopR-nba-stats-data | fresh | 5 | 2026-12-27T14:21 | 1.2 | 8 | 2027 | 2027 | yes |
-| nba_stats_game_report_spotlights | hoopR-nba-stats-data | fresh | 5 | 2026-12-27T14:21 | 1.2 | 8 | 2027 | 2027 | yes |
-| nba_game_stints | hoopR-nba-stats-data | fresh | 96 | 2026-12-27T17:13 | 1.1 | 8 | 1997 | 2027 | yes |
-| nba_game_units | hoopR-nba-stats-data | fresh | 65 | 2026-12-27T17:13 | 1.1 | 8 | 1997 | 2027 | yes |
-| nba_game_on_off | hoopR-nba-stats-data | fresh | 96 | 2026-12-27T17:14 | 1.1 | 8 | 1997 | 2027 | yes |
-| wnba_stats_schedules | wehoop-wnba-stats-data | idle | 105 | 2026-12-27T17:51 | 1.1 | 7 | 1997 | 2026 | yes |
-| espn_wnba_shots | wehoop-wnba-data | idle | 80 | 2026-12-27T18:01 | 1.1 | 7 | 2002 | 2026 | yes |
-| mbb_head_coaches | hoopR-mbb-data | fresh | 5 | 2026-12-27T18:05 | 1.1 | 7 |  |  |  |
-| wbb_head_coaches | wehoop-wbb-data | fresh | 5 | 2026-12-27T18:06 | 1.1 | 7 |  |  |  |
-| mbb_assistant_coaches | hoopR-mbb-data | fresh | 5 | 2026-12-27T18:07 | 1.1 | 7 |  |  |  |
-| wbb_assistant_coaches | wehoop-wbb-data | fresh | 5 | 2026-12-27T18:07 | 1.1 | 7 |  |  |  |
-| mbb_adjusted_breakdowns | hoopR-mbb-data | fresh | 68 | 2026-12-27T18:10 | 1.1 | 7 | 2005 | 2026 | **no** |
-| wbb_adjusted_breakdowns | wehoop-wbb-data | fresh | 32 | 2026-12-27T18:11 | 1.1 | 7 | 2017 | 2026 | **no** |
-| game_locations |  | unwatched | 191 | 2026-12-27T18:12 | 1.1 |  | 2001 | 2027 |  |
-| mbb_ratings | hoopR-mbb-data | fresh | 27 | 2026-12-27T18:17 | 1.1 | 7 | 2006 | 2027 | yes |
-| mbb_player_value | hoopR-mbb-data | fresh | 28 | 2026-12-27T18:17 | 1.1 | 7 | 2006 | 2027 | yes |
-| mbb_team_adjustment_ledger | hoopR-mbb-data | fresh | 28 | 2026-12-27T18:18 | 1.1 | 7 | 2005 | 2027 | yes |
-| wbb_ratings | wehoop-wbb-data | fresh | 24 | 2026-12-27T18:19 | 1.1 | 7 | 2009 | 2027 | yes |
-| wbb_player_value | wehoop-wbb-data | fresh | 20 | 2026-12-27T18:19 | 1.1 | 7 | 2014 | 2027 | yes |
-| wbb_team_adjustment_ledger | wehoop-wbb-data | fresh | 16 | 2026-12-27T18:19 | 1.1 | 7 | 2017 | 2027 | yes |
-| pwhl_xg_pbp | fastRhockey-pwhl-data | fresh | 17 | 2026-12-27T18:40 | 1.1 | 10 | 2024 | 2027 | yes |
-| source_nba_stats_pbp |  | unwatched | 33 | 2026-12-27T19:07 | 1.0 |  | 1997 | 2027 |  |
-| source_espn_nfl_pbp |  | unwatched | 28 | 2026-12-27T19:07 | 1.0 |  | 2001 | 2026 |  |
-| source_espn_nba_pbp |  | unwatched | 28 | 2026-12-27T19:07 | 1.0 |  | 2002 | 2027 |  |
-| source_pwhl_pbp |  | unwatched | 6 | 2026-12-27T19:08 | 1.0 |  | 2024 | 2027 |  |
-| source_nhl_pbp |  | unwatched | 20 | 2026-12-27T19:08 | 1.0 |  | 2010 | 2027 |  |
-| source_espn_wbb_pbp |  | unwatched | 26 | 2026-12-27T19:08 | 1.0 |  | 2004 | 2027 |  |
-| source_espn_mbb_pbp |  | unwatched | 25 | 2026-12-27T19:09 | 1.0 |  | 2003 | 2027 |  |
-| source_ncaa_mfb_pbp |  | unwatched | 16 | 2026-12-27T19:09 | 1.0 |  | 2013 | 2026 |  |
-| source_nfl_com_pbp |  | unwatched | 30 | 2026-12-27T19:16 | 1.0 |  | 1999 | 2026 |  |
-| source_espn_cfb_pbp |  | unwatched | 28 | 2026-12-27T19:29 | 1.0 |  | 2001 | 2026 |  |
-| nhl_xg_models |  | unwatched | 19 | 2026-12-27T20:11 | 1.0 |  |  |  |  |
-| espn_nba_official_seasons | hoopR-nba-data | fresh | 87 | 2026-12-27T20:59 | 1.0 | 8 | 2000 | 2027 | yes |
-| espn_nba_game_team_splits | hoopR-nba-data | fresh | 63 | 2026-12-27T21:00 | 1.0 | 8 | 2007 | 2027 | yes |
-| espn_nba_game_player_splits | hoopR-nba-data | fresh | 63 | 2026-12-27T21:00 | 1.0 | 8 | 2007 | 2027 | yes |
-| nba_shot_lineups | hoopR-nba-stats-data | fresh | 96 | 2026-12-27T21:00 | 1.0 | 8 | 1997 | 2027 | yes |
-| wnba_shot_lineups | wehoop-wnba-stats-data | idle | 93 | 2026-12-27T21:01 | 1.0 | 7 | 1997 | 2026 | yes |
-| nfl_team_summaries | nfl-data | fresh | 30 | 2026-12-27T23:38 | 0.9 | 10 | 1999 | 2026 | yes |
-| nfl_passing | nfl-data | fresh | 30 | 2026-12-27T23:38 | 0.9 | 10 | 1999 | 2026 | yes |
-| nfl_rushing | nfl-data | fresh | 30 | 2026-12-27T23:38 | 0.9 | 10 | 1999 | 2026 | yes |
-| nfl_receiving | nfl-data | fresh | 30 | 2026-12-27T23:38 | 0.9 | 10 | 1999 | 2026 | yes |
-| nfl_percentiles | nfl-data | fresh | 30 | 2026-12-27T23:38 | 0.9 | 10 | 1999 | 2026 | yes |
-| nfl_player_percentiles | nfl-data | fresh | 30 | 2026-12-27T23:38 | 0.9 | 10 | 1999 | 2026 | yes |
-| nfl_league_averages | nfl-data | fresh | 30 | 2026-12-27T23:39 | 0.9 | 10 | 1999 | 2026 | yes |
-| nfl_team_opponent_splits | nfl-data | fresh | 30 | 2026-12-27T23:39 | 0.9 | 10 | 1999 | 2026 | yes |
-| nfl_team_adjustment_ledger | nfl-data | fresh | 89 | 2026-12-27T23:39 | 0.9 | 10 | 1999 | 2026 | yes |
-| nfl_metric_curves | nfl-data | fresh | 32 | 2026-12-27T23:39 | 0.9 | 10 | 1999 | 2026 | yes |
-| nfl_defense_vs_position | nfl-data | fresh | 32 | 2026-12-27T23:39 | 0.9 | 10 | 1999 | 2026 | yes |
-| nfl_adjusted_breakdowns | nfl-data | fresh | 89 | 2026-12-27T23:40 | 0.9 | 10 | 1999 | 2026 | yes |
-| nfl_special_teams_phase | nfl-data | fresh | 89 | 2026-12-27T23:40 | 0.9 | 10 | 1999 | 2026 | yes |
-| nfl_team_week_profile | nfl-data | fresh | 89 | 2026-12-27T23:40 | 0.9 | 10 | 1999 | 2026 | yes |
-| nfl_model_pbp | nfl-data | fresh | 173 | 2026-12-27T23:41 | 0.9 | 10 | 1999 | 2026 | yes |
-| espn_wnba_player_boxscores | wehoop-wnba-data | idle | 79 | 2026-12-28T00:06 | 0.8 | 7 | 2002 | 2026 | yes |
-| espn_nfl_pbp | nfl-data | fresh | 26 | 2026-12-28T00:30 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_qa | nfl-data | fresh | 51 | 2026-12-28T00:30 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_team_box | nfl-data | fresh | 26 | 2026-12-28T00:30 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_player_box | nfl-data | fresh | 26 | 2026-12-28T00:31 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_adv_team | nfl-data | fresh | 26 | 2026-12-28T00:31 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_adv_passing | nfl-data | fresh | 26 | 2026-12-28T00:31 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_adv_rushing | nfl-data | fresh | 26 | 2026-12-28T00:31 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_adv_receiving | nfl-data | fresh | 26 | 2026-12-28T00:31 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_adv_defensive | nfl-data | fresh | 26 | 2026-12-28T00:31 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_adv_turnover | nfl-data | fresh | 26 | 2026-12-28T00:31 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_adv_drives | nfl-data | fresh | 26 | 2026-12-28T00:31 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_adv_situational | nfl-data | fresh | 26 | 2026-12-28T00:31 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_adv_defensive_players | nfl-data | fresh | 26 | 2026-12-28T00:31 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_adv_specialists | nfl-data | fresh | 26 | 2026-12-28T00:31 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_play_participants | nfl-data | fresh | 14 | 2026-12-28T00:31 | 0.8 | 10 | 2014 | 2026 | yes |
-| espn_nfl_drives | nfl-data | fresh | 26 | 2026-12-28T00:32 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_adv_player_usage | nfl-data | fresh | 26 | 2026-12-28T00:32 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_adv_position_group_usage | nfl-data | fresh | 14 | 2026-12-28T00:32 | 0.8 | 10 | 2014 | 2026 | yes |
-| espn_nfl_adv_tackles | nfl-data | fresh | 14 | 2026-12-28T00:32 | 0.8 | 10 | 2014 | 2026 | yes |
-| espn_nfl_adv_position_group_tackles | nfl-data | fresh | 14 | 2026-12-28T00:32 | 0.8 | 10 | 2014 | 2026 | yes |
-| espn_nfl_adv_team_usage | nfl-data | fresh | 26 | 2026-12-28T00:32 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_adv_drive_scripting | nfl-data | fresh | 26 | 2026-12-28T00:32 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_adv_st_kickers | nfl-data | fresh | 26 | 2026-12-28T00:32 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_adv_st_punters | nfl-data | fresh | 26 | 2026-12-28T00:32 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_adv_st_returners | nfl-data | fresh | 26 | 2026-12-28T00:32 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_adv_st_blocks | nfl-data | fresh | 23 | 2026-12-28T00:32 | 0.8 | 10 | 2005 | 2026 | yes |
-| espn_nfl_adv_st_team | nfl-data | fresh | 26 | 2026-12-28T00:32 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_usage_players | nfl-data | fresh | 26 | 2026-12-28T00:32 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_usage_position_groups | nfl-data | fresh | 14 | 2026-12-28T00:33 | 0.8 | 10 | 2014 | 2026 | yes |
-| espn_nfl_usage_tackles | nfl-data | fresh | 14 | 2026-12-28T00:33 | 0.8 | 10 | 2014 | 2026 | yes |
-| espn_nfl_usage_position_group_tackles | nfl-data | fresh | 14 | 2026-12-28T00:33 | 0.8 | 10 | 2014 | 2026 | yes |
-| espn_nfl_usage_teams | nfl-data | fresh | 26 | 2026-12-28T00:33 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_usage_drive_scripting | nfl-data | fresh | 26 | 2026-12-28T00:33 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_usage_st_kickers | nfl-data | fresh | 26 | 2026-12-28T00:33 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_usage_st_punters | nfl-data | fresh | 26 | 2026-12-28T00:33 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_usage_st_returners | nfl-data | fresh | 26 | 2026-12-28T00:33 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_usage_st_blocks | nfl-data | fresh | 23 | 2026-12-28T00:33 | 0.8 | 10 | 2005 | 2026 | yes |
-| espn_nfl_usage_st_team | nfl-data | fresh | 26 | 2026-12-28T00:33 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_team_tendencies | nfl-data | fresh | 26 | 2026-12-28T00:33 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_coach_tendencies | nfl-data | fresh | 26 | 2026-12-28T00:33 | 0.8 | 10 | 2002 | 2026 | yes |
-| nfl_rolling_windows | nfl-data | fresh | 26 | 2026-12-28T00:33 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_nfl_coach_careers | nfl-data | fresh | 1 | 2026-12-28T00:34 | 0.8 | 10 |  |  |  |
-| nfl_paper_index_games | nfl-data | fresh | 29 | 2026-12-28T00:34 | 0.8 | 10 | 2002 | 2026 | yes |
-| espn_wnba_team_boxscores | wehoop-wnba-data | idle | 76 | 2026-12-28T02:37 | 0.7 | 7 | 2003 | 2026 | yes |
-| ncaa_wbb_blended_rating | ncaa-wbb-hoops-data | fresh | 47 | 2026-12-28T02:59 | 0.7 | 14 | 2013 | 2027 | yes |
-| ncaa_mbb_blended_rating | ncaa-mbb-hoops-data | fresh | 47 | 2026-12-28T03:02 | 0.7 | 14 | 2013 | 2027 | yes |
-| nhl_edge_goalie_season | fastRhockey-nhl-data | fresh | 23 | 2026-12-28T03:32 | 0.7 | 8 | 2022 | 2027 | yes |
-| nhl_edge_skater_season | fastRhockey-nhl-data | fresh | 23 | 2026-12-28T03:32 | 0.7 | 8 | 2022 | 2027 | yes |
-| nhl_edge_skating_value | fastRhockey-nhl-data | fresh | 23 | 2026-12-28T03:32 | 0.7 | 8 | 2022 | 2027 | yes |
-| nhl_edge_team_season | fastRhockey-nhl-data | fresh | 23 | 2026-12-28T03:32 | 0.7 | 8 | 2022 | 2027 | yes |
-| espn_cfb_injuries | cfbfastR-cfb-data | unwatched | 3 | 2026-12-28T06:45 | 0.6 |  | 2026 | 2026 |  |
-| espn_mlb_injuries | cfbfastR-cfb-data | unwatched | 3 | 2026-12-28T06:45 | 0.6 |  | 2026 | 2026 |  |
-| espn_nba_injuries | cfbfastR-cfb-data | unwatched | 3 | 2026-12-28T06:45 | 0.6 |  | 2027 | 2027 |  |
-| espn_nfl_injuries | cfbfastR-cfb-data | unwatched | 3 | 2026-12-28T06:45 | 0.6 |  | 2026 | 2026 |  |
-| espn_nhl_injuries | cfbfastR-cfb-data | unwatched | 4 | 2026-12-28T06:45 | 0.6 |  | 2026 | 2027 |  |
-| espn_wnba_injuries | cfbfastR-cfb-data | unwatched | 3 | 2026-12-28T06:45 | 0.6 |  | 2026 | 2026 |  |
-| espn_mlb_depthcharts | cfbfastR-cfb-data | unwatched | 3 | 2026-12-28T06:49 | 0.6 |  | 2026 | 2026 |  |
-| espn_nba_depthcharts | cfbfastR-cfb-data | unwatched | 3 | 2026-12-28T06:49 | 0.6 |  | 2027 | 2027 |  |
-| espn_nfl_depthcharts | cfbfastR-cfb-data | unwatched | 3 | 2026-12-28T06:49 | 0.6 |  | 2026 | 2026 |  |
-| espn_nhl_depthcharts | cfbfastR-cfb-data | unwatched | 3 | 2026-12-28T06:49 | 0.6 |  | 2027 | 2027 |  |
-| espn_mlb_transactions |  | unwatched | 3 | 2026-12-28T06:49 | 0.6 |  | 2026 | 2026 |  |
-| espn_nba_transactions | hoopR-nba-data | fresh | 3 | 2026-12-28T06:49 | 0.6 | 8 | 2027 | 2027 | yes |
-| espn_nfl_transactions | nfl-data | fresh | 3 | 2026-12-28T06:49 | 0.6 | 10 | 2026 | 2026 | yes |
-| espn_nhl_transactions |  | unwatched | 3 | 2026-12-28T06:50 | 0.6 |  | 2027 | 2027 |  |
-| espn_wnba_transactions | wehoop-wnba-data | idle | 3 | 2026-12-28T06:50 | 0.6 | 7 | 2026 | 2026 | yes |
-| espn_cfb_coaches | cfbfastR-cfb-data | fresh | 3 | 2026-12-28T07:09 | 0.5 | 12 | 2026 | 2026 | yes |
-| espn_mbb_coaches |  | unwatched | 3 | 2026-12-28T07:10 | 0.5 |  | 2027 | 2027 |  |
-| espn_mlb_coaches |  | unwatched | 3 | 2026-12-28T07:10 | 0.5 |  | 2026 | 2026 |  |
-| espn_nba_coaches | hoopR-nba-data | fresh | 3 | 2026-12-28T07:10 | 0.5 | 8 | 2027 | 2027 | yes |
-| espn_nfl_coaches | nfl-data | fresh | 3 | 2026-12-28T07:10 | 0.5 | 10 | 2026 | 2026 | yes |
-| espn_nhl_coaches |  | unwatched | 3 | 2026-12-28T07:10 | 0.5 |  | 2027 | 2027 |  |
-| espn_wbb_coaches |  | unwatched | 3 | 2026-12-28T07:10 | 0.5 |  | 2027 | 2027 |  |
-| espn_wnba_coaches | wehoop-wnba-data | idle | 3 | 2026-12-28T07:10 | 0.5 | 7 | 2026 | 2026 | yes |
-| espn_cfb_futures | cfbfastR-cfb-data | fresh | 3 | 2026-12-28T07:10 | 0.5 | 12 | 2026 | 2026 | yes |
-| espn_mbb_futures |  | unwatched | 3 | 2026-12-28T07:11 | 0.5 |  | 2027 | 2027 |  |
-| espn_mlb_futures |  | unwatched | 3 | 2026-12-28T07:11 | 0.5 |  | 2026 | 2026 |  |
-| espn_nba_futures | hoopR-nba-data | fresh | 3 | 2026-12-28T07:11 | 0.5 | 8 | 2027 | 2027 | yes |
-| espn_nfl_futures | nfl-data | fresh | 3 | 2026-12-28T07:11 | 0.5 | 10 | 2026 | 2026 | yes |
-| espn_nhl_futures |  | unwatched | 3 | 2026-12-28T07:11 | 0.5 |  | 2027 | 2027 |  |
-| espn_wnba_futures | wehoop-wnba-data | idle | 3 | 2026-12-28T07:11 | 0.5 | 7 | 2026 | 2026 | yes |
-| espn_cfb_event_odds | cfbfastR-cfb-data | fresh | 3 | 2026-12-28T07:13 | 0.5 | 12 | 2026 | 2026 | yes |
-| espn_mbb_event_odds |  | unwatched | 3 | 2026-12-28T07:13 | 0.5 |  | 2027 | 2027 |  |
-| espn_nba_event_odds | hoopR-nba-data | fresh | 3 | 2026-12-28T07:13 | 0.5 | 8 | 2027 | 2027 | yes |
-| espn_nfl_event_odds | nfl-data | fresh | 3 | 2026-12-28T07:13 | 0.5 | 10 | 2026 | 2026 | yes |
-| espn_nhl_event_odds |  | unwatched | 3 | 2026-12-28T07:13 | 0.5 |  | 2027 | 2027 |  |
-| espn_mbb_team_power_index |  | unwatched | 22 | 2026-12-28T07:13 | 0.5 |  | 2008 | 2027 |  |
-| espn_nba_team_power_index | hoopR-nba-data | fresh | 12 | 2026-12-28T07:13 | 0.5 | 8 | 2017 | 2027 | yes |
-| espn_nfl_team_power_index | nfl-data | fresh | 14 | 2026-12-28T07:14 | 0.5 | 10 | 2015 | 2026 | yes |
-| espn_wnba_team_power_index | wehoop-wnba-data | idle | 6 | 2026-12-28T07:14 | 0.5 | 7 | 2023 | 2026 | yes |
-| yahoo_nfl_injuries |  | unwatched | 3 | 2026-12-28T07:14 | 0.5 |  | 2026 | 2026 |  |
-| yahoo_nba_odds |  | unwatched | 3 | 2026-12-28T07:14 | 0.5 |  | 2027 | 2027 |  |
-| yahoo_nfl_odds |  | unwatched | 3 | 2026-12-28T07:14 | 0.5 |  | 2026 | 2026 |  |
-| yahoo_nfl_transactions |  | unwatched | 3 | 2026-12-28T07:15 | 0.5 |  | 2026 | 2026 |  |
-| nhl_pbp_full | fastRhockey-nhl-data | fresh | 58 | 2026-12-28T08:06 | 0.5 | 8 | 2010 | 2027 | yes |
-| nhl_skater_boxscores | fastRhockey-nhl-data | fresh | 58 | 2026-12-28T08:06 | 0.5 | 8 | 2010 | 2027 | yes |
-| nhl_goalie_boxscores | fastRhockey-nhl-data | fresh | 58 | 2026-12-28T08:06 | 0.5 | 8 | 2010 | 2027 | yes |
-| nhl_team_boxscores | fastRhockey-nhl-data | fresh | 58 | 2026-12-28T08:06 | 0.5 | 8 | 2010 | 2027 | yes |
-| nhl_game_info | fastRhockey-nhl-data | fresh | 58 | 2026-12-28T08:07 | 0.5 | 8 | 2010 | 2027 | yes |
-| nhl_game_rosters | fastRhockey-nhl-data | fresh | 58 | 2026-12-28T08:07 | 0.5 | 8 | 2010 | 2027 | yes |
-| nhl_shifts | fastRhockey-nhl-data | fresh | 58 | 2026-12-28T08:07 | 0.5 | 8 | 2010 | 2027 | yes |
-| nhl_scoring | fastRhockey-nhl-data | fresh | 58 | 2026-12-28T08:07 | 0.5 | 8 | 2010 | 2027 | yes |
-| nhl_penalties | fastRhockey-nhl-data | fresh | 58 | 2026-12-28T08:08 | 0.5 | 8 | 2010 | 2027 | yes |
-| nhl_scratches | fastRhockey-nhl-data | fresh | 58 | 2026-12-28T08:08 | 0.5 | 8 | 2010 | 2027 | yes |
-| nhl_linescore | fastRhockey-nhl-data | fresh | 58 | 2026-12-28T08:08 | 0.5 | 8 | 2010 | 2027 | yes |
-| nhl_three_stars | fastRhockey-nhl-data | fresh | 58 | 2026-12-28T08:08 | 0.5 | 8 | 2010 | 2027 | yes |
-| nhl_officials | fastRhockey-nhl-data | fresh | 58 | 2026-12-28T08:08 | 0.5 | 8 | 2010 | 2027 | yes |
-| nhl_shots_by_period | fastRhockey-nhl-data | fresh | 58 | 2026-12-28T08:09 | 0.5 | 8 | 2010 | 2027 | yes |
-| nhl_pbp_lite | fastRhockey-nhl-data | fresh | 109 | 2026-12-28T08:09 | 0.5 | 8 | 2010 | 2027 | yes |
-| nhl_player_boxscores | fastRhockey-nhl-data | fresh | 58 | 2026-12-28T08:09 | 0.5 | 8 | 2010 | 2027 | yes |
-| nhl_rosters | fastRhockey-nhl-data | fresh | 58 | 2026-12-28T08:10 | 0.5 | 8 | 2010 | 2027 | yes |
-| nhl_pregame_snapshots | fastRhockey-nhl-data | fresh | 5 | 2026-12-28T08:10 | 0.5 | 8 | 2027 | 2027 | yes |
-| nhl_schedules | fastRhockey-nhl-data | fresh | 64 | 2026-12-28T08:11 | 0.5 | 8 | 2010 | 2027 | yes |
-| ncaa_mfb_pbp | ncaa-mfb-football-data | fresh | 46 | 2026-12-28T08:13 | 0.5 | 12 | 2013 | 2026 | yes |
-| ncaa_mfb_pbp_cfbfastr | ncaa-mfb-football-data | fresh | 46 | 2026-12-28T08:13 | 0.5 | 12 | 2013 | 2026 | yes |
-| ncaa_mfb_team_stats | ncaa-mfb-football-data | fresh | 46 | 2026-12-28T08:14 | 0.5 | 12 | 2013 | 2026 | yes |
-| ncaa_mfb_player_stats | ncaa-mfb-football-data | fresh | 46 | 2026-12-28T08:14 | 0.5 | 12 | 2013 | 2026 | yes |
-| ncaa_mfb_drives | ncaa-mfb-football-data | fresh | 46 | 2026-12-28T08:14 | 0.5 | 12 | 2013 | 2026 | yes |
-| ncaa_mfb_officials | ncaa-mfb-football-data | fresh | 46 | 2026-12-28T08:14 | 0.5 | 12 | 2013 | 2026 | yes |
-| ncaa_mfb_linescore | ncaa-mfb-football-data | fresh | 46 | 2026-12-28T08:15 | 0.5 | 12 | 2013 | 2026 | yes |
-| ncaa_mfb_player_defense | ncaa-mfb-football-data | fresh | 46 | 2026-12-28T08:15 | 0.5 | 12 | 2013 | 2026 | yes |
-| nba_player_impact | hoopR-nba-stats-data | fresh | 192 | 2026-12-28T09:01 | 0.5 | 8 | 1997 | 2027 | yes |
-| cfb_matchup_line | cfbfastR-cfb-data | fresh | 40 | 2026-12-28T10:03 | 0.4 | 12 | 2015 | 2026 | yes |
-| nba_shot_value | hoopR-nba-stats-data | fresh | 189 | 2026-12-28T10:30 | 0.4 | 8 | 1997 | 2027 | yes |
-| nba_tracking_value | hoopR-nba-stats-data | fresh | 45 | 2026-12-28T10:31 | 0.4 | 8 | 2014 | 2027 | yes |
-| nba_playtype | hoopR-nba-stats-data | fresh | 39 | 2026-12-28T10:31 | 0.4 | 8 | 2016 | 2027 | yes |
-| nba_play_context | hoopR-nba-stats-data | fresh | 375 | 2026-12-28T10:34 | 0.4 | 8 | 1997 | 2027 | yes |
-| espn_mens_college_basketball_team_boxscores | hoopR-mbb-data | fresh | 79 | 2026-12-28T11:34 | 0.4 | 7 | 2003 | 2027 | yes |
-| espn_mens_college_basketball_player_boxscores | hoopR-mbb-data | fresh | 79 | 2026-12-28T11:36 | 0.4 | 7 | 2003 | 2027 | yes |
-| espn_mens_college_basketball_schedules | hoopR-mbb-data | fresh | 88 | 2026-12-28T11:56 | 0.3 | 7 | 2002 | 2027 | yes |
-| espn_mens_college_basketball_shots | hoopR-mbb-data | fresh | 74 | 2026-12-28T11:57 | 0.3 | 7 | 2003 | 2027 | yes |
-| espn_mens_college_basketball_player_season_stats | hoopR-mbb-data | fresh | 80 | 2026-12-28T12:17 | 0.3 | 7 | 2003 | 2027 | yes |
-| espn_mens_college_basketball_team_season_stats | hoopR-mbb-data | fresh | 80 | 2026-12-28T12:18 | 0.3 | 7 | 2003 | 2027 | yes |
-| espn_mens_college_basketball_standings | hoopR-mbb-data | fresh | 80 | 2026-12-28T12:19 | 0.3 | 7 | 2003 | 2027 | yes |
-| espn_mens_college_basketball_game_rosters | hoopR-mbb-data | fresh | 83 | 2026-12-28T12:24 | 0.3 | 7 | 2002 | 2027 | yes |
-| espn_mens_college_basketball_rosters | hoopR-mbb-data | fresh | 14 | 2026-12-28T12:25 | 0.3 | 7 | 2025 | 2027 | yes |
-| espn_mens_college_basketball_officials | hoopR-mbb-data | fresh | 77 | 2026-12-28T12:26 | 0.3 | 7 | 2003 | 2027 | yes |
-| espn_nba_player_core | hoopR-nba-data | fresh | 106 | 2026-12-28T12:26 | 0.3 | 8 | 1994 | 2027 | yes |
-| espn_nba_schedules | hoopR-nba-data | fresh | 112 | 2026-12-28T12:27 | 0.3 | 8 | 1994 | 2027 | yes |
-| espn_nba_player_season_stats | hoopR-nba-data | fresh | 107 | 2026-12-28T12:28 | 0.3 | 8 | 1994 | 2027 | yes |
-| espn_nba_team_season_stats | hoopR-nba-data | fresh | 107 | 2026-12-28T12:28 | 0.3 | 8 | 1994 | 2027 | yes |
-| espn_nba_standings | hoopR-nba-data | fresh | 83 | 2026-12-28T12:29 | 0.3 | 8 | 2002 | 2027 | yes |
-| espn_nba_game_rosters | hoopR-nba-data | fresh | 107 | 2026-12-28T12:29 | 0.3 | 8 | 1994 | 2027 | yes |
-| espn_nba_rosters | hoopR-nba-data | fresh | 14 | 2026-12-28T12:30 | 0.3 | 8 | 2025 | 2027 | yes |
-| espn_nba_officials | hoopR-nba-data | fresh | 107 | 2026-12-28T12:30 | 0.3 | 8 | 1994 | 2027 | yes |
-| espn_nba_percentiles | hoopR-nba-data | fresh | 106 | 2026-12-28T12:30 | 0.3 | 8 | 1994 | 2027 | yes |
-| ncaa_mbb_schedule | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-28T12:32 | 0.3 | 14 | 2010 | 2027 | yes |
-| espn_mens_college_basketball_rolling_windows | hoopR-mbb-data | fresh | 70 | 2026-12-28T12:34 | 0.3 | 7 | 2006 | 2027 | yes |
-| ncaa_mbb_rosters | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-28T12:35 | 0.3 | 14 | 2010 | 2027 | yes |
-| ncaa_mbb_pbp | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-28T12:46 | 0.3 | 14 | 2010 | 2027 | yes |
-| ncaa_mbb_player_box | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-28T12:48 | 0.3 | 14 | 2010 | 2027 | yes |
-| ncaa_mbb_team_box | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-28T12:50 | 0.3 | 14 | 2010 | 2027 | yes |
-| ncaa_mbb_lineups | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-28T12:53 | 0.3 | 14 | 2010 | 2027 | yes |
-| nfl_ngs_schedules | nfl-ngs-data | fresh | 41 | 2026-12-28T12:53 | 0.3 | 10 | 2009 | 2026 | yes |
-| nfl_ngs_passing | nfl-ngs-data | fresh | 27 | 2026-12-28T12:54 | 0.3 | 10 | 2016 | 2026 | yes |
-| nfl_ngs_rushing | nfl-ngs-data | fresh | 27 | 2026-12-28T12:54 | 0.3 | 10 | 2016 | 2026 | yes |
-| nfl_ngs_receiving | nfl-ngs-data | fresh | 27 | 2026-12-28T12:54 | 0.3 | 10 | 2016 | 2026 | yes |
-| nfl_ngs_statboard_leaders | nfl-ngs-data | fresh | 27 | 2026-12-28T12:55 | 0.3 | 10 | 2016 | 2026 | yes |
-| nfl_ngs_leaders | nfl-ngs-data | fresh | 27 | 2026-12-28T12:55 | 0.3 | 10 | 2016 | 2026 | yes |
-| nfl_ngs_gamecenter_passers | nfl-ngs-data | fresh | 41 | 2026-12-28T12:56 | 0.3 | 10 | 2009 | 2026 | yes |
-| nfl_ngs_gamecenter_rushers | nfl-ngs-data | fresh | 29 | 2026-12-28T12:56 | 0.3 | 10 | 2015 | 2026 | yes |
-| nfl_ngs_gamecenter_receivers | nfl-ngs-data | fresh | 29 | 2026-12-28T12:56 | 0.3 | 10 | 2015 | 2026 | yes |
-| nfl_ngs_gamecenter_pass_rushers | nfl-ngs-data | fresh | 27 | 2026-12-28T12:56 | 0.3 | 10 | 2016 | 2026 | yes |
-| nfl_ngs_gamecenter_leaders | nfl-ngs-data | fresh | 27 | 2026-12-28T12:57 | 0.3 | 10 | 2016 | 2026 | yes |
-| ncaa_mbb_matchup_stints | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-28T12:57 | 0.3 | 14 | 2010 | 2027 | yes |
-| nfl_ngs_highlights | nfl-ngs-data | fresh | 23 | 2026-12-28T12:57 | 0.3 | 10 | 2018 | 2026 | yes |
-| ncaa_mbb_possessions | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-28T13:00 | 0.3 | 14 | 2010 | 2027 | yes |
-| nfl_ngs_highlight_participation | nfl-ngs-data | fresh | 23 | 2026-12-28T13:01 | 0.3 | 10 | 2018 | 2026 | yes |
-| ncaa_mbb_shots | ncaa-mbb-hoops-data | fresh | 31 | 2026-12-28T13:02 | 0.3 | 14 | 2019 | 2027 | yes |
-| ncaa_mbb_linescore | ncaa-mbb-hoops-data | fresh | 7 | 2026-12-28T13:05 | 0.3 | 14 | 2027 | 2027 | yes |
-| nfl_ngs_highlight_events | nfl-ngs-data | fresh | 23 | 2026-12-28T13:05 | 0.3 | 10 | 2018 | 2026 | yes |
-| nfl_ngs_highlight_tracking | nfl-ngs-data | fresh | 14 | 2026-12-28T13:06 | 0.3 | 10 | 2018 | 2026 | yes |
-| ncaa_mbb_team_stats | ncaa-mbb-hoops-data | fresh | 7 | 2026-12-28T13:07 | 0.3 | 14 | 2027 | 2027 | yes |
-| ncaa_mbb_officials | ncaa-mbb-hoops-data | fresh | 7 | 2026-12-28T13:09 | 0.3 | 14 | 2027 | 2027 | yes |
-| ncaa_wbb_schedule | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-28T13:12 | 0.3 | 14 | 2010 | 2027 | yes |
-| ncaa_wbb_rosters | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-28T13:15 | 0.3 | 14 | 2010 | 2027 | yes |
-| nba_stats_shooting | hoopR-nba-stats-data | fresh | 196 | 2026-12-28T13:17 | 0.3 | 8 | 1997 | 2027 | yes |
-| ncaa_wbb_pbp | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-28T13:26 | 0.3 | 14 | 2010 | 2027 | yes |
-| nba_current_impact | hoopR-nba-stats-data | fresh | 65 | 2026-12-28T13:26 | 0.3 | 8 | 2007 | 2027 | yes |
-| ncaa_wbb_player_box | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-28T13:28 | 0.3 | 14 | 2010 | 2027 | yes |
-| ncaa_wbb_team_box | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-28T13:30 | 0.3 | 14 | 2010 | 2027 | yes |
-| ncaa_wbb_lineups | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-28T13:32 | 0.3 | 14 | 2010 | 2027 | yes |
-| ncaa_wbb_matchup_stints | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-28T13:36 | 0.3 | 14 | 2010 | 2027 | yes |
-| ncaa_wbb_possessions | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-28T13:39 | 0.3 | 14 | 2010 | 2027 | yes |
-| ncaa_wbb_shots | ncaa-wbb-hoops-data | fresh | 31 | 2026-12-28T13:41 | 0.3 | 14 | 2019 | 2027 | yes |
-| ncaa_wbb_linescore | ncaa-wbb-hoops-data | fresh | 7 | 2026-12-28T13:43 | 0.3 | 14 | 2027 | 2027 | yes |
-| ncaa_wbb_team_stats | ncaa-wbb-hoops-data | fresh | 7 | 2026-12-28T13:45 | 0.3 | 14 | 2027 | 2027 | yes |
-| ncaa_wbb_officials | ncaa-wbb-hoops-data | fresh | 7 | 2026-12-28T13:47 | 0.3 | 14 | 2027 | 2027 | yes |
-| ncaa_mbb_metric_curves | ncaa-mbb-hoops-data | fresh | 31 | 2026-12-28T13:50 | 0.3 | 14 | 2019 | 2027 | yes |
-| wnba_stats_coaches | wehoop-wnba-stats-data | idle | 92 | 2026-12-28T14:04 | 0.3 | 7 | 1997 | 2026 | yes |
-| wnba_stats_rosters | wehoop-wnba-stats-data | idle | 95 | 2026-12-28T14:05 | 0.3 | 7 | 1997 | 2026 | yes |
-| nba_stats_coaches | hoopR-nba-stats-data | fresh | 97 | 2026-12-28T14:07 | 0.3 | 8 | 1997 | 2027 | yes |
-| nba_stats_schedules | hoopR-nba-stats-data | fresh | 98 | 2026-12-28T15:18 | 0.2 | 8 | 1997 | 2027 | yes |
-| nba_stats_pbp | hoopR-nba-stats-data | fresh | 94 | 2026-12-28T15:19 | 0.2 | 8 | 1997 | 2027 | yes |
-| nba_stats_possessions | hoopR-nba-stats-data | fresh | 94 | 2026-12-28T15:19 | 0.2 | 8 | 1997 | 2027 | yes |
-| nba_stats_game_lineups | hoopR-nba-stats-data | fresh | 94 | 2026-12-28T15:19 | 0.2 | 8 | 1997 | 2027 | yes |
-| nba_stats_team_strength | hoopR-nba-stats-data | fresh | 95 | 2026-12-28T15:19 | 0.2 | 8 | 1997 | 2027 | yes |
-| nba_stats_leaguedash | hoopR-nba-stats-data | fresh | 871 | 2026-12-28T15:21 | 0.2 | 8 | 1996 | 2027 | yes |
-| nba_stats_synergy | hoopR-nba-stats-data | fresh | 830 | 2026-12-28T15:22 | 0.2 | 8 | 2016 | 2027 | yes |
-| nba_stats_matchups | hoopR-nba-stats-data | fresh | 78 | 2026-12-28T15:23 | 0.2 | 8 | 2018 | 2027 | yes |
-| nba_stats_hustle | hoopR-nba-stats-data | fresh | 94 | 2026-12-28T15:23 | 0.2 | 8 | 2016 | 2027 | yes |
-| ncaa_mfb_schedule | ncaa-mfb-football-data | fresh | 46 | 2026-12-28T15:46 | 0.2 | 12 | 2013 | 2026 | yes |
-| ncaa_mfb_qa | ncaa-mfb-football-data | fresh | 60 | 2026-12-28T15:46 | 0.2 | 12 | 2013 | 2026 | yes |
-| espn_wnba_pbp | wehoop-wnba-data | idle | 79 | 2026-12-28T17:01 | 0.1 | 7 | 2002 | 2026 | yes |
-| espn_mens_college_basketball_pbp | hoopR-mbb-data | fresh | 73 | 2026-12-28T17:01 | 0.1 | 7 | 2003 | 2027 | yes |
-| nba_stats_dunk_scores | hoopR-nba-stats-data | fresh | 11 | 2026-12-28T17:32 | 0.1 | 8 | 2025 | 2027 | yes |
-| nba_stats_game_hustle | hoopR-nba-stats-data | fresh | 38 | 2026-12-28T17:32 | 0.1 | 8 | 2016 | 2027 | yes |
-| nba_stats_game_matchups | hoopR-nba-stats-data | fresh | 34 | 2026-12-28T17:32 | 0.1 | 8 | 2018 | 2027 | yes |
-| nba_stats_game_rosters | hoopR-nba-stats-data | fresh | 97 | 2026-12-28T17:32 | 0.1 | 8 | 1997 | 2027 | yes |
-| nba_stats_game_rotations | hoopR-nba-stats-data | fresh | 38 | 2026-12-28T17:33 | 0.1 | 8 | 2016 | 2027 | yes |
-| nba_stats_gravity | hoopR-nba-stats-data | fresh | 8 | 2026-12-28T17:33 | 0.1 | 8 | 2026 | 2027 | yes |
-| nba_stats_handle_scores | hoopR-nba-stats-data | fresh | 8 | 2026-12-28T17:33 | 0.1 | 8 | 2026 | 2027 | yes |
-| nba_stats_injury_report | hoopR-nba-stats-data | fresh | 29 | 2026-12-28T17:33 | 0.1 | 8 | 2019 | 2027 | yes |
-| nba_stats_leverage | hoopR-nba-stats-data | fresh | 8 | 2026-12-28T17:33 | 0.1 | 8 | 2026 | 2027 | yes |
-| nba_stats_lineups | hoopR-nba-stats-data | fresh | 64 | 2026-12-28T17:34 | 0.1 | 8 | 2008 | 2027 | yes |
-| nba_stats_metric_curves | hoopR-nba-stats-data | fresh | 95 | 2026-12-28T17:34 | 0.1 | 8 | 1997 | 2027 | yes |
-| nba_stats_officials | hoopR-nba-stats-data | fresh | 97 | 2026-12-28T17:34 | 0.1 | 8 | 1997 | 2027 | yes |
-| espn_nba_pbp | hoopR-nba-data | fresh | 82 | 2026-12-28T17:34 | 0.1 | 8 | 2002 | 2027 | yes |
-| nba_stats_player_boxscores | hoopR-nba-stats-data | fresh | 106 | 2026-12-28T17:34 | 0.1 | 8 | 1994 | 2027 | yes |
-| nba_stats_player_game_logs | hoopR-nba-stats-data | fresh | 97 | 2026-12-28T17:35 | 0.1 | 8 | 1997 | 2027 | yes |
-| espn_nba_team_boxscores | hoopR-nba-data | fresh | 106 | 2026-12-28T17:35 | 0.1 | 8 | 1994 | 2027 | yes |
-| nba_stats_player_season_stats | hoopR-nba-stats-data | fresh | 97 | 2026-12-28T17:35 | 0.1 | 8 | 1997 | 2027 | yes |
-| nba_stats_rolling_windows | hoopR-nba-stats-data | fresh | 95 | 2026-12-28T17:35 | 0.1 | 8 | 1997 | 2027 | yes |
-| espn_nba_player_boxscores | hoopR-nba-data | fresh | 106 | 2026-12-28T17:35 | 0.1 | 8 | 1994 | 2027 | yes |
-| nba_stats_rosters | hoopR-nba-stats-data | fresh | 97 | 2026-12-28T17:35 | 0.1 | 8 | 1997 | 2027 | yes |
-| nba_stats_shot_quality | hoopR-nba-stats-data | fresh | 8 | 2026-12-28T17:35 | 0.1 | 8 | 2026 | 2027 | yes |
-| nba_stats_shots | hoopR-nba-stats-data | fresh | 97 | 2026-12-28T17:36 | 0.1 | 8 | 1997 | 2027 | yes |
-| espn_nba_shots | hoopR-nba-data | fresh | 83 | 2026-12-28T17:36 | 0.1 | 8 | 2002 | 2027 | yes |
-| nba_stats_standings | hoopR-nba-stats-data | fresh | 97 | 2026-12-28T17:36 | 0.1 | 8 | 1997 | 2027 | yes |
-| nba_stats_team_boxscores | hoopR-nba-stats-data | fresh | 106 | 2026-12-28T17:36 | 0.1 | 8 | 1994 | 2027 | yes |
-| nba_stats_team_game_logs | hoopR-nba-stats-data | fresh | 97 | 2026-12-28T17:36 | 0.1 | 8 | 1997 | 2027 | yes |
-| nba_stats_team_season_stats | hoopR-nba-stats-data | fresh | 97 | 2026-12-28T17:36 | 0.1 | 8 | 1997 | 2027 | yes |
-| nba_stats_zone_defense | hoopR-nba-stats-data | fresh | 8 | 2026-12-28T17:37 | 0.1 | 8 | 2026 | 2027 | yes |
-| espn_womens_college_basketball_team_boxscores | wehoop-wbb-data | fresh | 76 | 2026-12-28T17:47 | 0.1 | 7 | 2004 | 2027 | yes |
-| espn_womens_college_basketball_player_boxscores | wehoop-wbb-data | fresh | 76 | 2026-12-28T17:49 | 0.1 | 7 | 2004 | 2027 | yes |
-| espn_womens_college_basketball_player_core | wehoop-wbb-data | fresh | 76 | 2026-12-28T17:51 | 0.1 | 7 | 2004 | 2027 | yes |
-| espn_womens_college_basketball_schedules | wehoop-wbb-data | fresh | 91 | 2026-12-28T17:51 | 0.1 | 7 | 2001 | 2027 | yes |
-| espn_womens_college_basketball_shots | wehoop-wbb-data | fresh | 77 | 2026-12-28T17:52 | 0.1 | 7 | 2004 | 2027 | yes |
-| espn_womens_college_basketball_rosters | wehoop-wbb-data | fresh | 11 | 2026-12-28T17:52 | 0.1 | 7 | 2026 | 2027 | yes |
-| espn_womens_college_basketball_player_season_stats | wehoop-wbb-data | fresh | 59 | 2026-12-28T17:54 | 0.1 | 7 | 2010 | 2027 | yes |
-| espn_womens_college_basketball_team_season_stats | wehoop-wbb-data | fresh | 58 | 2026-12-28T17:54 | 0.1 | 7 | 2010 | 2027 | yes |
-| espn_womens_college_basketball_standings | wehoop-wbb-data | fresh | 86 | 2026-12-28T17:54 | 0.1 | 7 | 2001 | 2027 | yes |
-| espn_womens_college_basketball_game_rosters | wehoop-wbb-data | fresh | 77 | 2026-12-28T17:57 | 0.1 | 7 | 2004 | 2027 | yes |
-| espn_womens_college_basketball_officials | wehoop-wbb-data | fresh | 47 | 2026-12-28T17:58 | 0.1 | 7 | 2014 | 2027 | yes |
-| wbb_crosswalk | wehoop-wbb-data | fresh | 175 | 2026-12-28T18:01 | 0.1 | 7 | 2002 | 2027 | yes |
-| cfbfastR_cfb_pbp | cfbfastR-data | fresh | 54 | 2026-12-28T18:02 | 0.1 | 12 | 2014 | 2026 | yes |
-| nba_crosswalk | hoopR-nba-data | fresh | 241 | 2026-12-28T18:03 | 0.1 | 8 | 2002 | 2027 | yes |
-| espn_womens_college_basketball_pbp | wehoop-wbb-data | fresh | 76 | 2026-12-28T18:06 | 0.1 | 7 | 2004 | 2027 | yes |
-| espn_womens_college_basketball_rolling_windows | wehoop-wbb-data | fresh | 76 | 2026-12-28T18:06 | 0.1 | 7 | 2004 | 2027 | yes |
-| ncaa_wbb_metric_curves | ncaa-wbb-hoops-data | fresh | 31 | 2026-12-28T18:06 | 0.1 | 14 | 2019 | 2027 | yes |
-| espn_womens_college_basketball_percentiles | wehoop-wbb-data | fresh | 76 | 2026-12-28T18:07 | 0.1 | 7 | 2004 | 2027 | yes |
-| mbb_crosswalk | hoopR-mbb-data | fresh | 223 | 2026-12-28T18:23 | 0.1 | 7 | 2002 | 2027 | yes |
-| pwhl_pbp | fastRhockey-pwhl-data | fresh | 17 | 2026-12-28T19:33 | 0.0 | 10 | 2024 | 2027 | yes |
-| pwhl_shifts | fastRhockey-pwhl-data | fresh | 16 | 2026-12-28T19:34 | 0.0 | 10 | 2024 | 2027 | yes |
-| pwhl_skater_boxscores | fastRhockey-pwhl-data | fresh | 16 | 2026-12-28T19:34 | 0.0 | 10 | 2024 | 2027 | yes |
-| pwhl_goalie_boxscores | fastRhockey-pwhl-data | fresh | 16 | 2026-12-28T19:34 | 0.0 | 10 | 2024 | 2027 | yes |
-| pwhl_team_boxscores | fastRhockey-pwhl-data | fresh | 16 | 2026-12-28T19:34 | 0.0 | 10 | 2024 | 2027 | yes |
-| pwhl_game_info | fastRhockey-pwhl-data | fresh | 16 | 2026-12-28T19:34 | 0.0 | 10 | 2024 | 2027 | yes |
-| pwhl_game_rosters | fastRhockey-pwhl-data | fresh | 16 | 2026-12-28T19:35 | 0.0 | 10 | 2024 | 2027 | yes |
-| pwhl_scoring_summary | fastRhockey-pwhl-data | fresh | 16 | 2026-12-28T19:35 | 0.0 | 10 | 2024 | 2027 | yes |
-| pwhl_penalty_summary | fastRhockey-pwhl-data | fresh | 16 | 2026-12-28T19:35 | 0.0 | 10 | 2024 | 2027 | yes |
-| pwhl_three_stars | fastRhockey-pwhl-data | fresh | 16 | 2026-12-28T19:35 | 0.0 | 10 | 2024 | 2027 | yes |
-| pwhl_officials | fastRhockey-pwhl-data | fresh | 16 | 2026-12-28T19:35 | 0.0 | 10 | 2024 | 2027 | yes |
-| pwhl_shots_by_period | fastRhockey-pwhl-data | fresh | 16 | 2026-12-28T19:36 | 0.0 | 10 | 2024 | 2027 | yes |
-| pwhl_player_boxscores | fastRhockey-pwhl-data | fresh | 16 | 2026-12-28T19:36 | 0.0 | 10 | 2024 | 2027 | yes |
-| pwhl_rosters | fastRhockey-pwhl-data | fresh | 16 | 2026-12-28T19:36 | 0.0 | 10 | 2024 | 2027 | yes |
-| pwhl_schedules | fastRhockey-pwhl-data | fresh | 22 | 2026-12-28T19:36 | 0.0 | 10 | 2024 | 2027 | yes |
-| pwhl_game_predictions | fastRhockey-pwhl-data | fresh | 17 | 2026-12-28T19:38 | 0.0 | 10 | 2024 | 2027 | yes |
-| pwhl_team_ratings | fastRhockey-pwhl-data | fresh | 17 | 2026-12-28T19:38 | 0.0 | 10 | 2024 | 2027 | yes |
-| nfl_rosters | nfl-data | fresh | 29 | 2026-12-28T19:43 | 0.0 | 10 | 2002 | 2026 | yes |
-| nfl_players | nfl-data | fresh | 5 | 2026-12-28T19:44 | 0.0 | 10 |  |  |  |
-| nfl_player_stats | nfl-data | fresh | 5 | 2026-12-28T19:45 | 0.0 | 10 |  |  |  |
-| nfl_team_stats | nfl-data | fresh | 5 | 2026-12-28T19:45 | 0.0 | 10 |  |  |  |
-| espn_cfb_coach_tendencies | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:46 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_percentiles | cfbfastR-cfb-data | fresh | 85 | 2026-12-28T19:46 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_passing | cfbfastR-cfb-data | fresh | 76 | 2026-12-28T19:46 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_team_tendencies | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:46 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_team_summaries | cfbfastR-cfb-data | fresh | 76 | 2026-12-28T19:46 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_rushing | cfbfastR-cfb-data | fresh | 76 | 2026-12-28T19:46 | 0.0 | 12 | 2004 | 2026 | yes |
-| cfb_league_averages | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:46 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_receiving | cfbfastR-cfb-data | fresh | 76 | 2026-12-28T19:46 | 0.0 | 12 | 2004 | 2026 | yes |
-| cfb_adjusted_breakdowns | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:47 | 0.0 | 12 | 2004 | 2026 | yes |
-| cfb_special_teams_phase | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:48 | 0.0 | 12 | 2004 | 2026 | yes |
-| cfb_rolling_windows | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:48 | 0.0 | 12 | 2004 | 2026 | yes |
-| cfb_team_adjustment_ledger | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:48 | 0.0 | 12 | 2004 | 2026 | yes |
-| nfl_espn_qbr | nfl-data | fresh | 6 | 2026-12-28T19:49 | 0.0 | 10 |  |  |  |
-| espn_cfb_adv_player_usage | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:50 | 0.0 | 12 | 2004 | 2026 | yes |
-| cfb_ratings_weekly | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:52 | 0.0 | 12 | 2004 | 2026 | yes |
-| cfb_team_summaries_weekly | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:52 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_adv_team_usage | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:52 | 0.0 | 12 | 2004 | 2026 | yes |
-| cfb_team_talent | cfbfastR-cfb-data | fresh | 25 | 2026-12-28T19:52 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_adv_drive_scripting | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:52 | 0.0 | 12 | 2004 | 2026 | yes |
-| cfb_returning_production | cfbfastR-cfb-data | fresh | 25 | 2026-12-28T19:53 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_usage_players | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:53 | 0.0 | 12 | 2004 | 2026 | yes |
-| cfb_ratings | cfbfastR-cfb-data | fresh | 74 | 2026-12-28T19:53 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_model_pbp | cfbfastR-cfb-data | fresh | 177 | 2026-12-28T19:54 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_usage_teams | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:54 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_usage_drive_scripting | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:55 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_adv_st_kickers | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:55 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_adv_st_punters | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:55 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_adv_st_returners | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:56 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_adv_st_blocks | cfbfastR-cfb-data | fresh | 61 | 2026-12-28T19:56 | 0.0 | 12 | 2008 | 2026 | yes |
-| espn_cfb_adv_st_team | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:57 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_usage_st_kickers | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:57 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_qa | cfbfastR-cfb-data | fresh | 96 | 2026-12-28T19:57 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_usage_st_punters | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:57 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_usage_st_returners | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:58 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_usage_st_blocks | cfbfastR-cfb-data | fresh | 61 | 2026-12-28T19:58 | 0.0 | 12 | 2008 | 2026 | yes |
-| espn_cfb_usage_st_team | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T19:58 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_coach_careers | cfbfastR-cfb-data | fresh | 7 | 2026-12-28T20:00 | 0.0 | 12 |  |  |  |
-| espn_cfb_pbp | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T20:11 | 0.0 | 12 | 2004 | 2026 | yes |
-| cfb_crosswalk | cfbfastR-cfb-data | fresh | 59 | 2026-12-28T20:11 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_adv_team | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T20:13 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_adv_passing | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T20:13 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_adv_rushing | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T20:14 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_adv_defensive | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T20:14 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_adv_receiving | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T20:14 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_adv_turnover | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T20:14 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_adv_drives | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T20:15 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_adv_defensive_players | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T20:15 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_adv_situational | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T20:15 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_adv_team_gamelog | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T20:16 | 0.0 | 12 | 2004 | 2026 | yes |
-| cfb_metric_curves | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T20:16 | 0.0 | 12 | 2004 | 2026 | yes |
-| espn_cfb_adv_specialists | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T20:16 | 0.0 | 12 | 2004 | 2026 | yes |
-| cfb_paper_index_games | cfbfastR-cfb-data | fresh | 73 | 2026-12-28T20:16 | 0.0 | 12 | 2004 | 2026 | yes |
-| cfb_team_opponent_splits | cfbfastR-cfb-data | fresh | 72 | 2026-12-28T20:16 | 0.0 | 12 | 2004 | 2026 | yes |
-| cfb_schedules | cfbfastR-cfb-data | fresh | 80 | 2026-12-28T20:16 | 0.0 | 12 | 2001 | 2026 | yes |
+| ncaa_mbb_rapm_within_team | ncaa-mbb-hoops-data | stale | 55 | 2026-08-24T02:01 | 127.6 | 14 | 2010 | 2026 | **no** |
+| ncaa_wbb_rapm_within_team | ncaa-wbb-hoops-data | stale | 55 | 2026-08-24T02:04 | 127.6 | 14 | 2010 | 2026 | **no** |
+| cfb_team_info | cfbfastR-cfb-data | unwatched | 52 | 2026-08-27T11:01 | 124.3 |  | 2001 | 2026 |  |
+| espn_cfb_teams | cfbfastR-cfb-data | unwatched | 78 | 2026-08-27T11:09 | 124.3 |  | 2001 | 2026 |  |
+| nfl_4th_down_models | nfl-data | unwatched | 6 | 2026-09-02T18:28 | 118.0 |  |  |  |  |
+| phf_player_boxscores |  | unwatched | 10 | 2026-09-02T18:29 | 118.0 |  | 2016 | 2023 |  |
+| phf_schedules |  | unwatched | 10 | 2026-09-02T18:29 | 118.0 |  | 2016 | 2023 |  |
+| phf_team_boxscores |  | unwatched | 10 | 2026-09-02T18:29 | 118.0 |  | 2016 | 2023 |  |
+| wnba_stats_draft | wehoop-wnba-stats-data | idle | 95 | 2026-10-11T13:12 | 79.2 | 7 | 1997 | 2026 | yes |
+| wnba_stats_standings | wehoop-wnba-stats-data | idle | 8 | 2026-10-11T13:14 | 79.2 | 7 | 2026 | 2026 | yes |
+| nfl_ngs_teams | nfl-ngs-data | unwatched | 33 | 2026-10-12T06:52 | 78.4 |  | 2013 | 2026 |  |
+| nba_stats_draft_combine | hoopR-nba-stats-data | unwatched | 137 | 2026-10-18T14:16 | 72.1 |  | 2001 | 2027 |  |
+| ncaa_mfb_teams | ncaa-mfb-football-data | unwatched | 46 | 2026-10-27T17:13 | 63.0 |  | 2013 | 2026 |  |
+| ncaa_mfb_rosters | ncaa-mfb-football-data | stale | 46 | 2026-10-27T17:13 | 63.0 | 12 | 2013 | 2026 | yes |
+| mlb_schedules | baseballr-data | idle | 121 | 2026-10-29T12:35 | 61.2 | 7 | 1988 | 2026 | yes |
+| ncaa_whockey_groups |  | unwatched | 66 | 2026-11-03T00:16 | 56.7 |  | 1999 | 2027 |  |
+| mlb_groups | sdv-reference-data | unwatched | 263 | 2026-11-03T11:20 | 56.3 |  | 1950 | 2026 |  |
+| nba_stats_draft | hoopR-nba-stats-data | unwatched | 95 | 2026-11-08T14:06 | 51.1 |  | 1997 | 2027 |  |
+| mlb_statcast | baseballr-data | idle | 40 | 2026-11-09T13:37 | 50.2 | 7 | 2015 | 2026 | yes |
+| espn_wnba_standings | wehoop-wnba-data | idle | 80 | 2026-11-13T10:19 | 46.3 | 7 | 2002 | 2026 | yes |
+| espn_wnba_player_core | wehoop-wnba-data | idle | 79 | 2026-11-13T13:16 | 46.2 | 7 | 2002 | 2026 | yes |
+| wnba_stats_matchups | wehoop-wnba-stats-data | idle | 45 | 2026-11-21T06:29 | 38.5 | 7 | 2023 | 2026 | yes |
+| ncaa_softball_crosswalk |  | unwatched | 5 | 2026-11-25T19:57 | 33.9 |  |  |  |  |
+| soccer_transfermarkt |  | unwatched | 11 | 2026-11-27T05:07 | 32.5 |  |  |  |  |
+| nhl_groups | sdv-reference-data | unwatched | 229 | 2026-11-30T14:37 | 29.1 |  | 1950 | 2027 |  |
+| espn_wnba_player_season_stats | wehoop-wnba-data | idle | 95 | 2026-11-30T19:55 | 28.9 | 7 | 1997 | 2026 | yes |
+| cfb_recruits | cfbfastR-cfb-data | stale | 27 | 2026-12-02T16:41 | 27.0 | 12 | 2002 | 2026 | yes |
+| ncaa_baseball_rosters | baseballr-data | idle | 52 | 2026-12-05T02:12 | 24.6 | 7 | 2011 | 2026 | yes |
+| ncaa_baseball_teams | baseballr-data | idle | 52 | 2026-12-05T02:14 | 24.6 | 7 | 2011 | 2026 | yes |
+| ncaa_baseball_situational_stats | baseballr-data | idle | 49 | 2026-12-05T02:30 | 24.6 | 7 | 2012 | 2026 | yes |
+| ncaa_baseball_player_stats | baseballr-data | idle | 49 | 2026-12-05T02:38 | 24.6 | 7 | 2012 | 2026 | yes |
+| ncaa_baseball_team_stats | baseballr-data | idle | 49 | 2026-12-05T02:52 | 24.6 | 7 | 2012 | 2026 | yes |
+| ncaa_baseball_linescore | baseballr-data | idle | 49 | 2026-12-05T02:57 | 24.6 | 7 | 2012 | 2026 | yes |
+| ncaa_baseball_schedules | baseballr-data | idle | 64 | 2026-12-05T03:00 | 24.6 | 7 | 2011 | 2026 | yes |
+| espn_nba_pbp_pre_order_2026-12 | hoopR-nba-data | snapshot | 82 | 2026-12-05T15:29 | 24.1 |  | 2002 | 2027 |  |
+| espn_wnba_pbp_pre_order_2026-12 | wehoop-wnba-data | snapshot | 79 | 2026-12-05T15:45 | 24.1 |  | 2002 | 2026 |  |
+| espn_mens_college_basketball_pbp_pre_order_2026-12 | hoopR-mbb-data | snapshot | 73 | 2026-12-05T18:44 | 23.9 |  | 2003 | 2027 |  |
+| espn_womens_college_basketball_pbp_pre_order_2026-12 | wehoop-wbb-data | snapshot | 76 | 2026-12-05T20:46 | 23.9 |  | 2004 | 2027 |  |
+| nba_stats_pbp_pre_order_2026-12 | hoopR-nba-stats-data | snapshot | 94 | 2026-12-05T21:11 | 23.8 |  | 1997 | 2027 |  |
+| wnba_stats_pbp_pre_order_2026-12 | wehoop-wnba-stats-data | snapshot | 99 | 2026-12-05T21:21 | 23.8 |  | 1997 | 2026 |  |
+| nba_stats_possessions_pre_order_2026-12 | hoopR-nba-stats-data | snapshot | 94 | 2026-12-05T21:34 | 23.8 |  | 1997 | 2027 |  |
+| wnba_stats_possessions_pre_order_2026-12 | wehoop-wnba-stats-data | snapshot | 91 | 2026-12-05T21:38 | 23.8 |  | 1997 | 2026 |  |
+| nba_stats_lineups_pre_order_2026-12 | hoopR-nba-stats-data | snapshot | 64 | 2026-12-05T21:47 | 23.8 |  | 2008 | 2027 |  |
+| wnba_stats_lineups_pre_order_2026-12 | wehoop-wnba-stats-data | snapshot | 8 | 2026-12-05T21:47 | 23.8 |  | 2026 | 2026 |  |
+| nba_stats_game_lineups_pre_order_2026-12 | hoopR-nba-stats-data | snapshot | 94 | 2026-12-05T21:53 | 23.8 |  | 1997 | 2027 |  |
+| wnba_stats_game_lineups_pre_order_2026-12 | wehoop-wnba-stats-data | snapshot | 91 | 2026-12-05T21:56 | 23.8 |  | 1997 | 2026 |  |
+| wnba_crosswalk | wehoop-wnba-data | idle | 232 | 2026-12-06T17:23 | 23.0 | 7 | 2002 | 2026 | yes |
+| wnba_stats_gravity | wehoop-wnba-stats-data | idle | 9 | 2026-12-07T18:49 | 21.9 | 7 | 2025 | 2026 | yes |
+| wnba_stats_shot_quality | wehoop-wnba-stats-data | idle | 9 | 2026-12-07T18:49 | 21.9 | 7 | 2025 | 2026 | yes |
+| cfb_fpi_weekly | cfbfastR-cfb-data | stale | 70 | 2026-12-08T03:16 | 21.6 | 12 | 2005 | 2026 | yes |
+| mlb_hitting_models | baseballr-data | idle | 182 | 2026-12-12T02:46 | 17.6 | 7 | 2015 | 2026 | yes |
+| mlb_pitching_models | baseballr-data | idle | 221 | 2026-12-12T02:51 | 17.6 | 7 | 2015 | 2026 | yes |
+| wnba_shot_value | wehoop-wnba-stats-data | idle | 183 | 2026-12-13T22:11 | 15.8 | 7 | 1997 | 2026 | yes |
+| wnba_playtype_impact | wehoop-wnba-stats-data | idle | 15 | 2026-12-13T22:11 | 15.8 | 7 | 2023 | 2026 | yes |
+| cfb_model_artifacts | cfbfastR-cfb-data | unwatched | 38 | 2026-12-15T16:15 | 14.1 |  |  |  |  |
+| mlb_savant_swing_path | baseballr-data | idle | 16 | 2026-12-16T02:40 | 13.6 | 7 | 2023 | 2026 | yes |
+| mlb_savant_active_spin | baseballr-data | idle | 34 | 2026-12-16T02:47 | 13.6 | 7 | 2017 | 2026 | yes |
+| mlb_savant_arm_angles | baseballr-data | idle | 25 | 2026-12-16T02:50 | 13.6 | 7 | 2020 | 2026 | yes |
+| mlb_savant_arm_strength | baseballr-data | idle | 25 | 2026-12-16T02:51 | 13.6 | 7 | 2020 | 2026 | yes |
+| mlb_savant_baserunning | baseballr-data | idle | 37 | 2026-12-16T02:54 | 13.6 | 7 | 2016 | 2026 | yes |
+| mlb_savant_baserunning_run_value | baseballr-data | idle | 37 | 2026-12-16T02:56 | 13.6 | 7 | 2016 | 2026 | yes |
+| mlb_savant_basestealing_run_value | baseballr-data | idle | 37 | 2026-12-16T02:59 | 13.6 | 7 | 2016 | 2026 | yes |
+| mlb_savant_bat_tracking | baseballr-data | idle | 16 | 2026-12-16T03:02 | 13.6 | 7 | 2023 | 2026 | yes |
+| mlb_savant_batted_ball | baseballr-data | idle | 40 | 2026-12-16T03:09 | 13.6 | 7 | 2015 | 2026 | yes |
+| mlb_savant_catch_probability | baseballr-data | idle | 37 | 2026-12-16T03:12 | 13.6 | 7 | 2016 | 2026 | yes |
+| mlb_savant_catcher_blocking | baseballr-data | idle | 31 | 2026-12-16T03:14 | 13.6 | 7 | 2018 | 2026 | yes |
+| mlb_savant_catcher_framing | baseballr-data | idle | 31 | 2026-12-16T03:16 | 13.6 | 7 | 2018 | 2026 | yes |
+| mlb_savant_catcher_stance | baseballr-data | idle | 25 | 2026-12-16T03:19 | 13.6 | 7 | 2020 | 2026 | yes |
+| mlb_savant_catcher_throwing | baseballr-data | idle | 37 | 2026-12-16T03:47 | 13.6 | 7 | 2016 | 2026 | yes |
+| mlb_savant_exit_velocity_barrels | baseballr-data | idle | 40 | 2026-12-16T03:49 | 13.6 | 7 | 2015 | 2026 | yes |
+| mlb_savant_expected_stats | baseballr-data | idle | 40 | 2026-12-16T03:51 | 13.6 | 7 | 2015 | 2026 | yes |
+| mlb_savant_fielding_run_value | baseballr-data | idle | 37 | 2026-12-16T03:53 | 13.6 | 7 | 2016 | 2026 | yes |
+| mlb_savant_home_runs | baseballr-data | idle | 28 | 2026-12-16T03:54 | 13.6 | 7 | 2019 | 2026 | yes |
+| mlb_savant_outfield_directional_oaa | baseballr-data | idle | 37 | 2026-12-16T03:56 | 13.6 | 7 | 2016 | 2026 | yes |
+| mlb_savant_outfield_jump | baseballr-data | idle | 37 | 2026-12-16T03:57 | 13.6 | 7 | 2016 | 2026 | yes |
+| mlb_savant_outs_above_average | baseballr-data | idle | 37 | 2026-12-16T03:58 | 13.6 | 7 | 2016 | 2026 | yes |
+| mlb_savant_park_factors | baseballr-data | idle | 40 | 2026-12-16T04:00 | 13.6 | 7 | 2015 | 2026 | yes |
+| mlb_savant_percentile_rankings | baseballr-data | idle | 40 | 2026-12-16T04:02 | 13.6 | 7 | 2015 | 2026 | yes |
+| mlb_savant_pitch_arsenal_stats | baseballr-data | idle | 28 | 2026-12-16T04:03 | 13.6 | 7 | 2019 | 2026 | yes |
+| mlb_savant_pitch_arsenals | baseballr-data | idle | 61 | 2026-12-16T04:07 | 13.6 | 7 | 2008 | 2026 | yes |
+| mlb_savant_pitch_movement | baseballr-data | idle | 34 | 2026-12-16T04:09 | 13.6 | 7 | 2017 | 2026 | yes |
+| mlb_savant_pitch_tempo | baseballr-data | idle | 55 | 2026-12-16T04:11 | 13.6 | 7 | 2010 | 2026 | yes |
+| mlb_savant_pitcher_running_game | baseballr-data | idle | 37 | 2026-12-16T04:13 | 13.6 | 7 | 2016 | 2026 | yes |
+| mlb_savant_poptime | baseballr-data | idle | 40 | 2026-12-16T04:15 | 13.6 | 7 | 2015 | 2026 | yes |
+| mlb_savant_running_splits | baseballr-data | idle | 40 | 2026-12-16T04:17 | 13.5 | 7 | 2015 | 2026 | yes |
+| mlb_savant_spin_direction | baseballr-data | idle | 25 | 2026-12-16T04:18 | 13.5 | 7 | 2020 | 2026 | yes |
+| mlb_savant_sprint_speed | baseballr-data | idle | 40 | 2026-12-16T04:20 | 13.5 | 7 | 2015 | 2026 | yes |
+| mlb_savant_swing_take | baseballr-data | idle | 61 | 2026-12-16T04:48 | 13.5 | 7 | 2008 | 2026 | yes |
+| mlb_savant_swing_timing | baseballr-data | idle | 16 | 2026-12-16T04:49 | 13.5 | 7 | 2023 | 2026 | yes |
+| mlb_savant_timer_infractions | baseballr-data | idle | 16 | 2026-12-16T04:50 | 13.5 | 7 | 2023 | 2026 | yes |
+| mlb_savant_year_to_year | baseballr-data | idle | 31 | 2026-12-16T04:52 | 13.5 | 7 | 2017 | 2025 | **no** |
+| wnba_stats_team_strength | wehoop-wnba-stats-data | idle | 93 | 2026-12-16T15:42 | 13.1 | 7 | 1997 | 2026 | yes |
+| espn_wbb_event_odds |  | unwatched | 3 | 2026-12-16T16:38 | 13.0 |  | 2027 | 2027 |  |
+| cfb_team_portal | cfbfastR-cfb-data | fresh | 14 | 2026-12-20T09:45 | 9.3 | 12 | 2015 | 2026 | yes |
+| cfb_groups | sdv-reference-data | unwatched | 329 | 2026-12-22T02:18 | 7.6 |  | 1950 | 2026 |  |
+| mbb_groups | sdv-reference-data | unwatched | 67 | 2026-12-22T02:18 | 7.6 |  | 2002 | 2027 |  |
+| nba_groups | sdv-reference-data | unwatched | 129 | 2026-12-22T02:18 | 7.6 |  | 1971 | 2027 |  |
+| ncaa_mhockey_groups |  | unwatched | 66 | 2026-12-22T02:18 | 7.6 |  | 1999 | 2027 |  |
+| ncaa_softball_groups | sdv-reference-data | unwatched | 98 | 2026-12-22T02:18 | 7.6 |  | 1982 | 2026 |  |
+| nfl_groups | sdv-reference-data | unwatched | 129 | 2026-12-22T02:19 | 7.6 |  | 1970 | 2026 |  |
+| wbb_groups | sdv-reference-data | unwatched | 67 | 2026-12-22T02:19 | 7.6 |  | 2002 | 2027 |  |
+| wnba_groups | sdv-reference-data | unwatched | 75 | 2026-12-22T02:19 | 7.6 |  | 1997 | 2026 |  |
+| ncaa_baseball_groups | sdv-reference-data | unwatched | 42 | 2026-12-22T02:19 | 7.6 |  | 2010 | 2026 |  |
+| mlb_runners | baseballr-data | idle | 121 | 2026-12-22T04:52 | 7.5 | 7 | 1988 | 2026 | yes |
+| mlb_officials | baseballr-data | idle | 121 | 2026-12-22T04:52 | 7.5 | 7 | 1988 | 2026 | yes |
+| cfb_recruiting_proj | cfbfastR-cfb-data | fresh | 16 | 2026-12-22T05:36 | 7.5 | 12 | 2016 | 2026 | yes |
+| source_mlb_stats_api_pbp |  | unwatched | 40 | 2026-12-22T12:46 | 7.2 |  | 1988 | 2026 |  |
+| ncaa_baseball_crosswalk | baseballr-data | idle | 5 | 2026-12-22T19:46 | 6.9 | 7 |  |  |  |
+| phf_pbp |  | unwatched | 7 | 2026-12-23T05:30 | 6.5 |  | 2016 | 2023 |  |
+| espn_nba_draft | hoopR-nba-data | unwatched | 77 | 2026-12-23T05:52 | 6.5 |  | 2003 | 2026 |  |
+| espn_wnba_draft | wehoop-wnba-data | idle | 32 | 2026-12-23T06:16 | 6.5 | 7 | 2018 | 2026 | yes |
+| wnba_stats_game_rosters | wehoop-wnba-stats-data | idle | 95 | 2026-12-23T07:38 | 6.4 | 7 | 1997 | 2026 | yes |
+| wnba_stats_lineups | wehoop-wnba-stats-data | idle | 8 | 2026-12-23T07:38 | 6.4 | 7 | 2026 | 2026 | yes |
+| wnba_stats_officials | wehoop-wnba-stats-data | idle | 74 | 2026-12-23T07:39 | 6.4 | 7 | 2004 | 2026 | yes |
+| wnba_stats_player_boxscores | wehoop-wnba-stats-data | idle | 8 | 2026-12-23T07:39 | 6.4 | 7 | 2026 | 2026 | yes |
+| wnba_stats_player_game_logs | wehoop-wnba-stats-data | idle | 95 | 2026-12-23T07:39 | 6.4 | 7 | 1997 | 2026 | yes |
+| wnba_stats_player_season_stats | wehoop-wnba-stats-data | idle | 8 | 2026-12-23T07:39 | 6.4 | 7 | 2026 | 2026 | yes |
+| wnba_stats_rolling_windows | wehoop-wnba-stats-data | idle | 93 | 2026-12-23T07:40 | 6.4 | 7 | 1997 | 2026 | yes |
+| wnba_stats_shots | wehoop-wnba-stats-data | idle | 95 | 2026-12-23T07:40 | 6.4 | 7 | 1997 | 2026 | yes |
+| wnba_stats_team_boxscores | wehoop-wnba-stats-data | idle | 8 | 2026-12-23T07:40 | 6.4 | 7 | 2026 | 2026 | yes |
+| wnba_stats_team_season_stats | wehoop-wnba-stats-data | idle | 8 | 2026-12-23T07:41 | 6.4 | 7 | 2026 | 2026 | yes |
+| espn_wnba_schedules | wehoop-wnba-data | idle | 100 | 2026-12-23T07:57 | 6.4 | 7 | 1997 | 2026 | yes |
+| espn_wnba_team_season_stats | wehoop-wnba-data | idle | 95 | 2026-12-23T07:58 | 6.4 | 7 | 1997 | 2026 | yes |
+| espn_wnba_game_rosters | wehoop-wnba-data | idle | 80 | 2026-12-23T07:58 | 6.4 | 7 | 2002 | 2026 | yes |
+| espn_wnba_officials | wehoop-wnba-data | idle | 77 | 2026-12-23T07:59 | 6.4 | 7 | 2003 | 2026 | yes |
+| espn_wnba_percentiles | wehoop-wnba-data | idle | 73 | 2026-12-23T07:59 | 6.4 | 7 | 2004 | 2026 | yes |
+| source_espn_wnba_pbp |  | unwatched | 27 | 2026-12-23T20:10 | 5.9 |  | 2002 | 2026 |  |
+| source_wnba_stats_pbp |  | unwatched | 32 | 2026-12-23T20:10 | 5.9 |  | 1997 | 2026 |  |
+| wnba_stats_metric_curves | wehoop-wnba-stats-data | idle | 93 | 2026-12-24T00:42 | 5.7 | 7 | 1997 | 2026 | yes |
+| ncaa_baseball_player_batting_from_pbp | baseballr-data | idle | 34 | 2026-12-24T00:43 | 5.7 | 7 | 2013 | 2023 | **no** |
+| ncaa_baseball_pbp | baseballr-data | idle | 56 | 2026-12-24T00:58 | 5.7 | 7 | 2012 | 2026 | yes |
+| wnba_stats_leaguedash | wehoop-wnba-stats-data | idle | 771 | 2026-12-24T04:49 | 5.5 | 7 | 1997 | 2026 | yes |
+| soccer_world_cup |  | unwatched | 14 | 2026-12-24T05:01 | 5.5 |  |  |  |  |
+| mlb_retrosheet | baseballr-data | idle | 707 | 2026-12-24T07:25 | 5.4 | 7 | 1950 | 2026 | yes |
+| mlb_lahman | baseballr-data | idle | 33 | 2026-12-24T08:49 | 5.4 | 7 |  |  |  |
+| mlb_pbp | baseballr-data | idle | 121 | 2026-12-24T19:08 | 4.9 | 7 | 1988 | 2026 | yes |
+| ncaa_tournament_games |  | unwatched | 5 | 2026-12-25T03:53 | 4.6 |  |  |  |  |
+| nba_best_stretches | hoopR-nba-stats-data | fresh | 6 | 2026-12-25T10:55 | 4.3 | 8 |  |  |  |
+| mlb_fielding_models | baseballr-data | idle | 293 | 2026-12-25T18:20 | 4.0 | 7 | 2015 | 2026 | yes |
+| cfb_poll_analytics | cfbfastR-cfb-data | fresh | 73 | 2026-12-25T19:33 | 3.9 | 12 | 2004 | 2026 | yes |
+| cfb_poll_week_summary | cfbfastR-cfb-data | fresh | 73 | 2026-12-25T19:33 | 3.9 | 12 | 2004 | 2026 | yes |
+| ncaa_mbb_team_ids | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-26T00:48 | 3.7 | 14 | 2010 | 2027 | yes |
+| ncaa_mbb_team_rosters | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-26T00:48 | 3.7 | 14 | 2010 | 2027 | yes |
+| venues |  | unwatched | 2 | 2026-12-26T03:01 | 3.6 |  |  |  |  |
+| ncaa_wbb_team_ids | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-26T04:34 | 3.5 | 14 | 2010 | 2027 | yes |
+| ncaa_wbb_team_rosters | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-26T04:35 | 3.5 | 14 | 2010 | 2027 | yes |
+| wnba_player_impact | wehoop-wnba-stats-data | idle | 186 | 2026-12-26T05:26 | 3.5 | 7 | 1997 | 2026 | yes |
+| nba_college_to_pro | hoopR-nba-stats-data | fresh | 9 | 2026-12-26T05:29 | 3.5 | 8 |  |  |  |
+| espn_wnba_official_seasons | wehoop-wnba-data | idle | 45 | 2026-12-26T05:45 | 3.5 | 7 | 2013 | 2026 | yes |
+| espn_wnba_game_team_splits | wehoop-wnba-data | idle | 63 | 2026-12-26T05:59 | 3.5 | 7 | 2007 | 2026 | yes |
+| espn_wnba_game_player_splits | wehoop-wnba-data | idle | 63 | 2026-12-26T06:01 | 3.5 | 7 | 2007 | 2026 | yes |
+| ncaa_baseball_games | baseballr-data | idle | 49 | 2026-12-26T08:00 | 3.4 | 7 | 2012 | 2026 | yes |
+| nba_timeout_habits | hoopR-nba-stats-data | fresh | 9 | 2026-12-26T10:30 | 3.3 | 8 |  |  |  |
+| pwhl_shootout | fastRhockey-pwhl-data | fresh | 7 | 2026-12-26T17:21 | 3.0 | 10 | 2026 | 2026 | **no** |
+| mlb_parks | sdv-reference-data | unwatched | 4 | 2026-12-27T01:27 | 2.7 |  |  |  |  |
+| nfl_model_artifacts | nfl-data | unwatched | 31 | 2026-12-27T03:38 | 2.6 |  |  |  |  |
+| nfl_ratings_weekly | nfl-data | fresh | 32 | 2026-12-27T04:56 | 2.5 | 10 | 1999 | 2026 | yes |
+| nhl_game_predictions | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:16 | 2.5 | 8 | 2010 | 2027 | yes |
+| wnba_stats_pbp | wehoop-wnba-stats-data | idle | 96 | 2026-12-27T06:19 | 2.5 | 7 | 1997 | 2026 | yes |
+| nhl_player_props | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:19 | 2.5 | 8 | 2010 | 2027 | yes |
+| wnba_stats_possessions | wehoop-wnba-stats-data | idle | 91 | 2026-12-27T06:19 | 2.5 | 7 | 1997 | 2026 | yes |
+| wnba_stats_game_lineups | wehoop-wnba-stats-data | idle | 91 | 2026-12-27T06:19 | 2.5 | 7 | 1997 | 2026 | yes |
+| nhl_score_distribution | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:21 | 2.5 | 8 | 2010 | 2027 | yes |
+| nhl_team_ratings | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:23 | 2.5 | 8 | 2010 | 2027 | yes |
+| nhl_total_goals_distribution | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:25 | 2.5 | 8 | 2010 | 2027 | yes |
+| mlb_pitches | baseballr-data | idle | 121 | 2026-12-27T06:29 | 2.5 | 7 | 1988 | 2026 | yes |
+| nhl_goalie_gsax | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:41 | 2.4 | 8 | 2010 | 2027 | yes |
+| nhl_skater_rapm | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:43 | 2.4 | 8 | 2010 | 2027 | yes |
+| nhl_skater_war | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:45 | 2.4 | 8 | 2010 | 2027 | yes |
+| nhl_special_teams_value | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:45 | 2.4 | 8 | 2010 | 2027 | yes |
+| nhl_unit_ratings | fastRhockey-nhl-data | fresh | 59 | 2026-12-27T06:47 | 2.4 | 8 | 2010 | 2027 | yes |
+| wnba_game_stints | wehoop-wnba-stats-data | idle | 93 | 2026-12-27T07:40 | 2.4 | 7 | 1997 | 2026 | yes |
+| wnba_game_units | wehoop-wnba-stats-data | idle | 63 | 2026-12-27T07:44 | 2.4 | 7 | 1997 | 2026 | yes |
+| wnba_game_on_off | wehoop-wnba-stats-data | idle | 93 | 2026-12-27T07:47 | 2.4 | 7 | 1997 | 2026 | yes |
+| mlb_game_state | baseballr-data | idle | 149 | 2026-12-27T08:00 | 2.4 | 7 | 2015 | 2026 | yes |
+| nhl_shootout | fastRhockey-nhl-data | fresh | 58 | 2026-12-27T08:09 | 2.4 | 8 | 2010 | 2027 | yes |
+| wnba_current_impact | wehoop-wnba-stats-data | idle | 62 | 2026-12-27T08:11 | 2.4 | 7 | 2007 | 2026 | yes |
+| espn_cfb_rosters | cfbfastR-cfb-data | fresh | 76 | 2026-12-27T09:22 | 2.3 | 12 | 2004 | 2026 | yes |
+| espn_cfb_team_box | cfbfastR-cfb-data | fresh | 95 | 2026-12-27T09:32 | 2.3 | 12 | 2004 | 2026 | yes |
+| espn_cfb_player_box | cfbfastR-cfb-data | fresh | 95 | 2026-12-27T09:32 | 2.3 | 12 | 2004 | 2026 | yes |
+| espn_cfb_play_participants | cfbfastR-cfb-data | fresh | 55 | 2026-12-27T09:32 | 2.3 | 12 | 2014 | 2026 | yes |
+| espn_cfb_betting | cfbfastR-cfb-data | fresh | 95 | 2026-12-27T09:33 | 2.3 | 12 | 2004 | 2026 | yes |
+| espn_cfb_schedules | cfbfastR-cfb-data | fresh | 95 | 2026-12-27T09:33 | 2.3 | 12 | 2004 | 2026 | yes |
+| espn_cfb_power_index | cfbfastR-cfb-data | fresh | 81 | 2026-12-27T09:33 | 2.3 | 12 | 2005 | 2026 | yes |
+| espn_cfb_linescores | cfbfastR-cfb-data | fresh | 95 | 2026-12-27T09:34 | 2.3 | 12 | 2004 | 2026 | yes |
+| espn_cfb_game_rosters | cfbfastR-cfb-data | fresh | 95 | 2026-12-27T09:35 | 2.3 | 12 | 2004 | 2026 | yes |
+| espn_wnba_rosters | wehoop-wnba-data | idle | 80 | 2026-12-27T12:43 | 2.2 | 7 | 2002 | 2026 | yes |
+| source_ncaa_baseball_pbp |  | unwatched | 17 | 2026-12-27T13:06 | 2.2 |  | 2012 | 2026 |  |
+| nba_stats_game_report_moments | hoopR-nba-stats-data | fresh | 5 | 2026-12-27T14:20 | 2.1 | 8 | 2027 | 2027 | yes |
+| nba_stats_game_report_shots | hoopR-nba-stats-data | fresh | 5 | 2026-12-27T14:21 | 2.1 | 8 | 2027 | 2027 | yes |
+| nba_stats_game_report_spotlights | hoopR-nba-stats-data | fresh | 5 | 2026-12-27T14:21 | 2.1 | 8 | 2027 | 2027 | yes |
+| nba_game_stints | hoopR-nba-stats-data | fresh | 96 | 2026-12-27T17:13 | 2.0 | 8 | 1997 | 2027 | yes |
+| nba_game_units | hoopR-nba-stats-data | fresh | 65 | 2026-12-27T17:13 | 2.0 | 8 | 1997 | 2027 | yes |
+| nba_game_on_off | hoopR-nba-stats-data | fresh | 96 | 2026-12-27T17:14 | 2.0 | 8 | 1997 | 2027 | yes |
+| wnba_stats_schedules | wehoop-wnba-stats-data | idle | 105 | 2026-12-27T17:51 | 2.0 | 7 | 1997 | 2026 | yes |
+| espn_wnba_shots | wehoop-wnba-data | idle | 80 | 2026-12-27T18:01 | 2.0 | 7 | 2002 | 2026 | yes |
+| mbb_head_coaches | hoopR-mbb-data | fresh | 5 | 2026-12-27T18:05 | 2.0 | 7 |  |  |  |
+| wbb_head_coaches | wehoop-wbb-data | fresh | 5 | 2026-12-27T18:06 | 2.0 | 7 |  |  |  |
+| mbb_assistant_coaches | hoopR-mbb-data | fresh | 5 | 2026-12-27T18:07 | 2.0 | 7 |  |  |  |
+| wbb_assistant_coaches | wehoop-wbb-data | fresh | 5 | 2026-12-27T18:07 | 2.0 | 7 |  |  |  |
+| mbb_adjusted_breakdowns | hoopR-mbb-data | fresh | 68 | 2026-12-27T18:10 | 2.0 | 7 | 2005 | 2026 | **no** |
+| wbb_adjusted_breakdowns | wehoop-wbb-data | fresh | 32 | 2026-12-27T18:11 | 2.0 | 7 | 2017 | 2026 | **no** |
+| source_ncaa_mfb_pbp |  | unwatched | 16 | 2026-12-27T19:09 | 1.9 |  | 2013 | 2026 |  |
+| nhl_xg_models |  | unwatched | 19 | 2026-12-27T20:11 | 1.9 |  |  |  |  |
+| wnba_shot_lineups | wehoop-wnba-stats-data | idle | 93 | 2026-12-27T21:01 | 1.9 | 7 | 1997 | 2026 | yes |
+| espn_wnba_player_boxscores | wehoop-wnba-data | idle | 79 | 2026-12-28T00:06 | 1.7 | 7 | 2002 | 2026 | yes |
+| espn_wnba_team_boxscores | wehoop-wnba-data | idle | 76 | 2026-12-28T02:37 | 1.6 | 7 | 2003 | 2026 | yes |
+| nhl_edge_goalie_season | fastRhockey-nhl-data | fresh | 23 | 2026-12-28T03:32 | 1.6 | 8 | 2022 | 2027 | yes |
+| nhl_edge_skater_season | fastRhockey-nhl-data | fresh | 23 | 2026-12-28T03:32 | 1.6 | 8 | 2022 | 2027 | yes |
+| nhl_edge_skating_value | fastRhockey-nhl-data | fresh | 23 | 2026-12-28T03:32 | 1.6 | 8 | 2022 | 2027 | yes |
+| nhl_edge_team_season | fastRhockey-nhl-data | fresh | 23 | 2026-12-28T03:32 | 1.6 | 8 | 2022 | 2027 | yes |
+| espn_cfb_coaches | cfbfastR-cfb-data | fresh | 3 | 2026-12-28T07:09 | 1.4 | 12 | 2026 | 2026 | yes |
+| espn_mbb_coaches |  | unwatched | 3 | 2026-12-28T07:10 | 1.4 |  | 2027 | 2027 |  |
+| espn_wbb_coaches |  | unwatched | 3 | 2026-12-28T07:10 | 1.4 |  | 2027 | 2027 |  |
+| wnba_stats_coaches | wehoop-wnba-stats-data | idle | 92 | 2026-12-28T14:04 | 1.1 | 7 | 1997 | 2026 | yes |
+| wnba_stats_rosters | wehoop-wnba-stats-data | idle | 95 | 2026-12-28T14:05 | 1.1 | 7 | 1997 | 2026 | yes |
+| nba_stats_coaches | hoopR-nba-stats-data | fresh | 97 | 2026-12-28T14:07 | 1.1 | 8 | 1997 | 2027 | yes |
+| espn_wnba_pbp | wehoop-wnba-data | idle | 79 | 2026-12-28T17:01 | 1.0 | 7 | 2002 | 2026 | yes |
+| nba_stats_zone_defense | hoopR-nba-stats-data | fresh | 8 | 2026-12-28T17:37 | 1.0 | 8 | 2026 | 2027 | yes |
+| nfl_players | nfl-data | fresh | 5 | 2026-12-28T19:44 | 0.9 | 10 |  |  |  |
+| nfl_espn_qbr | nfl-data | fresh | 6 | 2026-12-28T19:49 | 0.9 | 10 |  |  |  |
+| ncaa_mbb_rapm | ncaa-mbb-hoops-data | fresh | 55 | 2026-12-28T21:15 | 0.8 | 14 | 2011 | 2027 | yes |
+| ncaa_wbb_rapm | ncaa-wbb-hoops-data | fresh | 55 | 2026-12-28T21:32 | 0.8 | 14 | 2011 | 2027 | yes |
+| game_locations |  | unwatched | 191 | 2026-12-28T22:54 | 0.8 |  | 2001 | 2027 |  |
+| espn_cfb_drives | cfbfastR-cfb-data | fresh | 95 | 2026-12-28T22:58 | 0.8 | 12 | 2004 | 2026 | yes |
+| mbb_ratings | hoopR-mbb-data | fresh | 27 | 2026-12-28T23:06 | 0.8 | 7 | 2006 | 2027 | yes |
+| mbb_player_value | hoopR-mbb-data | fresh | 28 | 2026-12-28T23:06 | 0.8 | 7 | 2006 | 2027 | yes |
+| mbb_team_adjustment_ledger | hoopR-mbb-data | fresh | 28 | 2026-12-28T23:06 | 0.8 | 7 | 2005 | 2027 | yes |
+| wbb_ratings | wehoop-wbb-data | fresh | 24 | 2026-12-28T23:07 | 0.8 | 7 | 2009 | 2027 | yes |
+| wbb_player_value | wehoop-wbb-data | fresh | 20 | 2026-12-28T23:07 | 0.8 | 7 | 2014 | 2027 | yes |
+| wbb_team_adjustment_ledger | wehoop-wbb-data | fresh | 16 | 2026-12-28T23:08 | 0.8 | 7 | 2017 | 2027 | yes |
+| pwhl_xg_pbp | fastRhockey-pwhl-data | fresh | 17 | 2026-12-28T23:35 | 0.7 | 10 | 2024 | 2027 | yes |
+| source_espn_nfl_pbp |  | unwatched | 28 | 2026-12-28T23:57 | 0.7 |  | 2001 | 2026 |  |
+| source_nfl_com_pbp |  | unwatched | 30 | 2026-12-28T23:57 | 0.7 |  | 1999 | 2026 |  |
+| source_espn_nba_pbp |  | unwatched | 28 | 2026-12-28T23:57 | 0.7 |  | 2002 | 2027 |  |
+| source_espn_cfb_pbp |  | unwatched | 28 | 2026-12-28T23:58 | 0.7 |  | 2001 | 2026 |  |
+| source_nhl_pbp |  | unwatched | 20 | 2026-12-28T23:58 | 0.7 |  | 2010 | 2027 |  |
+| source_espn_wbb_pbp |  | unwatched | 26 | 2026-12-28T23:59 | 0.7 |  | 2004 | 2027 |  |
+| source_espn_mbb_pbp |  | unwatched | 25 | 2026-12-28T23:59 | 0.7 |  | 2003 | 2027 |  |
+| source_nba_stats_pbp |  | unwatched | 33 | 2026-12-29T00:00 | 0.7 |  | 1997 | 2027 |  |
+| source_ncaa_wbb_pbp |  | unwatched | 20 | 2026-12-29T00:00 | 0.7 |  | 2010 | 2027 |  |
+| source_ncaa_mbb_pbp |  | unwatched | 20 | 2026-12-29T00:00 | 0.7 |  | 2010 | 2027 |  |
+| source_pwhl_pbp |  | unwatched | 6 | 2026-12-29T00:01 | 0.7 |  | 2024 | 2027 |  |
+| espn_nba_official_seasons | hoopR-nba-data | fresh | 87 | 2026-12-29T00:47 | 0.7 | 8 | 2000 | 2027 | yes |
+| espn_mens_college_basketball_official_seasons | hoopR-mbb-data | fresh | 66 | 2026-12-29T00:47 | 0.7 | 7 | 2005 | 2027 | yes |
+| espn_womens_college_basketball_official_seasons | wehoop-wbb-data | fresh | 27 | 2026-12-29T00:47 | 0.7 | 7 | 2020 | 2027 | yes |
+| espn_nba_game_team_splits | hoopR-nba-data | fresh | 63 | 2026-12-29T00:49 | 0.7 | 8 | 2007 | 2027 | yes |
+| espn_nba_game_player_splits | hoopR-nba-data | fresh | 63 | 2026-12-29T00:49 | 0.7 | 8 | 2007 | 2027 | yes |
+| espn_mens_college_basketball_game_team_splits | hoopR-mbb-data | fresh | 54 | 2026-12-29T00:49 | 0.7 | 7 | 2011 | 2027 | yes |
+| nba_shot_lineups | hoopR-nba-stats-data | fresh | 96 | 2026-12-29T00:50 | 0.7 | 8 | 1997 | 2027 | yes |
+| espn_mens_college_basketball_game_player_splits | hoopR-mbb-data | fresh | 54 | 2026-12-29T00:50 | 0.7 | 7 | 2011 | 2027 | yes |
+| espn_womens_college_basketball_game_team_splits | wehoop-wbb-data | fresh | 48 | 2026-12-29T00:51 | 0.7 | 7 | 2012 | 2027 | yes |
+| espn_womens_college_basketball_game_player_splits | wehoop-wbb-data | fresh | 48 | 2026-12-29T00:51 | 0.7 | 7 | 2012 | 2027 | yes |
+| nfl_team_summaries | nfl-data | fresh | 30 | 2026-12-29T02:56 | 0.6 | 10 | 1999 | 2026 | yes |
+| nfl_passing | nfl-data | fresh | 30 | 2026-12-29T02:56 | 0.6 | 10 | 1999 | 2026 | yes |
+| nfl_rushing | nfl-data | fresh | 30 | 2026-12-29T02:56 | 0.6 | 10 | 1999 | 2026 | yes |
+| nfl_receiving | nfl-data | fresh | 30 | 2026-12-29T02:56 | 0.6 | 10 | 1999 | 2026 | yes |
+| nfl_percentiles | nfl-data | fresh | 30 | 2026-12-29T02:56 | 0.6 | 10 | 1999 | 2026 | yes |
+| nfl_player_percentiles | nfl-data | fresh | 30 | 2026-12-29T02:56 | 0.6 | 10 | 1999 | 2026 | yes |
+| nfl_league_averages | nfl-data | fresh | 30 | 2026-12-29T02:57 | 0.6 | 10 | 1999 | 2026 | yes |
+| nfl_team_opponent_splits | nfl-data | fresh | 30 | 2026-12-29T02:57 | 0.6 | 10 | 1999 | 2026 | yes |
+| nfl_team_adjustment_ledger | nfl-data | fresh | 89 | 2026-12-29T02:57 | 0.6 | 10 | 1999 | 2026 | yes |
+| nfl_metric_curves | nfl-data | fresh | 32 | 2026-12-29T02:57 | 0.6 | 10 | 1999 | 2026 | yes |
+| nfl_defense_vs_position | nfl-data | fresh | 32 | 2026-12-29T02:57 | 0.6 | 10 | 1999 | 2026 | yes |
+| nfl_adjusted_breakdowns | nfl-data | fresh | 89 | 2026-12-29T02:58 | 0.6 | 10 | 1999 | 2026 | yes |
+| nfl_special_teams_phase | nfl-data | fresh | 89 | 2026-12-29T02:58 | 0.6 | 10 | 1999 | 2026 | yes |
+| nfl_team_week_profile | nfl-data | fresh | 89 | 2026-12-29T02:59 | 0.6 | 10 | 1999 | 2026 | yes |
+| nfl_player_war | nfl-data | fresh | 68 | 2026-12-29T03:04 | 0.6 | 10 | 2006 | 2026 | yes |
+| nfl_model_pbp | nfl-data | fresh | 173 | 2026-12-29T03:08 | 0.6 | 10 | 1999 | 2026 | yes |
+| nfl_rosters | nfl-data | fresh | 29 | 2026-12-29T03:10 | 0.6 | 10 | 2002 | 2026 | yes |
+| nfl_player_stats | nfl-data | fresh | 5 | 2026-12-29T03:11 | 0.6 | 10 |  |  |  |
+| nfl_team_stats | nfl-data | fresh | 5 | 2026-12-29T03:12 | 0.6 | 10 |  |  |  |
+| espn_nfl_pbp | nfl-data | fresh | 26 | 2026-12-29T03:25 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_qa | nfl-data | fresh | 51 | 2026-12-29T03:25 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_team_box | nfl-data | fresh | 26 | 2026-12-29T03:25 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_player_box | nfl-data | fresh | 26 | 2026-12-29T03:25 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_adv_team | nfl-data | fresh | 26 | 2026-12-29T03:26 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_adv_passing | nfl-data | fresh | 26 | 2026-12-29T03:26 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_adv_rushing | nfl-data | fresh | 26 | 2026-12-29T03:26 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_adv_receiving | nfl-data | fresh | 26 | 2026-12-29T03:26 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_adv_defensive | nfl-data | fresh | 26 | 2026-12-29T03:26 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_adv_turnover | nfl-data | fresh | 26 | 2026-12-29T03:26 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_adv_drives | nfl-data | fresh | 26 | 2026-12-29T03:26 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_adv_situational | nfl-data | fresh | 26 | 2026-12-29T03:26 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_adv_defensive_players | nfl-data | fresh | 26 | 2026-12-29T03:26 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_adv_specialists | nfl-data | fresh | 26 | 2026-12-29T03:26 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_play_participants | nfl-data | fresh | 14 | 2026-12-29T03:26 | 0.6 | 10 | 2014 | 2026 | yes |
+| espn_nfl_drives | nfl-data | fresh | 26 | 2026-12-29T03:26 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_adv_player_usage | nfl-data | fresh | 26 | 2026-12-29T03:27 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_adv_position_group_usage | nfl-data | fresh | 14 | 2026-12-29T03:27 | 0.6 | 10 | 2014 | 2026 | yes |
+| espn_nfl_adv_tackles | nfl-data | fresh | 14 | 2026-12-29T03:27 | 0.6 | 10 | 2014 | 2026 | yes |
+| espn_nfl_adv_position_group_tackles | nfl-data | fresh | 14 | 2026-12-29T03:27 | 0.6 | 10 | 2014 | 2026 | yes |
+| espn_nfl_adv_team_usage | nfl-data | fresh | 26 | 2026-12-29T03:27 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_adv_drive_scripting | nfl-data | fresh | 26 | 2026-12-29T03:27 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_adv_st_kickers | nfl-data | fresh | 26 | 2026-12-29T03:27 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_adv_st_punters | nfl-data | fresh | 26 | 2026-12-29T03:27 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_adv_st_returners | nfl-data | fresh | 26 | 2026-12-29T03:27 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_adv_st_blocks | nfl-data | fresh | 23 | 2026-12-29T03:27 | 0.6 | 10 | 2005 | 2026 | yes |
+| espn_nfl_adv_st_team | nfl-data | fresh | 26 | 2026-12-29T03:27 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_usage_players | nfl-data | fresh | 26 | 2026-12-29T03:27 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_usage_position_groups | nfl-data | fresh | 14 | 2026-12-29T03:27 | 0.6 | 10 | 2014 | 2026 | yes |
+| espn_nfl_usage_tackles | nfl-data | fresh | 14 | 2026-12-29T03:28 | 0.6 | 10 | 2014 | 2026 | yes |
+| espn_nfl_usage_position_group_tackles | nfl-data | fresh | 14 | 2026-12-29T03:28 | 0.6 | 10 | 2014 | 2026 | yes |
+| espn_nfl_usage_teams | nfl-data | fresh | 26 | 2026-12-29T03:28 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_usage_drive_scripting | nfl-data | fresh | 26 | 2026-12-29T03:28 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_usage_st_kickers | nfl-data | fresh | 26 | 2026-12-29T03:28 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_usage_st_punters | nfl-data | fresh | 26 | 2026-12-29T03:28 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_usage_st_returners | nfl-data | fresh | 26 | 2026-12-29T03:28 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_usage_st_blocks | nfl-data | fresh | 23 | 2026-12-29T03:28 | 0.6 | 10 | 2005 | 2026 | yes |
+| espn_nfl_usage_st_team | nfl-data | fresh | 26 | 2026-12-29T03:28 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_team_tendencies | nfl-data | fresh | 26 | 2026-12-29T03:28 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_coach_tendencies | nfl-data | fresh | 26 | 2026-12-29T03:28 | 0.6 | 10 | 2002 | 2026 | yes |
+| nfl_rolling_windows | nfl-data | fresh | 26 | 2026-12-29T03:28 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_nfl_coach_careers | nfl-data | fresh | 1 | 2026-12-29T03:29 | 0.6 | 10 |  |  |  |
+| nfl_paper_index_games | nfl-data | fresh | 29 | 2026-12-29T03:29 | 0.6 | 10 | 2002 | 2026 | yes |
+| espn_cfb_pbp | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T03:56 | 0.6 | 12 | 2004 | 2026 | yes |
+| cfb_crosswalk | cfbfastR-cfb-data | fresh | 59 | 2026-12-29T03:56 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_adv_team | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T03:58 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_adv_passing | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T03:58 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_adv_rushing | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T03:59 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_adv_receiving | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T03:59 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_adv_defensive | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T03:59 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_adv_turnover | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T03:59 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_adv_drives | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T03:59 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_adv_situational | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:00 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_adv_defensive_players | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:00 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_adv_team_gamelog | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:00 | 0.6 | 12 | 2004 | 2026 | yes |
+| cfb_metric_curves | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:00 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_adv_specialists | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:00 | 0.6 | 12 | 2004 | 2026 | yes |
+| cfb_paper_index_games | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:00 | 0.6 | 12 | 2004 | 2026 | yes |
+| cfb_team_opponent_splits | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:00 | 0.6 | 12 | 2004 | 2026 | yes |
+| cfb_schedules | cfbfastR-cfb-data | fresh | 80 | 2026-12-29T04:00 | 0.6 | 12 | 2001 | 2026 | yes |
+| espn_cfb_team_tendencies | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:02 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_coach_tendencies | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:03 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_percentiles | cfbfastR-cfb-data | fresh | 85 | 2026-12-29T04:04 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_passing | cfbfastR-cfb-data | fresh | 85 | 2026-12-29T04:04 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_team_summaries | cfbfastR-cfb-data | fresh | 85 | 2026-12-29T04:04 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_rushing | cfbfastR-cfb-data | fresh | 85 | 2026-12-29T04:04 | 0.6 | 12 | 2004 | 2026 | yes |
+| cfb_league_averages | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:04 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_receiving | cfbfastR-cfb-data | fresh | 85 | 2026-12-29T04:04 | 0.6 | 12 | 2004 | 2026 | yes |
+| cfb_adjusted_breakdowns | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:05 | 0.6 | 12 | 2004 | 2026 | yes |
+| cfb_special_teams_phase | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:06 | 0.6 | 12 | 2004 | 2026 | yes |
+| cfb_rolling_windows | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:07 | 0.6 | 12 | 2004 | 2026 | yes |
+| cfb_team_adjustment_ledger | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:07 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_adv_player_usage | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:09 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_adv_position_group_usage | cfbfastR-cfb-data | fresh | 43 | 2026-12-29T04:09 | 0.6 | 12 | 2014 | 2026 | yes |
+| espn_cfb_adv_tackles | cfbfastR-cfb-data | fresh | 43 | 2026-12-29T04:10 | 0.6 | 12 | 2014 | 2026 | yes |
+| espn_cfb_adv_position_group_tackles | cfbfastR-cfb-data | fresh | 43 | 2026-12-29T04:10 | 0.6 | 12 | 2014 | 2026 | yes |
+| cfb_ratings_weekly | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:10 | 0.6 | 12 | 2004 | 2026 | yes |
+| cfb_defense_vs_position | cfbfastR-cfb-data | fresh | 43 | 2026-12-29T04:11 | 0.6 | 12 | 2014 | 2026 | yes |
+| espn_cfb_adv_team_usage | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:11 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_adv_drive_scripting | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:11 | 0.6 | 12 | 2004 | 2026 | yes |
+| cfb_team_summaries_weekly | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:12 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_usage_players | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:12 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_usage_position_groups | cfbfastR-cfb-data | fresh | 43 | 2026-12-29T04:13 | 0.6 | 12 | 2014 | 2026 | yes |
+| espn_cfb_usage_tackles | cfbfastR-cfb-data | fresh | 43 | 2026-12-29T04:13 | 0.6 | 12 | 2014 | 2026 | yes |
+| espn_cfb_usage_position_group_tackles | cfbfastR-cfb-data | fresh | 43 | 2026-12-29T04:14 | 0.6 | 12 | 2014 | 2026 | yes |
+| cfb_team_talent | cfbfastR-cfb-data | fresh | 25 | 2026-12-29T04:14 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_model_pbp | cfbfastR-cfb-data | fresh | 177 | 2026-12-29T04:14 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_usage_teams | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:14 | 0.6 | 12 | 2004 | 2026 | yes |
+| cfb_returning_production | cfbfastR-cfb-data | fresh | 25 | 2026-12-29T04:15 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_usage_drive_scripting | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:15 | 0.6 | 12 | 2004 | 2026 | yes |
+| espn_cfb_adv_st_kickers | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:16 | 0.6 | 12 | 2004 | 2026 | yes |
+| cfb_ratings | cfbfastR-cfb-data | fresh | 74 | 2026-12-29T04:16 | 0.5 | 12 | 2004 | 2026 | yes |
+| espn_cfb_adv_st_punters | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:16 | 0.5 | 12 | 2004 | 2026 | yes |
+| espn_cfb_adv_st_returners | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:17 | 0.5 | 12 | 2004 | 2026 | yes |
+| espn_cfb_adv_st_blocks | cfbfastR-cfb-data | fresh | 61 | 2026-12-29T04:17 | 0.5 | 12 | 2008 | 2026 | yes |
+| espn_cfb_adv_st_team | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:18 | 0.5 | 12 | 2004 | 2026 | yes |
+| espn_cfb_qa | cfbfastR-cfb-data | fresh | 96 | 2026-12-29T04:18 | 0.5 | 12 | 2004 | 2026 | yes |
+| espn_cfb_usage_st_kickers | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:18 | 0.5 | 12 | 2004 | 2026 | yes |
+| espn_cfb_usage_st_punters | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:19 | 0.5 | 12 | 2004 | 2026 | yes |
+| espn_cfb_usage_st_returners | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:19 | 0.5 | 12 | 2004 | 2026 | yes |
+| espn_cfb_usage_st_blocks | cfbfastR-cfb-data | fresh | 61 | 2026-12-29T04:19 | 0.5 | 12 | 2008 | 2026 | yes |
+| espn_cfb_usage_st_team | cfbfastR-cfb-data | fresh | 73 | 2026-12-29T04:20 | 0.5 | 12 | 2004 | 2026 | yes |
+| espn_cfb_coach_careers | cfbfastR-cfb-data | fresh | 7 | 2026-12-29T04:22 | 0.5 | 12 |  |  |  |
+| nhl_pbp_full | fastRhockey-nhl-data | fresh | 58 | 2026-12-29T08:06 | 0.4 | 8 | 2010 | 2027 | yes |
+| nhl_skater_boxscores | fastRhockey-nhl-data | fresh | 58 | 2026-12-29T08:06 | 0.4 | 8 | 2010 | 2027 | yes |
+| nhl_goalie_boxscores | fastRhockey-nhl-data | fresh | 58 | 2026-12-29T08:07 | 0.4 | 8 | 2010 | 2027 | yes |
+| nhl_team_boxscores | fastRhockey-nhl-data | fresh | 58 | 2026-12-29T08:07 | 0.4 | 8 | 2010 | 2027 | yes |
+| nhl_game_info | fastRhockey-nhl-data | fresh | 58 | 2026-12-29T08:07 | 0.4 | 8 | 2010 | 2027 | yes |
+| nhl_game_rosters | fastRhockey-nhl-data | fresh | 58 | 2026-12-29T08:07 | 0.4 | 8 | 2010 | 2027 | yes |
+| nhl_shifts | fastRhockey-nhl-data | fresh | 58 | 2026-12-29T08:07 | 0.4 | 8 | 2010 | 2027 | yes |
+| nhl_scoring | fastRhockey-nhl-data | fresh | 58 | 2026-12-29T08:08 | 0.4 | 8 | 2010 | 2027 | yes |
+| nhl_penalties | fastRhockey-nhl-data | fresh | 58 | 2026-12-29T08:08 | 0.4 | 8 | 2010 | 2027 | yes |
+| nhl_scratches | fastRhockey-nhl-data | fresh | 58 | 2026-12-29T08:08 | 0.4 | 8 | 2010 | 2027 | yes |
+| nhl_linescore | fastRhockey-nhl-data | fresh | 58 | 2026-12-29T08:08 | 0.4 | 8 | 2010 | 2027 | yes |
+| nhl_three_stars | fastRhockey-nhl-data | fresh | 58 | 2026-12-29T08:09 | 0.4 | 8 | 2010 | 2027 | yes |
+| nhl_officials | fastRhockey-nhl-data | fresh | 58 | 2026-12-29T08:09 | 0.4 | 8 | 2010 | 2027 | yes |
+| nhl_shots_by_period | fastRhockey-nhl-data | fresh | 58 | 2026-12-29T08:09 | 0.4 | 8 | 2010 | 2027 | yes |
+| nhl_pbp_lite | fastRhockey-nhl-data | fresh | 109 | 2026-12-29T08:09 | 0.4 | 8 | 2010 | 2027 | yes |
+| nhl_player_boxscores | fastRhockey-nhl-data | fresh | 58 | 2026-12-29T08:10 | 0.4 | 8 | 2010 | 2027 | yes |
+| nhl_rosters | fastRhockey-nhl-data | fresh | 58 | 2026-12-29T08:10 | 0.4 | 8 | 2010 | 2027 | yes |
+| nhl_pregame_snapshots | fastRhockey-nhl-data | fresh | 5 | 2026-12-29T08:10 | 0.4 | 8 | 2027 | 2027 | yes |
+| nhl_schedules | fastRhockey-nhl-data | fresh | 64 | 2026-12-29T08:11 | 0.4 | 8 | 2010 | 2027 | yes |
+| cfb_player_war | cfbfastR-cfb-data | fresh | 77 | 2026-12-29T08:47 | 0.4 | 12 | 2004 | 2026 | yes |
+| espn_cfb_injuries | cfbfastR-cfb-data | unwatched | 3 | 2026-12-29T08:57 | 0.4 |  | 2026 | 2026 |  |
+| espn_mlb_injuries | cfbfastR-cfb-data | unwatched | 3 | 2026-12-29T08:57 | 0.4 |  | 2026 | 2026 |  |
+| espn_nba_injuries | cfbfastR-cfb-data | unwatched | 3 | 2026-12-29T08:57 | 0.4 |  | 2027 | 2027 |  |
+| espn_nfl_injuries | cfbfastR-cfb-data | unwatched | 3 | 2026-12-29T08:57 | 0.4 |  | 2026 | 2026 |  |
+| espn_nhl_injuries | cfbfastR-cfb-data | unwatched | 4 | 2026-12-29T08:57 | 0.4 |  | 2026 | 2027 |  |
+| espn_wnba_injuries | cfbfastR-cfb-data | unwatched | 3 | 2026-12-29T08:57 | 0.4 |  | 2026 | 2026 |  |
+| espn_mlb_depthcharts | cfbfastR-cfb-data | unwatched | 3 | 2026-12-29T09:01 | 0.4 |  | 2026 | 2026 |  |
+| nba_player_impact | hoopR-nba-stats-data | fresh | 192 | 2026-12-29T09:01 | 0.4 | 8 | 1997 | 2027 | yes |
+| espn_nba_depthcharts | cfbfastR-cfb-data | unwatched | 3 | 2026-12-29T09:01 | 0.4 |  | 2027 | 2027 |  |
+| espn_nfl_depthcharts | cfbfastR-cfb-data | unwatched | 3 | 2026-12-29T09:01 | 0.4 |  | 2026 | 2026 |  |
+| espn_nhl_depthcharts | cfbfastR-cfb-data | unwatched | 3 | 2026-12-29T09:01 | 0.4 |  | 2027 | 2027 |  |
+| espn_mlb_transactions |  | unwatched | 3 | 2026-12-29T09:01 | 0.4 |  | 2026 | 2026 |  |
+| espn_nba_transactions | hoopR-nba-data | fresh | 3 | 2026-12-29T09:01 | 0.4 | 8 | 2027 | 2027 | yes |
+| espn_nfl_transactions | nfl-data | fresh | 3 | 2026-12-29T09:01 | 0.4 | 10 | 2026 | 2026 | yes |
+| espn_nhl_transactions |  | unwatched | 3 | 2026-12-29T09:02 | 0.4 |  | 2027 | 2027 |  |
+| espn_wnba_transactions | wehoop-wnba-data | idle | 3 | 2026-12-29T09:02 | 0.4 | 7 | 2026 | 2026 | yes |
+| espn_mlb_coaches |  | unwatched | 3 | 2026-12-29T09:03 | 0.4 |  | 2026 | 2026 |  |
+| espn_nba_coaches | hoopR-nba-data | fresh | 3 | 2026-12-29T09:03 | 0.4 | 8 | 2027 | 2027 | yes |
+| espn_nfl_coaches | nfl-data | fresh | 3 | 2026-12-29T09:03 | 0.4 | 10 | 2026 | 2026 | yes |
+| espn_nhl_coaches |  | unwatched | 3 | 2026-12-29T09:03 | 0.4 |  | 2027 | 2027 |  |
+| espn_wnba_coaches | wehoop-wnba-data | idle | 3 | 2026-12-29T09:04 | 0.4 | 7 | 2026 | 2026 | yes |
+| espn_cfb_futures | cfbfastR-cfb-data | fresh | 3 | 2026-12-29T09:04 | 0.3 | 12 | 2026 | 2026 | yes |
+| espn_mbb_futures |  | unwatched | 3 | 2026-12-29T09:04 | 0.3 |  | 2027 | 2027 |  |
+| espn_mlb_futures |  | unwatched | 3 | 2026-12-29T09:04 | 0.3 |  | 2026 | 2026 |  |
+| espn_nba_futures | hoopR-nba-data | fresh | 3 | 2026-12-29T09:04 | 0.3 | 8 | 2027 | 2027 | yes |
+| espn_nfl_futures | nfl-data | fresh | 3 | 2026-12-29T09:04 | 0.3 | 10 | 2026 | 2026 | yes |
+| espn_nhl_futures |  | unwatched | 3 | 2026-12-29T09:04 | 0.3 |  | 2027 | 2027 |  |
+| espn_wnba_futures | wehoop-wnba-data | idle | 3 | 2026-12-29T09:05 | 0.3 | 7 | 2026 | 2026 | yes |
+| espn_cfb_event_odds | cfbfastR-cfb-data | fresh | 3 | 2026-12-29T09:06 | 0.3 | 12 | 2026 | 2026 | yes |
+| espn_mbb_event_odds |  | unwatched | 3 | 2026-12-29T09:06 | 0.3 |  | 2027 | 2027 |  |
+| espn_nba_event_odds | hoopR-nba-data | fresh | 3 | 2026-12-29T09:07 | 0.3 | 8 | 2027 | 2027 | yes |
+| espn_nfl_event_odds | nfl-data | fresh | 3 | 2026-12-29T09:07 | 0.3 | 10 | 2026 | 2026 | yes |
+| espn_nhl_event_odds |  | unwatched | 3 | 2026-12-29T09:07 | 0.3 |  | 2027 | 2027 |  |
+| espn_mbb_team_power_index |  | unwatched | 22 | 2026-12-29T09:07 | 0.3 |  | 2008 | 2027 |  |
+| espn_nba_team_power_index | hoopR-nba-data | fresh | 12 | 2026-12-29T09:07 | 0.3 | 8 | 2017 | 2027 | yes |
+| espn_nfl_team_power_index | nfl-data | fresh | 14 | 2026-12-29T09:07 | 0.3 | 10 | 2015 | 2026 | yes |
+| espn_wnba_team_power_index | wehoop-wnba-data | idle | 6 | 2026-12-29T09:07 | 0.3 | 7 | 2023 | 2026 | yes |
+| yahoo_nfl_injuries |  | unwatched | 3 | 2026-12-29T09:08 | 0.3 |  | 2026 | 2026 |  |
+| yahoo_nba_odds |  | unwatched | 3 | 2026-12-29T09:08 | 0.3 |  | 2027 | 2027 |  |
+| yahoo_nfl_odds |  | unwatched | 3 | 2026-12-29T09:08 | 0.3 |  | 2026 | 2026 |  |
+| yahoo_nfl_transactions |  | unwatched | 3 | 2026-12-29T09:09 | 0.3 |  | 2026 | 2026 |  |
+| ncaa_mbb_blended_rating | ncaa-mbb-hoops-data | fresh | 47 | 2026-12-29T10:17 | 0.3 | 14 | 2013 | 2027 | yes |
+| ncaa_wbb_blended_rating | ncaa-wbb-hoops-data | fresh | 47 | 2026-12-29T10:19 | 0.3 | 14 | 2013 | 2027 | yes |
+| cfb_matchup_features | cfbfastR-cfb-data | fresh | 43 | 2026-12-29T10:25 | 0.3 | 12 | 2014 | 2026 | yes |
+| nba_shot_value | hoopR-nba-stats-data | fresh | 189 | 2026-12-29T10:30 | 0.3 | 8 | 1997 | 2027 | yes |
+| nba_tracking_value | hoopR-nba-stats-data | fresh | 45 | 2026-12-29T10:31 | 0.3 | 8 | 2014 | 2027 | yes |
+| nba_playtype | hoopR-nba-stats-data | fresh | 39 | 2026-12-29T10:31 | 0.3 | 8 | 2016 | 2027 | yes |
+| nba_play_context | hoopR-nba-stats-data | fresh | 375 | 2026-12-29T10:34 | 0.3 | 8 | 1997 | 2027 | yes |
+| cfb_matchup_line | cfbfastR-cfb-data | fresh | 40 | 2026-12-29T11:18 | 0.3 | 12 | 2015 | 2026 | yes |
+| espn_mens_college_basketball_team_boxscores | hoopR-mbb-data | fresh | 79 | 2026-12-29T11:34 | 0.2 | 7 | 2003 | 2027 | yes |
+| espn_mens_college_basketball_player_boxscores | hoopR-mbb-data | fresh | 79 | 2026-12-29T11:36 | 0.2 | 7 | 2003 | 2027 | yes |
+| espn_mens_college_basketball_player_core | hoopR-mbb-data | fresh | 79 | 2026-12-29T11:50 | 0.2 | 7 | 2003 | 2027 | yes |
+| espn_mens_college_basketball_schedules | hoopR-mbb-data | fresh | 88 | 2026-12-29T11:50 | 0.2 | 7 | 2002 | 2027 | yes |
+| espn_mens_college_basketball_shots | hoopR-mbb-data | fresh | 74 | 2026-12-29T11:51 | 0.2 | 7 | 2003 | 2027 | yes |
+| espn_mens_college_basketball_player_season_stats | hoopR-mbb-data | fresh | 80 | 2026-12-29T12:05 | 0.2 | 7 | 2003 | 2027 | yes |
+| espn_mens_college_basketball_team_season_stats | hoopR-mbb-data | fresh | 80 | 2026-12-29T12:06 | 0.2 | 7 | 2003 | 2027 | yes |
+| espn_mens_college_basketball_standings | hoopR-mbb-data | fresh | 80 | 2026-12-29T12:07 | 0.2 | 7 | 2003 | 2027 | yes |
+| espn_mens_college_basketball_game_rosters | hoopR-mbb-data | fresh | 83 | 2026-12-29T12:11 | 0.2 | 7 | 2002 | 2027 | yes |
+| espn_mens_college_basketball_rosters | hoopR-mbb-data | fresh | 14 | 2026-12-29T12:12 | 0.2 | 7 | 2025 | 2027 | yes |
+| espn_mens_college_basketball_officials | hoopR-mbb-data | fresh | 77 | 2026-12-29T12:13 | 0.2 | 7 | 2003 | 2027 | yes |
+| espn_mens_college_basketball_pbp | hoopR-mbb-data | fresh | 73 | 2026-12-29T12:20 | 0.2 | 7 | 2003 | 2027 | yes |
+| espn_mens_college_basketball_rolling_windows | hoopR-mbb-data | fresh | 70 | 2026-12-29T12:21 | 0.2 | 7 | 2006 | 2027 | yes |
+| espn_mens_college_basketball_percentiles | hoopR-mbb-data | fresh | 73 | 2026-12-29T12:21 | 0.2 | 7 | 2005 | 2027 | yes |
+| espn_nba_pbp | hoopR-nba-data | fresh | 82 | 2026-12-29T12:26 | 0.2 | 8 | 2002 | 2027 | yes |
+| espn_nba_team_boxscores | hoopR-nba-data | fresh | 106 | 2026-12-29T12:27 | 0.2 | 8 | 1994 | 2027 | yes |
+| espn_nba_player_boxscores | hoopR-nba-data | fresh | 106 | 2026-12-29T12:27 | 0.2 | 8 | 1994 | 2027 | yes |
+| espn_nba_player_core | hoopR-nba-data | fresh | 106 | 2026-12-29T12:28 | 0.2 | 8 | 1994 | 2027 | yes |
+| espn_nba_schedules | hoopR-nba-data | fresh | 112 | 2026-12-29T12:28 | 0.2 | 8 | 1994 | 2027 | yes |
+| espn_nba_shots | hoopR-nba-data | fresh | 83 | 2026-12-29T12:29 | 0.2 | 8 | 2002 | 2027 | yes |
+| espn_nba_player_season_stats | hoopR-nba-data | fresh | 107 | 2026-12-29T12:30 | 0.2 | 8 | 1994 | 2027 | yes |
+| espn_nba_team_season_stats | hoopR-nba-data | fresh | 107 | 2026-12-29T12:30 | 0.2 | 8 | 1994 | 2027 | yes |
+| espn_nba_standings | hoopR-nba-data | fresh | 83 | 2026-12-29T12:30 | 0.2 | 8 | 2002 | 2027 | yes |
+| espn_nba_game_rosters | hoopR-nba-data | fresh | 107 | 2026-12-29T12:31 | 0.2 | 8 | 1994 | 2027 | yes |
+| espn_nba_rosters | hoopR-nba-data | fresh | 14 | 2026-12-29T12:31 | 0.2 | 8 | 2025 | 2027 | yes |
+| espn_nba_officials | hoopR-nba-data | fresh | 107 | 2026-12-29T12:32 | 0.2 | 8 | 1994 | 2027 | yes |
+| espn_nba_percentiles | hoopR-nba-data | fresh | 106 | 2026-12-29T12:32 | 0.2 | 8 | 1994 | 2027 | yes |
+| ncaa_mbb_schedule | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-29T12:32 | 0.2 | 14 | 2010 | 2027 | yes |
+| ncaa_mbb_rosters | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-29T12:35 | 0.2 | 14 | 2010 | 2027 | yes |
+| ncaa_mbb_pbp | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-29T12:49 | 0.2 | 14 | 2010 | 2027 | yes |
+| nfl_ngs_schedules | nfl-ngs-data | fresh | 41 | 2026-12-29T12:49 | 0.2 | 10 | 2009 | 2026 | yes |
+| nfl_ngs_passing | nfl-ngs-data | fresh | 27 | 2026-12-29T12:50 | 0.2 | 10 | 2016 | 2026 | yes |
+| nfl_ngs_rushing | nfl-ngs-data | fresh | 27 | 2026-12-29T12:50 | 0.2 | 10 | 2016 | 2026 | yes |
+| nfl_ngs_receiving | nfl-ngs-data | fresh | 27 | 2026-12-29T12:50 | 0.2 | 10 | 2016 | 2026 | yes |
+| nfl_ngs_statboard_leaders | nfl-ngs-data | fresh | 27 | 2026-12-29T12:51 | 0.2 | 10 | 2016 | 2026 | yes |
+| nfl_ngs_leaders | nfl-ngs-data | fresh | 27 | 2026-12-29T12:51 | 0.2 | 10 | 2016 | 2026 | yes |
+| nfl_ngs_gamecenter_passers | nfl-ngs-data | fresh | 41 | 2026-12-29T12:52 | 0.2 | 10 | 2009 | 2026 | yes |
+| ncaa_mbb_player_box | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-29T12:52 | 0.2 | 14 | 2010 | 2027 | yes |
+| nfl_ngs_gamecenter_rushers | nfl-ngs-data | fresh | 29 | 2026-12-29T12:52 | 0.2 | 10 | 2015 | 2026 | yes |
+| nfl_ngs_gamecenter_receivers | nfl-ngs-data | fresh | 29 | 2026-12-29T12:53 | 0.2 | 10 | 2015 | 2026 | yes |
+| nfl_ngs_gamecenter_pass_rushers | nfl-ngs-data | fresh | 27 | 2026-12-29T12:53 | 0.2 | 10 | 2016 | 2026 | yes |
+| nfl_ngs_gamecenter_leaders | nfl-ngs-data | fresh | 27 | 2026-12-29T12:53 | 0.2 | 10 | 2016 | 2026 | yes |
+| nfl_ngs_highlights | nfl-ngs-data | fresh | 23 | 2026-12-29T12:53 | 0.2 | 10 | 2018 | 2026 | yes |
+| ncaa_mbb_team_box | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-29T12:54 | 0.2 | 14 | 2010 | 2027 | yes |
+| ncaa_mbb_lineups | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-29T12:57 | 0.2 | 14 | 2010 | 2027 | yes |
+| nfl_ngs_highlight_participation | nfl-ngs-data | fresh | 23 | 2026-12-29T13:00 | 0.2 | 10 | 2018 | 2026 | yes |
+| ncaa_mbb_matchup_stints | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-29T13:02 | 0.2 | 14 | 2010 | 2027 | yes |
+| ncaa_mbb_possessions | ncaa-mbb-hoops-data | fresh | 58 | 2026-12-29T13:05 | 0.2 | 14 | 2010 | 2027 | yes |
+| nfl_ngs_highlight_events | nfl-ngs-data | fresh | 23 | 2026-12-29T13:07 | 0.2 | 10 | 2018 | 2026 | yes |
+| ncaa_mbb_shots | ncaa-mbb-hoops-data | fresh | 31 | 2026-12-29T13:08 | 0.2 | 14 | 2019 | 2027 | yes |
+| nfl_ngs_highlight_tracking | nfl-ngs-data | fresh | 14 | 2026-12-29T13:08 | 0.2 | 10 | 2018 | 2026 | yes |
+| ncaa_mbb_linescore | ncaa-mbb-hoops-data | fresh | 7 | 2026-12-29T13:10 | 0.2 | 14 | 2027 | 2027 | yes |
+| ncaa_mbb_team_stats | ncaa-mbb-hoops-data | fresh | 7 | 2026-12-29T13:13 | 0.2 | 14 | 2027 | 2027 | yes |
+| cfbfastR_cfb_pbp | cfbfastR-data | fresh | 54 | 2026-12-29T13:14 | 0.2 | 12 | 2014 | 2026 | yes |
+| ncaa_mbb_officials | ncaa-mbb-hoops-data | fresh | 7 | 2026-12-29T13:15 | 0.2 | 14 | 2027 | 2027 | yes |
+| nba_stats_shooting | hoopR-nba-stats-data | fresh | 196 | 2026-12-29T13:17 | 0.2 | 8 | 1997 | 2027 | yes |
+| ncaa_wbb_schedule | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-29T13:18 | 0.2 | 14 | 2010 | 2027 | yes |
+| ncaa_wbb_rosters | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-29T13:20 | 0.2 | 14 | 2010 | 2027 | yes |
+| nba_current_impact | hoopR-nba-stats-data | fresh | 65 | 2026-12-29T13:26 | 0.2 | 8 | 2007 | 2027 | yes |
+| ncaa_wbb_pbp | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-29T13:32 | 0.2 | 14 | 2010 | 2027 | yes |
+| ncaa_wbb_player_box | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-29T13:34 | 0.2 | 14 | 2010 | 2027 | yes |
+| ncaa_wbb_team_box | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-29T13:36 | 0.2 | 14 | 2010 | 2027 | yes |
+| ncaa_mbb_metric_curves | ncaa-mbb-hoops-data | fresh | 31 | 2026-12-29T13:37 | 0.2 | 14 | 2019 | 2027 | yes |
+| ncaa_wbb_lineups | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-29T13:39 | 0.2 | 14 | 2010 | 2027 | yes |
+| ncaa_wbb_matchup_stints | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-29T13:42 | 0.2 | 14 | 2010 | 2027 | yes |
+| ncaa_wbb_possessions | ncaa-wbb-hoops-data | fresh | 58 | 2026-12-29T13:45 | 0.2 | 14 | 2010 | 2027 | yes |
+| ncaa_wbb_shots | ncaa-wbb-hoops-data | fresh | 31 | 2026-12-29T13:48 | 0.2 | 14 | 2019 | 2027 | yes |
+| ncaa_wbb_linescore | ncaa-wbb-hoops-data | fresh | 7 | 2026-12-29T13:50 | 0.2 | 14 | 2027 | 2027 | yes |
+| ncaa_wbb_team_stats | ncaa-wbb-hoops-data | fresh | 7 | 2026-12-29T13:52 | 0.1 | 14 | 2027 | 2027 | yes |
+| ncaa_wbb_officials | ncaa-wbb-hoops-data | fresh | 7 | 2026-12-29T13:54 | 0.1 | 14 | 2027 | 2027 | yes |
+| nba_stats_schedules | hoopR-nba-stats-data | fresh | 98 | 2026-12-29T15:19 | 0.1 | 8 | 1997 | 2027 | yes |
+| nba_stats_pbp | hoopR-nba-stats-data | fresh | 94 | 2026-12-29T15:19 | 0.1 | 8 | 1997 | 2027 | yes |
+| nba_stats_possessions | hoopR-nba-stats-data | fresh | 94 | 2026-12-29T15:19 | 0.1 | 8 | 1997 | 2027 | yes |
+| nba_stats_game_lineups | hoopR-nba-stats-data | fresh | 94 | 2026-12-29T15:20 | 0.1 | 8 | 1997 | 2027 | yes |
+| nba_stats_team_strength | hoopR-nba-stats-data | fresh | 95 | 2026-12-29T15:20 | 0.1 | 8 | 1997 | 2027 | yes |
+| nba_stats_leaguedash | hoopR-nba-stats-data | fresh | 871 | 2026-12-29T15:22 | 0.1 | 8 | 1996 | 2027 | yes |
+| nba_stats_synergy | hoopR-nba-stats-data | fresh | 830 | 2026-12-29T15:23 | 0.1 | 8 | 2016 | 2027 | yes |
+| nba_stats_matchups | hoopR-nba-stats-data | fresh | 78 | 2026-12-29T15:24 | 0.1 | 8 | 2018 | 2027 | yes |
+| nba_stats_hustle | hoopR-nba-stats-data | fresh | 94 | 2026-12-29T15:24 | 0.1 | 8 | 2016 | 2027 | yes |
+| nba_stats_dunk_scores | hoopR-nba-stats-data | fresh | 11 | 2026-12-29T15:41 | 0.1 | 8 | 2025 | 2027 | yes |
+| nba_stats_game_hustle | hoopR-nba-stats-data | fresh | 38 | 2026-12-29T15:41 | 0.1 | 8 | 2016 | 2027 | yes |
+| nba_stats_game_matchups | hoopR-nba-stats-data | fresh | 34 | 2026-12-29T15:41 | 0.1 | 8 | 2018 | 2027 | yes |
+| nba_stats_game_rosters | hoopR-nba-stats-data | fresh | 97 | 2026-12-29T15:42 | 0.1 | 8 | 1997 | 2027 | yes |
+| nba_stats_game_rotations | hoopR-nba-stats-data | fresh | 38 | 2026-12-29T15:42 | 0.1 | 8 | 2016 | 2027 | yes |
+| nba_stats_gravity | hoopR-nba-stats-data | fresh | 8 | 2026-12-29T15:42 | 0.1 | 8 | 2026 | 2027 | yes |
+| nba_stats_handle_scores | hoopR-nba-stats-data | fresh | 8 | 2026-12-29T15:42 | 0.1 | 8 | 2026 | 2027 | yes |
+| nba_stats_injury_report | hoopR-nba-stats-data | fresh | 29 | 2026-12-29T15:42 | 0.1 | 8 | 2019 | 2027 | yes |
+| nba_stats_leverage | hoopR-nba-stats-data | fresh | 8 | 2026-12-29T15:43 | 0.1 | 8 | 2026 | 2027 | yes |
+| nba_stats_lineups | hoopR-nba-stats-data | fresh | 64 | 2026-12-29T15:43 | 0.1 | 8 | 2008 | 2027 | yes |
+| nba_stats_metric_curves | hoopR-nba-stats-data | fresh | 95 | 2026-12-29T15:43 | 0.1 | 8 | 1997 | 2027 | yes |
+| nba_stats_officials | hoopR-nba-stats-data | fresh | 97 | 2026-12-29T15:43 | 0.1 | 8 | 1997 | 2027 | yes |
+| nba_stats_player_boxscores | hoopR-nba-stats-data | fresh | 106 | 2026-12-29T15:43 | 0.1 | 8 | 1994 | 2027 | yes |
+| nba_stats_player_game_logs | hoopR-nba-stats-data | fresh | 97 | 2026-12-29T15:44 | 0.1 | 8 | 1997 | 2027 | yes |
+| nba_stats_player_season_stats | hoopR-nba-stats-data | fresh | 97 | 2026-12-29T15:44 | 0.1 | 8 | 1997 | 2027 | yes |
+| nba_stats_rolling_windows | hoopR-nba-stats-data | fresh | 95 | 2026-12-29T15:44 | 0.1 | 8 | 1997 | 2027 | yes |
+| nba_stats_rosters | hoopR-nba-stats-data | fresh | 97 | 2026-12-29T15:44 | 0.1 | 8 | 1997 | 2027 | yes |
+| nba_stats_shot_quality | hoopR-nba-stats-data | fresh | 8 | 2026-12-29T15:45 | 0.1 | 8 | 2026 | 2027 | yes |
+| nba_stats_shots | hoopR-nba-stats-data | fresh | 97 | 2026-12-29T15:45 | 0.1 | 8 | 1997 | 2027 | yes |
+| nba_stats_standings | hoopR-nba-stats-data | fresh | 97 | 2026-12-29T15:45 | 0.1 | 8 | 1997 | 2027 | yes |
+| nba_stats_team_boxscores | hoopR-nba-stats-data | fresh | 106 | 2026-12-29T15:45 | 0.1 | 8 | 1994 | 2027 | yes |
+| nba_stats_team_game_logs | hoopR-nba-stats-data | fresh | 97 | 2026-12-29T15:46 | 0.1 | 8 | 1997 | 2027 | yes |
+| nba_stats_team_season_stats | hoopR-nba-stats-data | fresh | 97 | 2026-12-29T15:46 | 0.1 | 8 | 1997 | 2027 | yes |
+| ncaa_mfb_schedule | ncaa-mfb-football-data | fresh | 46 | 2026-12-29T15:50 | 0.1 | 12 | 2013 | 2026 | yes |
+| ncaa_mfb_pbp | ncaa-mfb-football-data | fresh | 46 | 2026-12-29T15:51 | 0.1 | 12 | 2013 | 2026 | yes |
+| ncaa_mfb_pbp_cfbfastr | ncaa-mfb-football-data | fresh | 46 | 2026-12-29T15:52 | 0.1 | 12 | 2013 | 2026 | yes |
+| ncaa_mfb_team_stats | ncaa-mfb-football-data | fresh | 46 | 2026-12-29T15:53 | 0.1 | 12 | 2013 | 2026 | yes |
+| ncaa_mfb_player_stats | ncaa-mfb-football-data | fresh | 46 | 2026-12-29T15:53 | 0.1 | 12 | 2013 | 2026 | yes |
+| espn_womens_college_basketball_team_boxscores | wehoop-wbb-data | fresh | 76 | 2026-12-29T15:53 | 0.1 | 7 | 2004 | 2027 | yes |
+| ncaa_mfb_drives | ncaa-mfb-football-data | fresh | 46 | 2026-12-29T15:53 | 0.1 | 12 | 2013 | 2026 | yes |
+| ncaa_mfb_officials | ncaa-mfb-football-data | fresh | 46 | 2026-12-29T15:53 | 0.1 | 12 | 2013 | 2026 | yes |
+| ncaa_mfb_linescore | ncaa-mfb-football-data | fresh | 46 | 2026-12-29T15:54 | 0.1 | 12 | 2013 | 2026 | yes |
+| ncaa_mfb_qa | ncaa-mfb-football-data | fresh | 60 | 2026-12-29T15:54 | 0.1 | 12 | 2013 | 2026 | yes |
+| ncaa_mfb_player_defense | ncaa-mfb-football-data | fresh | 46 | 2026-12-29T15:54 | 0.1 | 12 | 2013 | 2026 | yes |
+| espn_womens_college_basketball_player_boxscores | wehoop-wbb-data | fresh | 76 | 2026-12-29T15:55 | 0.1 | 7 | 2004 | 2027 | yes |
+| espn_womens_college_basketball_player_core | wehoop-wbb-data | fresh | 76 | 2026-12-29T15:57 | 0.1 | 7 | 2004 | 2027 | yes |
+| espn_womens_college_basketball_schedules | wehoop-wbb-data | fresh | 91 | 2026-12-29T15:57 | 0.1 | 7 | 2001 | 2027 | yes |
+| espn_womens_college_basketball_shots | wehoop-wbb-data | fresh | 77 | 2026-12-29T15:58 | 0.1 | 7 | 2004 | 2027 | yes |
+| espn_womens_college_basketball_rosters | wehoop-wbb-data | fresh | 11 | 2026-12-29T15:58 | 0.1 | 7 | 2026 | 2027 | yes |
+| espn_womens_college_basketball_player_season_stats | wehoop-wbb-data | fresh | 59 | 2026-12-29T16:01 | 0.1 | 7 | 2010 | 2027 | yes |
+| espn_womens_college_basketball_team_season_stats | wehoop-wbb-data | fresh | 58 | 2026-12-29T16:01 | 0.1 | 7 | 2010 | 2027 | yes |
+| espn_womens_college_basketball_standings | wehoop-wbb-data | fresh | 86 | 2026-12-29T16:01 | 0.1 | 7 | 2001 | 2027 | yes |
+| espn_womens_college_basketball_game_rosters | wehoop-wbb-data | fresh | 77 | 2026-12-29T16:02 | 0.1 | 7 | 2004 | 2027 | yes |
+| espn_womens_college_basketball_officials | wehoop-wbb-data | fresh | 47 | 2026-12-29T16:03 | 0.1 | 7 | 2014 | 2027 | yes |
+| wbb_crosswalk | wehoop-wbb-data | fresh | 175 | 2026-12-29T16:07 | 0.1 | 7 | 2002 | 2027 | yes |
+| espn_womens_college_basketball_pbp | wehoop-wbb-data | fresh | 76 | 2026-12-29T16:12 | 0.1 | 7 | 2004 | 2027 | yes |
+| espn_womens_college_basketball_rolling_windows | wehoop-wbb-data | fresh | 76 | 2026-12-29T16:13 | 0.1 | 7 | 2004 | 2027 | yes |
+| ncaa_wbb_metric_curves | ncaa-wbb-hoops-data | fresh | 31 | 2026-12-29T16:13 | 0.1 | 14 | 2019 | 2027 | yes |
+| espn_womens_college_basketball_percentiles | wehoop-wbb-data | fresh | 76 | 2026-12-29T16:13 | 0.1 | 7 | 2004 | 2027 | yes |
+| mbb_crosswalk | hoopR-mbb-data | fresh | 223 | 2026-12-29T16:30 | 0.0 | 7 | 2002 | 2027 | yes |
+| nba_crosswalk | hoopR-nba-data | fresh | 241 | 2026-12-29T16:32 | 0.0 | 8 | 2002 | 2027 | yes |
+| pwhl_pbp | fastRhockey-pwhl-data | fresh | 17 | 2026-12-29T16:54 | 0.0 | 10 | 2024 | 2027 | yes |
+| pwhl_shifts | fastRhockey-pwhl-data | fresh | 16 | 2026-12-29T16:54 | 0.0 | 10 | 2024 | 2027 | yes |
+| pwhl_skater_boxscores | fastRhockey-pwhl-data | fresh | 16 | 2026-12-29T16:55 | 0.0 | 10 | 2024 | 2027 | yes |
+| pwhl_goalie_boxscores | fastRhockey-pwhl-data | fresh | 16 | 2026-12-29T16:55 | 0.0 | 10 | 2024 | 2027 | yes |
+| pwhl_team_boxscores | fastRhockey-pwhl-data | fresh | 16 | 2026-12-29T16:55 | 0.0 | 10 | 2024 | 2027 | yes |
+| pwhl_game_info | fastRhockey-pwhl-data | fresh | 16 | 2026-12-29T16:55 | 0.0 | 10 | 2024 | 2027 | yes |
+| pwhl_game_rosters | fastRhockey-pwhl-data | fresh | 16 | 2026-12-29T16:55 | 0.0 | 10 | 2024 | 2027 | yes |
+| pwhl_scoring_summary | fastRhockey-pwhl-data | fresh | 16 | 2026-12-29T16:55 | 0.0 | 10 | 2024 | 2027 | yes |
+| pwhl_penalty_summary | fastRhockey-pwhl-data | fresh | 16 | 2026-12-29T16:55 | 0.0 | 10 | 2024 | 2027 | yes |
+| pwhl_three_stars | fastRhockey-pwhl-data | fresh | 16 | 2026-12-29T16:56 | 0.0 | 10 | 2024 | 2027 | yes |
+| pwhl_officials | fastRhockey-pwhl-data | fresh | 16 | 2026-12-29T16:56 | 0.0 | 10 | 2024 | 2027 | yes |
+| pwhl_shots_by_period | fastRhockey-pwhl-data | fresh | 16 | 2026-12-29T16:56 | 0.0 | 10 | 2024 | 2027 | yes |
+| pwhl_player_boxscores | fastRhockey-pwhl-data | fresh | 16 | 2026-12-29T16:56 | 0.0 | 10 | 2024 | 2027 | yes |
+| pwhl_rosters | fastRhockey-pwhl-data | fresh | 16 | 2026-12-29T16:56 | 0.0 | 10 | 2024 | 2027 | yes |
+| pwhl_schedules | fastRhockey-pwhl-data | fresh | 22 | 2026-12-29T16:56 | 0.0 | 10 | 2024 | 2027 | yes |
+| pwhl_game_predictions | fastRhockey-pwhl-data | fresh | 17 | 2026-12-29T16:58 | 0.0 | 10 | 2024 | 2027 | yes |
+| pwhl_team_ratings | fastRhockey-pwhl-data | fresh | 17 | 2026-12-29T16:58 | 0.0 | 10 | 2024 | 2027 | yes |
 
 ## Producers
 
@@ -625,21 +625,21 @@ One row per repo that publishes to `sportsdataverse-data` (config: `producers.js
 
 | repo | state | in season | data updated | any tag updated | through season | update workflows | stale tags | empty tags | season gaps | harness findings |
 |---|---|---|---|---|---|---|---|---|---|---|
-| [cfbfastR-cfb-data](https://github.com/sportsdataverse/cfbfastR-cfb-data) | fresh | yes | 2026-12-28 | 2026-12-28 | 2026 | `daily_cfb.yml` success 2026-09-29<br>`cfb_ratings_cron.yml` success 2026-12-11<br>`cfb_fpi_weekly.yml` disabled 2026-12-27<br>`cfb_recruiting_proj_cron.yml` success 2026-12-22<br>`cfb_model_pipeline.yml` success 2026-11-04<br>`espn_daily_snapshots.yml` disabled 2026-12-28 | 3 | 0 | 0 | 5 |
-| [cfbfastR-data](https://github.com/sportsdataverse/cfbfastR-data) | fresh | yes | 2026-12-28 | 2026-12-28 | 2026 | `daily_cfb.yml` success 2026-12-28 | 0 | 0 | 0 | 0 |
-| [ncaa-mfb-football-data](https://github.com/sportsdataverse/ncaa-mfb-football-data) | fresh | yes | 2026-12-28 | 2026-12-28 | 2026 | `daily_ncaa_mfb_data.yml` success 2026-12-28 | 1 | 0 | 0 | 0 |
-| [nfl-data](https://github.com/sportsdataverse/nfl-data) | fresh | yes | 2026-12-28 | 2026-12-28 | 2026 | `espn_nfl_cron.yml` success 2026-12-28<br>`nfl_pbp_cron.yml` success 2026-12-27<br>`nfl_ratings_weekly.yml` success 2026-12-27<br>`nfl_rosters_players_cron.yml` success 2026-12-28<br>`nfl_model_pipeline.yml` success 2026-11-04 | 0 | 0 | 0 | 40 |
-| [nfl-ngs-data](https://github.com/sportsdataverse/nfl-ngs-data) | fresh | yes | 2026-12-28 | 2026-12-28 | 2026 | `daily_ngs.yml` success 2026-12-28 | 0 | 0 | 0 | 0 |
-| [hoopR-mbb-data](https://github.com/sportsdataverse/hoopR-mbb-data) | fresh | yes | 2026-12-28 | 2026-12-28 | 2027 | `daily_mbb.yml` success 2026-12-28<br>`mbb_models_cron.yml` success 2026-12-27 | 0 | 0 | 1 | 0 |
-| [ncaa-mbb-hoops-data](https://github.com/sportsdataverse/ncaa-mbb-hoops-data) | fresh | yes | 2026-12-28 | 2026-12-28 | 2027 | `ncaa_mbb_models.yml` success 2026-11-04 | 1 | 0 | 1 | 0 |
-| [hoopR-nba-data](https://github.com/sportsdataverse/hoopR-nba-data) | fresh | yes | 2026-12-28 | 2026-12-28 | 2027 | `daily_nba.yml` success 2026-12-28 | 0 | 0 | 0 | 0 |
-| [hoopR-nba-stats-data](https://github.com/sportsdataverse/hoopR-nba-stats-data) | fresh | yes | 2026-12-28 | 2026-12-28 | 2027 | `daily_nba_stats.yml` success 2026-12-28<br>`nba_models.yml` success 2026-12-28<br>`annual_nba_stats_draft.yml` success 2026-10-12 | 0 | 0 | 0 | 0 |
-| [wehoop-wbb-data](https://github.com/sportsdataverse/wehoop-wbb-data) | fresh | yes | 2026-12-28 | 2026-12-28 | 2027 | `daily_wbb.yml` success 2026-12-28<br>`weekly_wbb.yml` success 2026-12-27<br>`wbb_models_cron.yml` success 2026-12-27 | 0 | 0 | 1 | 0 |
-| [ncaa-wbb-hoops-data](https://github.com/sportsdataverse/ncaa-wbb-hoops-data) | fresh | yes | 2026-12-28 | 2026-12-28 | 2027 | `ncaa_wbb_models.yml` no runs | 1 | 0 | 1 | 0 |
-| [wehoop-wnba-data](https://github.com/sportsdataverse/wehoop-wnba-data) | idle | no | 2026-12-28 | 2026-12-28 | 2026 | `daily_wnba.yml` success 2026-12-23<br>`weekly_wnba.yml` success 2026-12-27<br>`annual_wnba_draft.yml` success 2026-12-23 | 0 | 0 | 0 | 0 |
+| [cfbfastR-cfb-data](https://github.com/sportsdataverse/cfbfastR-cfb-data) | fresh | yes | 2026-12-29 | 2026-12-29 | 2026 | `daily_cfb.yml` success 2026-09-29<br>`cfb_ratings_cron.yml` success 2026-12-11<br>`cfb_fpi_weekly.yml` disabled 2026-12-27<br>`cfb_recruiting_proj_cron.yml` success 2026-12-22<br>`cfb_model_pipeline.yml` success 2026-11-04<br>`espn_daily_snapshots.yml` success 2026-12-29 | 2 | 0 | 0 | 8 |
+| [cfbfastR-data](https://github.com/sportsdataverse/cfbfastR-data) | fresh | yes | 2026-12-29 | 2026-12-29 | 2026 | `daily_cfb.yml` success 2026-12-29 | 0 | 0 | 0 | 0 |
+| [ncaa-mfb-football-data](https://github.com/sportsdataverse/ncaa-mfb-football-data) | fresh | yes | 2026-12-29 | 2026-12-29 | 2026 | `daily_ncaa_mfb_data.yml` success 2026-12-29 | 1 | 0 | 0 | 0 |
+| [nfl-data](https://github.com/sportsdataverse/nfl-data) | fresh | yes | 2026-12-29 | 2026-12-29 | 2026 | `espn_nfl_cron.yml` success 2026-12-29<br>`nfl_pbp_cron.yml` success 2026-12-29<br>`nfl_ratings_weekly.yml` success 2026-12-27<br>`nfl_rosters_players_cron.yml` success 2026-12-29<br>`nfl_model_pipeline.yml` success 2026-11-04 | 0 | 0 | 0 | 17 |
+| [nfl-ngs-data](https://github.com/sportsdataverse/nfl-ngs-data) | fresh | yes | 2026-12-29 | 2026-12-29 | 2026 | `daily_ngs.yml` success 2026-12-29 | 0 | 0 | 0 | 0 |
+| [hoopR-mbb-data](https://github.com/sportsdataverse/hoopR-mbb-data) | fresh | yes | 2026-12-29 | 2026-12-29 | 2027 | `daily_mbb.yml` success 2026-12-29<br>`mbb_models_cron.yml` success 2026-12-28 | 0 | 0 | 1 | 0 |
+| [ncaa-mbb-hoops-data](https://github.com/sportsdataverse/ncaa-mbb-hoops-data) | fresh | yes | 2026-12-29 | 2026-12-29 | 2027 | `ncaa_mbb_models.yml` success 2026-11-04 | 1 | 0 | 1 | 0 |
+| [hoopR-nba-data](https://github.com/sportsdataverse/hoopR-nba-data) | fresh | yes | 2026-12-29 | 2026-12-29 | 2027 | `daily_nba.yml` success 2026-12-29 | 0 | 0 | 0 | 0 |
+| [hoopR-nba-stats-data](https://github.com/sportsdataverse/hoopR-nba-stats-data) | fresh | yes | 2026-12-29 | 2026-12-29 | 2027 | `daily_nba_stats.yml` success 2026-12-29<br>`nba_models.yml` success 2026-12-29<br>`annual_nba_stats_draft.yml` success 2026-10-12 | 0 | 0 | 0 | 0 |
+| [wehoop-wbb-data](https://github.com/sportsdataverse/wehoop-wbb-data) | fresh | yes | 2026-12-29 | 2026-12-29 | 2027 | `daily_wbb.yml` success 2026-12-29<br>`weekly_wbb.yml` success 2026-12-27<br>`wbb_models_cron.yml` success 2026-12-28 | 0 | 0 | 1 | 0 |
+| [ncaa-wbb-hoops-data](https://github.com/sportsdataverse/ncaa-wbb-hoops-data) | fresh | yes | 2026-12-29 | 2026-12-29 | 2027 | `ncaa_wbb_models.yml` no runs | 1 | 0 | 1 | 0 |
+| [wehoop-wnba-data](https://github.com/sportsdataverse/wehoop-wnba-data) | idle | no | 2026-12-28 | 2026-12-29 | 2026 | `daily_wnba.yml` success 2026-12-23<br>`weekly_wnba.yml` success 2026-12-27<br>`annual_wnba_draft.yml` success 2026-12-23 | 0 | 0 | 0 | 0 |
 | [wehoop-wnba-stats-data](https://github.com/sportsdataverse/wehoop-wnba-stats-data) | idle | no | 2026-12-27 | 2026-12-28 | 2026 | `daily_wnba_stats.yml` success 2026-12-23<br>`wnba_models.yml` no runs<br>`annual_wnba_stats_draft.yml` success 2026-05-30 | 0 | 0 | 0 | 0 |
-| [fastRhockey-nhl-data](https://github.com/sportsdataverse/fastRhockey-nhl-data) | fresh | yes | 2026-12-28 | 2026-12-28 | 2027 | `daily_nhl_python.yml` disabled 2026-07-22<br>`nhl_model_pipeline.yml` failure 2026-11-12 | 0 | 0 | 0 | 0 |
-| [fastRhockey-pwhl-data](https://github.com/sportsdataverse/fastRhockey-pwhl-data) | fresh | yes | 2026-12-28 | 2026-12-28 | 2027 | `daily_pwhl_python.yml` success 2026-12-28<br>`pwhl_xg_cron.yml` success 2026-12-27 | 0 | 0 | 1 | 0 |
+| [fastRhockey-nhl-data](https://github.com/sportsdataverse/fastRhockey-nhl-data) | fresh | yes | 2026-12-29 | 2026-12-29 | 2027 | `daily_nhl_python.yml` disabled 2026-07-22<br>`nhl_model_pipeline.yml` failure 2026-11-12 | 0 | 0 | 0 | 0 |
+| [fastRhockey-pwhl-data](https://github.com/sportsdataverse/fastRhockey-pwhl-data) | fresh | yes | 2026-12-29 | 2026-12-29 | 2027 | `daily_pwhl_python.yml` success 2026-12-29<br>`pwhl_xg_cron.yml` success 2026-12-28 | 0 | 0 | 1 | 0 |
 | [baseballr-data](https://github.com/sportsdataverse/baseballr-data) | idle | no | 2026-12-24 | 2026-12-27 | 2026 | `mlb_models_cron.yml` success 2026-12-27 | 0 | 0 | 2 | 0 |
 | [sdv-reference-data](https://github.com/sportsdataverse/sdv-reference-data) | fresh | yes | 2026-12-27 | 2026-12-27 | 2027 | — | 0 | 0 | 0 | 0 |
 
@@ -649,25 +649,25 @@ Stale, empty and behind-the-current-season tags on the hub, and the open validat
 
 | problem | tag | producer | newest asset | age (d) | window (d) | through season |
 |---|---|---|---|---|---|---|
-| stale | ncaa_mbb_rapm_within_team | ncaa-mbb-hoops-data | 2026-08-24 | 126.8 | 14 | 2026 |
-| behind the current season | ncaa_mbb_rapm_within_team | ncaa-mbb-hoops-data | 2026-08-24 | 126.8 | 14 | 2026 |
-| stale | ncaa_wbb_rapm_within_team | ncaa-wbb-hoops-data | 2026-08-24 | 126.8 | 14 | 2026 |
-| behind the current season | ncaa_wbb_rapm_within_team | ncaa-wbb-hoops-data | 2026-08-24 | 126.8 | 14 | 2026 |
-| stale | ncaa_mfb_rosters | ncaa-mfb-football-data | 2026-10-27 | 62.1 | 12 | 2026 |
-| stale | cfb_recruits | cfbfastR-cfb-data | 2026-12-02 | 26.1 | 12 | 2026 |
-| stale | cfb_fpi_weekly | cfbfastR-cfb-data | 2026-12-08 | 20.7 | 12 | 2026 |
-| stale | cfb_player_war | cfbfastR-cfb-data | 2026-12-15 | 13.7 | 12 | 2026 |
-| behind the current season | mlb_savant_year_to_year | baseballr-data | 2026-12-16 | 12.6 | 7 | 2025 |
-| behind the current season | ncaa_baseball_player_batting_from_pbp | baseballr-data | 2026-12-24 | 4.8 | 7 | 2023 |
-| behind the current season | pwhl_shootout | fastRhockey-pwhl-data | 2026-12-26 | 2.1 | 10 | 2026 |
-| behind the current season | mbb_adjusted_breakdowns | hoopR-mbb-data | 2026-12-27 | 1.1 | 7 | 2026 |
-| behind the current season | wbb_adjusted_breakdowns | wehoop-wbb-data | 2026-12-27 | 1.1 | 7 | 2026 |
+| stale | ncaa_mbb_rapm_within_team | ncaa-mbb-hoops-data | 2026-08-24 | 127.6 | 14 | 2026 |
+| behind the current season | ncaa_mbb_rapm_within_team | ncaa-mbb-hoops-data | 2026-08-24 | 127.6 | 14 | 2026 |
+| stale | ncaa_wbb_rapm_within_team | ncaa-wbb-hoops-data | 2026-08-24 | 127.6 | 14 | 2026 |
+| behind the current season | ncaa_wbb_rapm_within_team | ncaa-wbb-hoops-data | 2026-08-24 | 127.6 | 14 | 2026 |
+| stale | ncaa_mfb_rosters | ncaa-mfb-football-data | 2026-10-27 | 63.0 | 12 | 2026 |
+| stale | cfb_recruits | cfbfastR-cfb-data | 2026-12-02 | 27.0 | 12 | 2026 |
+| stale | cfb_fpi_weekly | cfbfastR-cfb-data | 2026-12-08 | 21.6 | 12 | 2026 |
+| behind the current season | mlb_savant_year_to_year | baseballr-data | 2026-12-16 | 13.5 | 7 | 2025 |
+| behind the current season | ncaa_baseball_player_batting_from_pbp | baseballr-data | 2026-12-24 | 5.7 | 7 | 2023 |
+| behind the current season | pwhl_shootout | fastRhockey-pwhl-data | 2026-12-26 | 3.0 | 10 | 2026 |
+| behind the current season | mbb_adjusted_breakdowns | hoopR-mbb-data | 2026-12-27 | 2.0 | 7 | 2026 |
+| behind the current season | wbb_adjusted_breakdowns | wehoop-wbb-data | 2026-12-27 | 2.0 | 7 | 2026 |
 
 | harness issue | dataset | findings | producer | updated |
 |---|---|---|---|---|
-| [sportsdataverse-py#415](https://github.com/sportsdataverse/sportsdataverse-py/issues/415) | cfb_model_pbp | 5 | cfbfastR-cfb-data | 2026-12-24 |
-| [sportsdataverse-py#415](https://github.com/sportsdataverse/sportsdataverse-py/issues/415) | nfl_espn_adv_team | 4 | nfl-data | 2026-12-24 |
-| [sportsdataverse-py#415](https://github.com/sportsdataverse/sportsdataverse-py/issues/415) | nfl_model_pbp | 36 | nfl-data | 2026-12-24 |
+| [sportsdataverse-py#415](https://github.com/sportsdataverse/sportsdataverse-py/issues/415) | cfb_model_pbp | 5 | cfbfastR-cfb-data | 2026-12-28 |
+| [sportsdataverse-py#415](https://github.com/sportsdataverse/sportsdataverse-py/issues/415) | cfb_pbp | 2 | cfbfastR-cfb-data | 2026-12-28 |
+| [sportsdataverse-py#415](https://github.com/sportsdataverse/sportsdataverse-py/issues/415) | cfb_raw | 1 | cfbfastR-cfb-data | 2026-12-28 |
+| [sportsdataverse-py#415](https://github.com/sportsdataverse/sportsdataverse-py/issues/415) | nfl_model_pbp | 17 | nfl-data | 2026-12-28 |
 
 ## Coverage: cron windows vs season
 
@@ -675,7 +675,7 @@ Public `schedule:` crons of each producer's update workflows, checked over the c
 
 | producer | in season | cron window | window (d) | longest gap (d) | gap | crons from |
 |---|---|---|---|---|---|---|
-| cfbfastR-cfb-data | yes | off_github<br>droplet: ok | 12 | 99 | 2026-08-27 → 2026-12-05 | cfb_model_pipeline.yml<br>cfb_recruiting_proj_cron.yml<br>off GitHub: a droplet cron publishes after each cfbfastR-cfb-raw scrape (daily_cfb.yml is a manual fallback) |
+| cfbfastR-cfb-data | yes | off_github<br>droplet: inactive_in_season | 12 | 1 | 2027-01-21 → 2027-01-22 | cfb_model_pipeline.yml<br>cfb_recruiting_proj_cron.yml<br>espn_daily_snapshots.yml<br>off GitHub: a droplet cron publishes after each cfbfastR-cfb-raw scrape (daily_cfb.yml is a manual fallback) |
 | cfbfastR-data | yes | ok | 12 | 8 | 2026-08-27 → 2026-09-05 | daily_cfb.yml |
 | ncaa-mfb-football-data | yes | off_github<br>droplet: ok | 12 |  |  | —<br>off GitHub: dispatched by ncaa-mfb-football-raw after each scrape |
 | nfl-data | yes | ok | 10 | 1 | 2027-01-27 → 2027-01-28 | espn_nfl_cron.yml<br>nfl_model_pipeline.yml<br>nfl_pbp_cron.yml<br>nfl_ratings_weekly.yml<br>nfl_rosters_players_cron.yml |
@@ -693,52 +693,49 @@ Public `schedule:` crons of each producer's update workflows, checked over the c
 | baseballr-data | no | ok (public 03-26–11-02)<br>droplet: ok (ncaa_baseball judged 02-13–06-30) | 7 | 5 | 2026-03-26 → 2026-04-01 | mlb_models_cron.yml<br>off GitHub: college baseball comes from the droplet crontab's daily capture (sdv-orch pipeline ncaa_baseball) |
 | sdv-reference-data | yes | off_github | 400 |  |  | —<br>off GitHub: manual: scripts/run_pipeline.sh |
 
-New since the last run: season_gap:mbb_adjusted_breakdowns, season_gap:wbb_adjusted_breakdowns.
+New since the last run: harness:sportsdataverse/sportsdataverse-py:cfb_pbp, harness:sportsdataverse/sportsdataverse-py:cfb_raw, inactive:cfb.
 
-Cleared since the last run: none.
+Cleared since the last run: harness:sportsdataverse/sportsdataverse-py:nfl_espn_adv_team, stale:cfb_player_war.
 
 ## Red default-branch workflows
 
 | repo | workflow | conclusion | last run | age (d) |
 |---|---|---|---|---|
-| BillPetti/baseballr | R-CMD-check | failure | [run](https://github.com/BillPetti/baseballr/actions/runs/52082492230) | 1.5 |
-| saiemgilani/game-on-paper-app | NFL usage parity | failure | [run](https://github.com/saiemgilani/game-on-paper-app/actions/runs/52247528990) | 0.5 |
-| sportsdataverse/cfbfastR | R-hub | cancelled | [run](https://github.com/sportsdataverse/cfbfastR/actions/runs/48926919845) | 16.7 |
-| sportsdataverse/cfbfastR-cfb-raw | Scrape CFB Raw Data | cancelled | [run](https://github.com/sportsdataverse/cfbfastR-cfb-raw/actions/runs/33256748632) | 121.3 |
-| sportsdataverse/cfbplotR | R-CMD-check | failure | [run](https://github.com/sportsdataverse/cfbplotR/actions/runs/51832176695) | 3.1 |
-| sportsdataverse/fastRhockey | urlchecker | failure | [run](https://github.com/sportsdataverse/fastRhockey/actions/runs/46870955914) | 26.4 |
-| sportsdataverse/fastRhockey-nhl-data | NHL xG Model Pipeline | failure | [run](https://github.com/sportsdataverse/fastRhockey-nhl-data/actions/runs/43147042866) | 46.7 |
-| sportsdataverse/hoopR-mbb-raw | scrape-health | failure | [run](https://github.com/sportsdataverse/hoopR-mbb-raw/actions/runs/52283261822) | 0.4 |
-| sportsdataverse/sportsdataverse-R | R-CMD-check | failure | [run](https://github.com/sportsdataverse/sportsdataverse-R/actions/runs/51832216154) | 3.1 |
-| sportsdataverse/sportsdataverse-R | pkgdown | cancelled | [run](https://github.com/sportsdataverse/sportsdataverse-R/actions/runs/45522610199) | 33.8 |
-| sportsdataverse/sportsdataverse-R | test-coverage | cancelled | [run](https://github.com/sportsdataverse/sportsdataverse-R/actions/runs/45522610121) | 33.8 |
-| sportsdataverse/sportsdataverse-js | Vendor sync (sdv-py) | failure | [run](https://github.com/sportsdataverse/sportsdataverse-js/actions/runs/50908295898) | 6.9 |
-| sportsdataverse/sportsdataverse-py | live tests | failure | [run](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/46370696734) | 28.6 |
-| sportsdataverse/sportsdataverse-py | live-tests-cron | failure | [run](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/52132879469) | 1.2 |
-| sportsdataverse/wehoop-wnba-stats-raw | Save the WNBA injury report | failure | [run](https://github.com/sportsdataverse/wehoop-wnba-stats-raw/actions/runs/52341549895) | 0.1 |
+| BillPetti/baseballr | R-CMD-check | failure | [run](https://github.com/BillPetti/baseballr/actions/runs/52082492230) | 2.4 |
+| sportsdataverse/cfbfastR | R-hub | cancelled | [run](https://github.com/sportsdataverse/cfbfastR/actions/runs/48926919845) | 17.6 |
+| sportsdataverse/cfbfastR-cfb-raw | Scrape CFB Raw Data | cancelled | [run](https://github.com/sportsdataverse/cfbfastR-cfb-raw/actions/runs/33256748632) | 122.1 |
+| sportsdataverse/cfbplotR | R-CMD-check | failure | [run](https://github.com/sportsdataverse/cfbplotR/actions/runs/51832176695) | 3.9 |
+| sportsdataverse/fastRhockey | urlchecker | failure | [run](https://github.com/sportsdataverse/fastRhockey/actions/runs/46870955914) | 27.3 |
+| sportsdataverse/fastRhockey-nhl-data | NHL xG Model Pipeline | failure | [run](https://github.com/sportsdataverse/fastRhockey-nhl-data/actions/runs/43147042866) | 47.6 |
+| sportsdataverse/hoopR-mbb-raw | scrape-health | failure | [run](https://github.com/sportsdataverse/hoopR-mbb-raw/actions/runs/52509084501) | 0.3 |
+| sportsdataverse/sportsdataverse-R | R-CMD-check | failure | [run](https://github.com/sportsdataverse/sportsdataverse-R/actions/runs/51832216154) | 3.9 |
+| sportsdataverse/sportsdataverse-R | pkgdown | cancelled | [run](https://github.com/sportsdataverse/sportsdataverse-R/actions/runs/45522610199) | 34.7 |
+| sportsdataverse/sportsdataverse-R | test-coverage | cancelled | [run](https://github.com/sportsdataverse/sportsdataverse-R/actions/runs/45522610121) | 34.7 |
+| sportsdataverse/sportsdataverse-js | Vendor sync (sdv-py) | failure | [run](https://github.com/sportsdataverse/sportsdataverse-js/actions/runs/52409641885) | 0.7 |
+| sportsdataverse/sportsdataverse-py | live tests | failure | [run](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/46370696734) | 29.4 |
+| sportsdataverse/sportsdataverse-py | live-tests-cron | failure | [run](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/52370924392) | 0.9 |
+| sportsdataverse/sportsdataverse-py | tests | failure | [run](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/52545957006) | 0.1 |
+| sportsdataverse/sportsdataverse-py | tutorials-refresh | failure | [run](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/52406134932) | 0.8 |
 
 ## Open PRs (most idle first)
 
 | repo | PR | author | age (d) | idle (d) | draft |
 |---|---|---|---|---|---|
-| sportsdataverse/sportyR | [#42](https://github.com/sportsdataverse/sportyR/pull/42) first push - bwf specification for badminton court | AimanFariz | 582.7 | 67.5 |  |
-| sportsdataverse/cfbfastR-data | [#30](https://github.com/sportsdataverse/cfbfastR-data/pull/30) fix(pbp): keep play ids exact and stop repeating plays (merge with the | saiemgilani | 4.4 | 4.4 | y |
-| sportsdataverse/sportsdataverse-js | [#168](https://github.com/sportsdataverse/sportsdataverse-js/pull/168) chore(release): 5.0.0 | saiemgilani | 3.6 | 3.5 | y |
-| sportsdataverse/cfbfastR-cfb-data | [#253](https://github.com/sportsdataverse/cfbfastR-cfb-data/pull/253) fix(publish): stop reading a GitHub request limit as a missing release | saiemgilani | 3.1 | 3.1 | y |
-| sportsdataverse/cfbfastR-cfb-data | [#258](https://github.com/sportsdataverse/cfbfastR-cfb-data/pull/258) fix(presentation): read the plain csv season tables (hold) | saiemgilani | 1.9 | 1.9 |  |
-| sportsdataverse/fastRhockey | [#133](https://github.com/sportsdataverse/fastRhockey/pull/133) build: re-save team logo datasets in version 2 format | M-Colley | 5.2 | 1.8 |  |
-| sportsdataverse/ncaa-wbb-hoops-data | [#40](https://github.com/sportsdataverse/ncaa-wbb-hoops-data/pull/40) feat(rapm): add the box score prior as an unpublished candidate | saiemgilani | 1.6 | 1.6 |  |
-| sportsdataverse/ncaa-mbb-hoops-data | [#42](https://github.com/sportsdataverse/ncaa-mbb-hoops-data/pull/42) feat(rapm): add the box score prior as an unpublished candidate | saiemgilani | 1.6 | 1.6 |  |
-| sportsdataverse/sportypy | [#55](https://github.com/sportsdataverse/sportypy/pull/55) build(deps-dev): bump the python-deps group with 2 updates | dependabot[bot] | 1.5 | 1.5 |  |
-| sportsdataverse/sportypy | [#54](https://github.com/sportsdataverse/sportypy/pull/54) build(deps): bump the actions group with 2 updates | dependabot[bot] | 1.5 | 1.5 |  |
-| sportsdataverse/sportypy | [#13](https://github.com/sportsdataverse/sportypy/pull/13) fix: boundary filtering for constrained statistical plots | bensynapse | 106.2 | 1.5 |  |
-| sportsdataverse/sportsdataverse-py | [#2173](https://github.com/sportsdataverse/sportsdataverse-py/pull/2173) chore(release): 0.3.0 | saiemgilani | 1.4 | 1.3 |  |
-| saiemgilani/game-on-paper-app | [#1202](https://github.com/saiemgilani/game-on-paper-app/pull/1202) feat(nba): shots, free throws and turnovers by situation on the team p | saiemgilani | 0.1 | 0.1 |  |
-| saiemgilani/game-on-paper-app | [#1201](https://github.com/saiemgilani/game-on-paper-app/pull/1201) fix(leaderboards): put a board's menus on fewer rows | saiemgilani | 0.1 | 0.1 |  |
-| saiemgilani/game-on-paper-app | [#1200](https://github.com/saiemgilani/game-on-paper-app/pull/1200) feat(cfb): coach season pages, weekly rank moves, style ranks and the  | saiemgilani | 0.1 | 0.1 |  |
-| saiemgilani/game-on-paper-app | [#1199](https://github.com/saiemgilani/game-on-paper-app/pull/1199) fix(copy): clearer titles and record line on the kneel, season review  | saiemgilani | 0.1 | 0.1 |  |
-| sportsdataverse/sdvplot | [#236](https://github.com/sportsdataverse/sdvplot/pull/236) chore(deps): bump the python-deps group with 2 updates | dependabot[bot] | 0.0 | 0.0 |  |
-| sportsdataverse/sdvplot | [#235](https://github.com/sportsdataverse/sdvplot/pull/235) chore(deps): bump codecov/codecov-action from 7.1.1 to 7.2.0 in the ac | dependabot[bot] | 0.0 | 0.0 |  |
+| sportsdataverse/sportyR | [#42](https://github.com/sportsdataverse/sportyR/pull/42) first push - bwf specification for badminton court | AimanFariz | 583.5 | 68.4 |  |
+| sportsdataverse/cfbfastR-cfb-data | [#253](https://github.com/sportsdataverse/cfbfastR-cfb-data/pull/253) fix(publish): stop reading a GitHub request limit as a missing release | saiemgilani | 4.0 | 3.9 | y |
+| sportsdataverse/cfbfastR-cfb-data | [#258](https://github.com/sportsdataverse/cfbfastR-cfb-data/pull/258) fix(presentation): read the plain csv season tables (hold) | saiemgilani | 2.8 | 2.8 |  |
+| sportsdataverse/fastRhockey | [#133](https://github.com/sportsdataverse/fastRhockey/pull/133) build: re-save team logo datasets in version 2 format | M-Colley | 6.0 | 2.6 |  |
+| sportsdataverse/sportypy | [#55](https://github.com/sportsdataverse/sportypy/pull/55) build(deps-dev): bump the python-deps group with 2 updates | dependabot[bot] | 2.4 | 2.4 |  |
+| sportsdataverse/sportypy | [#54](https://github.com/sportsdataverse/sportypy/pull/54) build(deps): bump the actions group with 2 updates | dependabot[bot] | 2.4 | 2.4 |  |
+| sportsdataverse/sportypy | [#13](https://github.com/sportsdataverse/sportypy/pull/13) fix: boundary filtering for constrained statistical plots | bensynapse | 107.1 | 2.4 |  |
+| sportsdataverse/sdvplot | [#236](https://github.com/sportsdataverse/sdvplot/pull/236) chore(deps): bump the python-deps group with 2 updates | dependabot[bot] | 0.9 | 0.9 |  |
+| sportsdataverse/sdvplot | [#235](https://github.com/sportsdataverse/sdvplot/pull/235) chore(deps): bump codecov/codecov-action from 7.1.1 to 7.2.0 in the ac | dependabot[bot] | 0.9 | 0.9 |  |
+| sportsdataverse/hoopR-nba-stats-data | [#116](https://github.com/sportsdataverse/hoopR-nba-stats-data/pull/116) feat(reshape): add the Last Two Minute and referee assignment tables | saiemgilani | 0.8 | 0.8 |  |
+| sportsdataverse/sdvplot | [#237](https://github.com/sportsdataverse/sdvplot/pull/237) docs(tutorials): weekly refresh of executed notebook pages and home fi | github-actions[bot] | 0.7 | 0.7 |  |
+| saiemgilani/game-on-paper-app | [#1207](https://github.com/saiemgilani/game-on-paper-app/pull/1207) fix(charts): draw the chart builder's logos at the screen's resolution | saiemgilani | 0.7 | 0.7 |  |
+| sportsdataverse/sportsdataverse-py | [#2229](https://github.com/sportsdataverse/sportsdataverse-py/pull/2229) refactor: isolate play decisions, tighten returns and verify NBA clock | saiemgilani | 0.6 | 0.6 | y |
+| saiemgilani/game-on-paper-app | [#1211](https://github.com/saiemgilani/game-on-paper-app/pull/1211) ci(flag-evidence): split the daily run over four runners | saiemgilani | 0.1 | 0.1 |  |
+| sportsdataverse/sportsdataverse-py | [#2173](https://github.com/sportsdataverse/sportsdataverse-py/pull/2173) chore(release): 0.3.0 | saiemgilani | 2.2 | 0.0 |  |
 
 ## Open issues
 
@@ -748,7 +745,7 @@ Stale = unassigned with no update for at least 7 days.
 |---|---|---|
 | sportsdataverse/cfbfastR-cfb-data | 7 | 6 |
 | sportsdataverse/sportyR | 5 | 5 |
-| sportsdataverse/sportsdataverse-data | 8 | 3 |
+| sportsdataverse/sportsdataverse-data | 8 | 4 |
 | sportsdataverse/wehoop-wbb-data | 3 | 3 |
 | sportsdataverse/nfl-data | 3 | 3 |
 | BillPetti/baseballr | 3 | 3 |
@@ -759,7 +756,7 @@ Stale = unassigned with no update for at least 7 days.
 | sportsdataverse/sportsdataverse-R | 1 | 1 |
 | sportsdataverse/fastRhockey | 1 | 1 |
 | sportsdataverse/baseballr-data | 1 | 1 |
-| sportsdataverse/.github | 4 | 1 |
+| sportsdataverse/.github | 5 | 1 |
 | sportsdataverse/softballR-data | 1 | 1 |
 | sportsdataverse/sdvmodels | 1 | 1 |
 | sportsdataverse/hoopR-mbb-data | 1 | 1 |
@@ -775,39 +772,40 @@ Stale = unassigned with no update for at least 7 days.
 | sportsdataverse/ncaa-mfb-football-raw | 1 | 0 |
 | sportsdataverse/ncaa-mfb-football-data | 1 | 0 |
 | sportsdataverse/sdv-reference-data | 1 | 0 |
+| sportsdataverse/sdvplot | 1 | 0 |
 | saiemgilani/game-on-paper-app | 3 | 0 |
 
 ## Release-asset freshness (data producers)
 
 | repo | latest tag | releases | newest asset | age (d) | last push (d) |
 |---|---|---|---|---|---|
-| sportsdataverse/hoopR-nba-stats-raw | nba-stats-raw-json | 1 | 2026-12-27T08:23 | 1.5 | 0.3 |
-| sportsdataverse/wehoop-wnba-stats-raw | wnba-stats-raw-json | 1 | 2026-12-27T08:18 | 1.5 | 0.6 |
-| sportsdataverse/nfl-data | nfl4th_oracle | 1 | 2026-12-15T13:56 | 13.3 | 0.6 |
-| sportsdataverse/amf-location-data | amf_tracking_parquet | 2 | 2024-11-18T08:20 | 770.5 | 2.9 |
-| sportsdataverse/sportsdataverse-data | wbb_head_coaches | 591 | 2026-12-28T20:16 | 0.0 | 1.1 |
-| sportsdataverse/cfbfastR-cfb-data | espn_cfb_team_box | 19 |  | None | 0.0 |
+| sportsdataverse/hoopR-nba-stats-raw | nba-stats-raw-json | 1 | 2026-12-27T08:23 | 2.4 | 0.2 |
+| sportsdataverse/wehoop-wnba-stats-raw | wnba-stats-raw-json | 1 | 2026-12-27T08:18 | 2.4 | 1.4 |
+| sportsdataverse/nfl-data | nfl4th_oracle | 1 | 2026-12-15T13:56 | 14.1 | 0.6 |
+| sportsdataverse/amf-location-data | amf_tracking_parquet | 2 | 2024-11-18T08:20 | 771.4 | 3.8 |
+| sportsdataverse/sportsdataverse-data | wbb_head_coaches | 591 | 2026-12-29T16:58 | 0.0 | 2.0 |
+| sportsdataverse/cfbfastR-cfb-data | espn_cfb_team_box | 19 |  | None | 0.3 |
 
 ## Package repos — latest release
 
 | repo | latest tag | published | last push (d) |
 |---|---|---|---|
-| BillPetti/baseballr | v2.0.0 | 2026-08-27 | 1.5 |
+| BillPetti/baseballr | v2.0.0 | 2026-08-27 | 2.4 |
 | sportsdataverse/cfb4th | model_archive | 2026-10-09 | 0.1 |
-| sportsdataverse/cfbfastR | v3.0.0 | 2026-08-27 | 0.7 |
+| sportsdataverse/cfbfastR | v3.0.0 | 2026-08-27 | 0.1 |
 | sportsdataverse/cfbseedR | v0.3.0 | 2026-11-30 | 0.1 |
-| sportsdataverse/fastRhockey | v1.0.0 | 2026-08-27 | 0.2 |
+| sportsdataverse/fastRhockey | v1.0.0 | 2026-08-27 | 0.1 |
 | sportsdataverse/hoopR | v3.1.0 | 2026-08-27 | 0.1 |
 | sportsdataverse/oddsapiR | v1.0.1 | 2026-08-28 | 0.1 |
-| sportsdataverse/sdv-data-api | api-v1.0.0 | 2026-12-12 | 16.8 |
-| sportsdataverse/sdvplot | v0.4.0 | 2026-12-27 | 0.0 |
-| sportsdataverse/sdvplot-js | @sportsdataverse/sporty@0.4.0 | 2026-12-27 | 0.2 |
+| sportsdataverse/sdv-data-api | api-v1.0.0 | 2026-12-12 | 17.7 |
+| sportsdataverse/sdvplot | v0.4.0 | 2026-12-27 | 0.1 |
+| sportsdataverse/sdvplot-js | @sportsdataverse/sporty@0.4.0 | 2026-12-27 | 0.1 |
 | sportsdataverse/sdvplotR | sdvplotr_infrastructure | 2026-09-26 | 0.1 |
 | sportsdataverse/sportsdataverse-js | v4.0.0 | 2026-10-09 | 0.1 |
-| sportsdataverse/sportsdataverse-py | v0.2.0 | 2026-12-11 | 0.5 |
+| sportsdataverse/sportsdataverse-py | v0.2.0 | 2026-12-11 | 0.0 |
 | sportsdataverse/sportyR | v2.4.6 | 2026-11-30 | 0.1 |
 | sportsdataverse/sportypy | v1.3.0 | 2026-12-07 | 0.1 |
-| sportsdataverse/wehoop | v3.0.0 | 2026-08-27 | 0.2 |
+| sportsdataverse/wehoop | v3.0.0 | 2026-08-27 | 0.1 |
 
 ## Unmapped release tags
 
@@ -828,27 +826,27 @@ Stale = unassigned with no update for at least 7 days.
 - `soccer_world_cup`
 - `ncaa_tournament_games`
 - `venues`
-- `source_ncaa_mbb_pbp`
-- `source_ncaa_wbb_pbp`
 - `source_ncaa_baseball_pbp`
+- `source_ncaa_mfb_pbp`
+- `nhl_xg_models`
+- `espn_mbb_coaches`
+- `espn_wbb_coaches`
 - `game_locations`
-- `source_nba_stats_pbp`
 - `source_espn_nfl_pbp`
+- `source_nfl_com_pbp`
 - `source_espn_nba_pbp`
-- `source_pwhl_pbp`
+- `source_espn_cfb_pbp`
 - `source_nhl_pbp`
 - `source_espn_wbb_pbp`
 - `source_espn_mbb_pbp`
-- `source_ncaa_mfb_pbp`
-- `source_nfl_com_pbp`
-- `source_espn_cfb_pbp`
-- `nhl_xg_models`
+- `source_nba_stats_pbp`
+- `source_ncaa_wbb_pbp`
+- `source_ncaa_mbb_pbp`
+- `source_pwhl_pbp`
 - `espn_mlb_transactions`
 - `espn_nhl_transactions`
-- `espn_mbb_coaches`
 - `espn_mlb_coaches`
 - `espn_nhl_coaches`
-- `espn_wbb_coaches`
 - `espn_mbb_futures`
 - `espn_mlb_futures`
 - `espn_nhl_futures`
