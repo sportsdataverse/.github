@@ -34,7 +34,10 @@ def _stop(p):
             )
         except (OSError, subprocess.SubprocessError):
             pass
-    p.kill()
+    try:
+        p.kill()
+    except OSError:  # taskkill already ended it, and it is still shutting down
+        pass
 
 
 def run(argv, **kwargs):
@@ -42,7 +45,10 @@ def run(argv, **kwargs):
 
     Not subprocess.run(timeout=): on Windows it kills the child, then waits for the pipe,
     which a grandchild can hold (Git's git.exe is a launcher for the real one).
+    Git takes no optional lock here: a `git status` stopped at the limit would leave its
+    index.lock behind, and the next `git add` would fail on it.
     """
+    kwargs["env"] = {**(kwargs.get("env") or os.environ), "GIT_OPTIONAL_LOCKS": "0"}
     p = subprocess.Popen(
         argv,
         stdin=subprocess.DEVNULL,

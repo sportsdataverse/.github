@@ -47,6 +47,16 @@ class Stop(unittest.TestCase):
         self.assertEqual(self.order("nt", then=hang)[-1], "kill")
 
 
+    def test_a_process_already_going_is_no_error(self):
+        with mock.patch.object(run_tool.os, "name", "posix"):
+            run_tool._stop(mock.Mock(pid=1, kill=mock.Mock(side_effect=PermissionError)))
+
+    def test_git_takes_no_optional_lock(self):
+        show = [sys.executable, "-c", "import os; print(os.environ['GIT_OPTIONAL_LOCKS'])"]
+        self.assertEqual(run_tool.run(show)[1].strip(), b"0")
+        self.assertEqual(run_tool.run(show, env=dict(os.environ))[1].strip(), b"0")
+
+
 @unittest.skipUnless(os.name == "nt", "a process tree only on Windows")
 class Windows(unittest.TestCase):
     def test_the_real_git_behind_the_launcher_is_gone(self):
