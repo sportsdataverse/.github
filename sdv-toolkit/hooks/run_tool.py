@@ -17,6 +17,26 @@ def command(name):
     raise FileNotFoundError(name)
 
 
+def _stop(p):
+    """Kill p and, on Windows, what it started: Git's git.exe is a launcher, and killing it alone
+    leaves the real git running (with a repo's index.lock, if it held one)."""
+    if os.name == "nt":  # /T walks the tree from p, so before p is gone
+        taskkill = os.path.join(
+            os.environ.get("SystemRoot", r"C:\Windows"), "System32", "taskkill.exe"
+        )
+        try:
+            subprocess.run(
+                [taskkill, "/T", "/F", "/PID", str(p.pid)],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=5,
+            )
+        except (OSError, subprocess.SubprocessError):
+            pass
+    p.kill()
+
+
 def run(argv, **kwargs):
     """(exit code, stdout bytes), or TimeoutExpired.
 
@@ -33,6 +53,6 @@ def run(argv, **kwargs):
     try:
         out = p.communicate(timeout=TIMEOUT)[0]
     except subprocess.TimeoutExpired:
-        p.kill()
+        _stop(p)
         raise
     return p.returncode, out
