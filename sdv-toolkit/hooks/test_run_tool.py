@@ -2,6 +2,7 @@
 
 import os
 import pathlib
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -52,7 +53,7 @@ class Windows(unittest.TestCase):
         """git.exe starts git, which starts sh for an alias: the shell stops writing the file."""
         with tempfile.TemporaryDirectory() as folder:
             beat = pathlib.Path(folder, "beat")
-            alias = "!while :; do date +%%s%%N > '%s'; sleep 0.1; done" % beat.as_posix()
+            alias = "!while :; do date +%%s%%N > %s; sleep 0.1; done" % shlex.quote(beat.as_posix())
             argv = run_tool.command("git") + ["-c", "alias.beat=" + alias, "beat"]
             with mock.patch.object(run_tool, "TIMEOUT", 2):
                 with self.assertRaises(subprocess.TimeoutExpired):
