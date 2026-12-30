@@ -2,6 +2,7 @@
 
 import json
 import pathlib
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -80,26 +81,26 @@ class BlockSharedStashTest(unittest.TestCase):
         self.assertBlocked("git stash pop", self.linked)
 
     def test_dash_c_resolves_repo(self):
-        self.assertBlocked("git -C %s stash apply" % self.linked, self.plain)
-        self.assertAllowed("git -C %s stash apply" % self.single, self.plain)
+        self.assertBlocked("git -C %s stash apply" % shlex.quote(str(self.linked)), self.plain)
+        self.assertAllowed("git -C %s stash apply" % shlex.quote(str(self.single)), self.plain)
 
     def test_cd_chain_resolves_repo(self):
         self.assertBlocked("cd '%s' && git stash push -m x" % self.multi, self.plain)
-        self.assertAllowed("cd %s && git stash push -m x" % self.single, self.plain)
+        self.assertAllowed("cd %s && git stash push -m x" % shlex.quote(str(self.single)), self.plain)
 
     def test_chain_and_redirect(self):
         self.assertBlocked("git status; git stash 2>/dev/null || true", self.multi)
         self.assertBlocked("git stash -u", self.multi)
 
     def test_subshell_cd_does_not_leak(self):
-        self.assertBlocked("(cd %s); git stash pop" % self.single, self.multi)
-        self.assertAllowed("(cd %s && git stash pop)" % self.single, self.multi)
+        self.assertBlocked("(cd %s); git stash pop" % shlex.quote(str(self.single)), self.multi)
+        self.assertAllowed("(cd %s && git stash pop)" % shlex.quote(str(self.single)), self.multi)
 
     def test_explicit_repo_selectors(self):
         gd = self.multi / ".git"
-        self.assertBlocked("git --git-dir=%s stash clear" % gd, self.plain)
-        self.assertBlocked("git --git-dir %s stash clear" % gd, self.plain)
-        self.assertBlocked("GIT_DIR=%s git stash clear" % gd, self.plain)
+        self.assertBlocked("git --git-dir=%s stash clear" % shlex.quote(str(gd)), self.plain)
+        self.assertBlocked("git --git-dir %s stash clear" % shlex.quote(str(gd)), self.plain)
+        self.assertBlocked("GIT_DIR=%s git stash clear" % shlex.quote(str(gd)), self.plain)
 
     def test_shell_dash_c_is_inspected(self):
         self.assertBlocked("bash -c 'git stash pop'", self.multi)
