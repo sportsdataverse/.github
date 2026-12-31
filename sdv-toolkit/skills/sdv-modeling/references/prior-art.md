@@ -123,8 +123,11 @@ to five papers (`apm-research/deep-research-report.md` §5):
   "prior-informed / Bayesian RAPM" family (xRAPM, EPM, sdv-py's
   `nba_adj_rapm.py`).
 - **Omidiran, D. (2011)**, "A new look at adjusted plus/minus for basketball
-  analysis" — introduced L1/Lasso regularized APM (see the rejection note
-  above; not adopted anywhere in the corpus).
+  analysis" — introduced L1/Lasso regularized APM.
+- **Deshpande, S.K. & Jensen, S.T. (2016)** model player impact with win
+  probability as the response variable.
+- **Franks, A.M. et al. (2016)** compare metrics on discrimination,
+  stability and independence.
 
 ## 3. External reference implementations to clone
 
