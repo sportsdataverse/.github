@@ -11,6 +11,7 @@ routing card automatically; run `/sdv-guide` for the full index.
 
 | Skill | When to reach for it |
 |---|---|
+| `/sdv-access-matrix` | Check SportsDataverse page flags, user roles and plan restrictions when a web PR changes audience rules, pricing, admin previews, entitlements or the sign-in gate. |
 | `/sdv-add-source` | Add a league/sport/endpoint/provider to sdv-py: capture, catalog, returns doc, scaffold, fixtures, drift gate. |
 | `/sdv-api-sync` | Turn an open api-sync issue (opened daily by the reusable api-spec-sync workflow) into a PR adding the upstream API's missing endpoints as in-style wrappers (CFBD to cfbfastR, CBBD to hoopR) plus drifted query params; never deletes, never closes the issue, never merges. |
 | `/sdv-assuring-data-pipelines` | Data quality validation and observability for pipelines via Great Expectations/Pandera plus OpenTelemetry/Prometheus monitoring. |
@@ -19,6 +20,7 @@ routing card automatically; run `/sdv-guide` for the full index.
 | `/sdv-data-pipeline` | Producer lifecycle for -raw/-data repos: standardize, placement, scrape, build, validate, publish. |
 | `/sdv-dataset-lifecycle` | Drive a new or updated release tag through all 12 downstream surfaces across five repos; record deliberate skips. |
 | `/sdv-document` | Produce documentation surface: Python returns schema, roxygen @return table, notebook, pkgdown theming. |
+| `/sdv-export-parity` | Verify SportsDataverse CSV exports, sdvplot charts, accessible tables and summaries against the same filtered records when reviewing analytics or data tools. |
 | `/sdv-guide` | Callable index: what the toolkit has, when to use each part, and the rename map. |
 | `/sdv-learn` | Promote a durable session finding into the right toolkit surface, with its detection test. |
 | `/sdv-metric-parity` | Check that a metric means the same thing at every layer that shows or ranks it (sdv-py box, -data ladder, sdv-db, GOP): mean-shown, side-asymmetry and split-sum checks on real data, plus the six defect classes. |
@@ -35,6 +37,7 @@ routing card automatically; run `/sdv-guide` for the full index.
 | `/sdv-review-pr` | Review one pull request in any SDV or saiemgilani repo: failure-path, test and environment ledgers first, then contracts, security and domain depth; verified findings with failure scenarios; posting needs confirmation. |
 | `/sdv-ship` | Land a change: regen docs, preflight, commit, push, bot-triage, codegen gate, merge, stack retarget, release. |
 | `/sdv-triage` | Sweep open issues and PRs across the org, classify each, act on tiers 0-1, propose tiers 2-4. |
+| `/sdv-web-release` | Verify a sportsdataverse-web PR before and after merge, including the tested commit, review threads, evidence checks, deployment and route content. |
 | `/sdv-working-in-notebooks` | Reproducible Jupyter/JupyterLab/marimo/Colab notebook workflows for exploration, analysis, documentation, and teaching. |
 
 ## Loops

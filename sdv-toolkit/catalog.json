@@ -1,5 +1,5 @@
 {
-  "version": "0.35.4",
+  "version": "0.36.0",
   "entries": [
     {
       "name": "sdv-data-pipeline",
@@ -318,6 +318,30 @@
         "sdv-issue-triage",
         "sdv-python-reviewer",
         "sdv-r-reviewer"
+      ]
+    },
+    {
+      "name": "sdv-access-matrix",
+      "kind": "skill",
+      "purpose": "Check SportsDataverse page flags, user roles and plan restrictions when a web PR changes audience rules, pricing, admin previews, entitlements or the sign-in gate.",
+      "archetypes": [
+        "all"
+      ]
+    },
+    {
+      "name": "sdv-export-parity",
+      "kind": "skill",
+      "purpose": "Verify SportsDataverse CSV exports, sdvplot charts, accessible tables and summaries against the same filtered records when reviewing analytics or data tools.",
+      "archetypes": [
+        "all"
+      ]
+    },
+    {
+      "name": "sdv-web-release",
+      "kind": "skill",
+      "purpose": "Verify a sportsdataverse-web PR before and after merge, including the tested commit, review threads, evidence checks, deployment and route content.",
+      "archetypes": [
+        "all"
       ]
     },
     {
