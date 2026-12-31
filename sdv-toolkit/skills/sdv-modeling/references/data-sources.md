@@ -206,9 +206,7 @@ Feeds: the NBA impact family (§1c) does **not** read any of these — RAPM/
 adj-RAPM/SPM/WAR/DARKO/BPM all go through `compile_nba_season` /
 `nba_possessions.py`, which requires live stats.nba.com access with no ESPN
 fallback (`pub-plan.md` "CORRECTION (verified in code 2026-07-12): the ENTIRE
-NBA model surface is stats.nba.com-sourced, not just tracking"). ESPN `pbp`/
-`shots` here feed the sdv-engine ESPN-sim path instead (`audit.md` §NBA data
-span table).
+NBA model surface is stats.nba.com-sourced, not just tracking").
 
 ### NFL (35 loaders — the most heterogeneous host mix)
 
