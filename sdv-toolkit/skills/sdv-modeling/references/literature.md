@@ -173,5 +173,4 @@ Named honestly so nobody mistakes silence for absence:
   still a continuous margin, and nothing is zero-inflated.
 - **Multiple-testing correction** (34 corpus papers). We scan thousands of
   players and dozens of features and report the extremes without correction.
-- **Copula / correlated simulation** (8 corpus papers), which the odds workstream
-  (WS5) will need and which no shipped simulator does.
+- **Copula / correlated simulation** (8 corpus papers). Check dependence against observed joint outcomes.
