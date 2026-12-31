@@ -7,6 +7,8 @@ Vercel. **Review-bot signal is near zero here** (CodeRabbit free tier is usually
 rate-limited; Sourcery has no access to private repos) — the maintainer's PR body is
 the main evidence, so demand it.
 
+For sportsdataverse-web use sdv-access-matrix for audience and entitlement changes, sdv-export-parity for charts and downloads, and sdv-web-release to verify the reviewed head and rollout.
+
 Operational facts every platform review needs:
 - **The droplet checkout is production.** `sdv-db-api.service` runs from
   `/mnt/sdv_repos/sdv-db` with `uv run`; a branch checked out there is live.

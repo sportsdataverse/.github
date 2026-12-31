@@ -1,5 +1,6 @@
 # Changelog
 
+- 0.36.0 adds web review skills for flag and plan access, export and chart parity, and release checks. The release receipt reads GitHub check results, review threads and production deployments for the reviewed commit.
 - 0.35.5: Focus modeling notes on public packages and remove an obsolete models routing exception.
 
 - 0.35.4: the hooks' git takes no optional lock (`GIT_OPTIONAL_LOCKS=0`), so a `git status` stopped at the 10-second limit never leaves `index.lock` behind. A process that ended on its own just before it was stopped is no longer an error.
