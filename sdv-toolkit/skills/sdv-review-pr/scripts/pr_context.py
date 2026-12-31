@@ -114,7 +114,7 @@ def repo_archetypes(owner, name, is_fork=False, root_names=()):
         return ["raw"]
     if name.endswith("-data"):
         return ["data"]
-    if name.endswith("-models") or name in {"sdvmodels", "sdv-engine"}:
+    if name.endswith("-models") or name == "sdvmodels":
         return ["models"]
     if {"DESCRIPTION", "NAMESPACE"} <= roots:
         return ["r-package"]

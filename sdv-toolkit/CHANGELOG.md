@@ -1,5 +1,7 @@
 # Changelog
 
+- 0.35.5: Limit the modeling references and PR routing to public package use cases.
+
 - 0.35.4: the hooks' git takes no optional lock (`GIT_OPTIONAL_LOCKS=0`), so a `git status` stopped at the 10-second limit never leaves `index.lock` behind. A process that ended on its own just before it was stopped is no longer an error.
 - 0.35.3: on Windows, a git that hangs past the hooks' 10-second limit is now stopped whole. Git's `git.exe` is a launcher, so killing it alone left the real git running, with the repo's `index.lock` if it held one. `hooks/run_tool.py` now ends the process tree with `taskkill /T` first. Two stash-check tests now quote their Windows paths, as a shell needs.
 - 0.35.2: fixes to the 0.35.0 hooks, from the review of its mirror PR. A stash check that timed out no longer makes the later notes wait for git again. The idle-tail check reads `create_subprocess_exec('bash', '-c', ...)` and calls through an import alias, and no longer takes a file's own `run()`, or one imported from another package, for `subprocess.run`. Tests: `hooks/test_guards.py`.
